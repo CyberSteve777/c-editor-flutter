@@ -595,7 +595,7 @@ class _CustomZombiePropertiesScreenState
       null => l10n?.zombieSizeUnspecified ?? 'Unspecified',
       'small' => l10n?.zombieSizeSmall ?? 'Small',
       'mid' => l10n?.zombieSizeMedium ?? 'Medium',
-      'large' => l10n?.zombieSizeLarge ?? 'Large',
+      'big' => l10n?.zombieSizeLarge ?? 'Large',
       _ => null,
     };
     return label == null ? value! : '$label (${value ?? 'null'})';
@@ -603,7 +603,7 @@ class _CustomZombiePropertiesScreenState
 
   Future<void> _showSizeTypeDialog() async {
     final l10n = AppLocalizations.of(context);
-    final options = <String?>[null, 'small', 'mid', 'large'];
+    final options = <String?>[null, 'small', 'mid', 'big'];
     var selected = _propsData.sizeType;
     await showDialog<void>(
       context: context,
@@ -1028,13 +1028,20 @@ class _CustomZombiePropertiesScreenState
                           builder: (context, decoration) =>
                               DropdownButtonFormField<String>(
                                 isExpanded: true,
-                                initialValue:
-                                    _propsData.groundTrackName ==
-                                        'ground_swatch'
-                                    ? 'ground_swatch'
-                                    : '',
+                                initialValue: _propsData.groundTrackName,
                                 decoration: decoration,
                                 items: [
+                                  if (_propsData.groundTrackName.isNotEmpty &&
+                                      _propsData.groundTrackName !=
+                                          'ground_swatch')
+                                    DropdownMenuItem(
+                                      value: _propsData.groundTrackName,
+                                      child: Text(
+                                        _propsData.groundTrackName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
                                   DropdownMenuItem(
                                     value: 'ground_swatch',
                                     child: Text(

@@ -399,8 +399,8 @@ void main() {
             findsOneWidget,
           );
           expect(find.textContaining('PresetPlantList'), findsNothing);
-          expect(find.textContaining('(WhiteList)'), findsNothing);
-          expect(find.textContaining('(BlackList)'), findsNothing);
+          expect(find.textContaining('(PlantWhiteList)'), findsNothing);
+          expect(find.textContaining('(PlantBlackList)'), findsNothing);
           expect(find.textContaining('(PlantBlackList)'), findsNothing);
           expect(find.textContaining('(ZombieWhiteList)'), findsNothing);
           expect(

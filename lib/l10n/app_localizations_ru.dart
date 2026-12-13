@@ -5948,10 +5948,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get presetPlants => 'Предвыбранные растения (PresetPlantList)';
 
   @override
-  String get whiteList => 'Белый список (WhiteList)';
+  String get whiteList => 'Белый список (PlantWhiteList)';
 
   @override
-  String get blackList => 'Чёрный список (BlackList)';
+  String get blackList => 'Чёрный список (PlantBlackList)';
 
   @override
   String get chooser => 'Выбор';
@@ -9226,7 +9226,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get mechanismPlankStartColumn => 'Стартовая колонка (mx)';
+  String get mechanismPlankStartColumn => 'Стартовая колонка (mX)';
 
   @override
   String get mechanismPlankTrackLength => 'Длина рельсовых дорожек (mWidth)';

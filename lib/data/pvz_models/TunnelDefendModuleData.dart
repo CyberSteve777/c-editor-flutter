@@ -13,7 +13,8 @@ class TunnelDefendModuleData extends PvzModel {
   List<TunnelRoadData> roads;
 
   /// Tile style preset in game (`BrickMapIndex`): 1, 2, or SouDaChe's 3.
-  int brickMapIndex;
+  /// Preserve other imported numeric values until the user selects a preset.
+  num brickMapIndex;
 
   double tunnelSequenceInterval;
 
@@ -23,14 +24,13 @@ class TunnelDefendModuleData extends PvzModel {
     Map<String, dynamic> json, {
     bool defaultReportError = true,
   }) {
-    final raw = (json['BrickMapIndex'] as num?)?.toInt() ?? 1;
     return TunnelDefendModuleData(
       roads:
           (json['Roads'] as List<dynamic>?)
               ?.map((e) => TunnelRoadData.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
-      brickMapIndex: raw == 2 || raw == 3 ? raw : 1,
+      brickMapIndex: json['BrickMapIndex'] as num? ?? 1,
       tunnelSequenceInterval:
           (json['TunnelSequenceInterval'] as num?)?.toDouble() ?? 0.4,
       reportError: json['reportError'] is bool

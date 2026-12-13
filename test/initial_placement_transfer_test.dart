@@ -221,6 +221,95 @@ void main() {
     ]);
   });
 
+  testWidgets(
+    'imported initial zombie condition stays visible in preset mode',
+    (tester) async {
+      final level = _level(_Kind.zombies);
+      final before = jsonEncode(level.toJson());
+      var changes = 0;
+      await _pump(tester, _Kind.zombies, level, () => changes++);
+      Future<void> openEditor() async {
+        final title = find
+            .descendant(of: _firstCard(), matching: find.byType(Text))
+            .first;
+        await tester.ensureVisible(title);
+        await tester.tap(title);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> presetMode() async {
+        final manualSwitch = find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.byType(Switch),
+        );
+        expect(tester.widget<Switch>(manualSwitch).value, isTrue);
+        await tester.tap(manualSwitch);
+        await tester.pumpAndSettle();
+      }
+
+      DropdownButton<String> dropdown() =>
+          tester.widget<DropdownButton<String>>(
+            find.descendant(
+              of: find.byType(AlertDialog),
+              matching: find.byType(DropdownButton<String>),
+            ),
+          );
+      Future<void> save() async {
+        await tester.tap(
+          find.descendant(
+            of: find.byType(AlertDialog),
+            matching: find.widgetWithText(FilledButton, 'Save'),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await openEditor();
+      await presetMode();
+      expect(dropdown().value, 'legacy-condition');
+      expect(
+        (dropdown().items!
+                    .singleWhere((item) => item.value == 'legacy-condition')
+                    .child
+                as Text)
+            .data,
+        'legacy-condition',
+      );
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('legacy-condition'),
+        ),
+        findsOneWidget,
+      );
+      expect(jsonEncode(level.toJson()), before);
+      expect(changes, 0);
+      await save();
+      expect(level.toJson(), jsonDecode(before));
+      final serialized = PvzLevelFile.fromJson(
+        jsonDecode(jsonEncode(level.toJson())) as Map<String, dynamic>,
+      );
+      expect(
+        _items(serialized, _Kind.zombies).first['Condition'],
+        'legacy-condition',
+      );
+
+      await openEditor();
+      await presetMode();
+      dropdown().onChanged!('stun');
+      await tester.pumpAndSettle();
+      expect(dropdown().value, 'stun');
+      await save();
+      final item = _items(level, _Kind.zombies).first;
+      expect(item['Condition'], 'stun');
+      expect(item['FutureItemField'], {
+        'flags': [1, 2, 3],
+      });
+      expect(_items(level, _Kind.zombies).last['Condition'], 'stun');
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   for (final kind in _Kind.values) {
     testWidgets('${kind.name} copies only one item with independent metadata', (
       tester,

@@ -272,7 +272,7 @@ void main() {
     final strings = _strings(tester, CustomZombiePropertiesScreen);
     final sizeField = find.text(strings.sizeType);
     final mediumLabel = '${strings.zombieSizeMedium} (mid)';
-    final largeLabel = '${strings.zombieSizeLarge} (large)';
+    final largeLabel = '${strings.zombieSizeLarge} (big)';
     expect(find.text(mediumLabel), findsOneWidget);
     await tester.ensureVisible(sizeField);
     await tester.tap(sizeField);
@@ -304,7 +304,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(_dialogText(strings.ok));
     await tester.pumpAndSettle();
-    expect((props.objData as Map)['SizeType'], 'large');
+    expect((props.objData as Map)['SizeType'], 'big');
     expect(find.text(largeLabel), findsOneWidget);
     expect(find.text(mediumLabel), findsNothing);
     expect(changed, 1);

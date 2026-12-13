@@ -763,13 +763,7 @@ class _InitialZombieEditDialogState extends State<_InitialZombieEditDialog> {
                         DropdownButtonFormField<String>(
                           itemHeight: null,
                           isExpanded: true,
-                          initialValue:
-                              InitialZombieEntryScreen.presetConditionIds
-                                  .contains(_condition)
-                              ? _condition
-                              : InitialZombieEntryScreen
-                                    .presetConditionIds
-                                    .first,
+                          initialValue: _condition,
                           decoration: decoration,
                           items: [
                             for (final id
@@ -778,6 +772,17 @@ class _InitialZombieEditDialogState extends State<_InitialZombieEditDialog> {
                                 value: id,
                                 child: Text(
                                   ConditionL10n.zombieLabel(context, id),
+                                ),
+                              ),
+                            if (!InitialZombieEntryScreen.presetConditionIds
+                                .contains(_condition))
+                              DropdownMenuItem(
+                                value: _condition,
+                                child: Text(
+                                  ConditionL10n.zombieLabel(
+                                    context,
+                                    _condition,
+                                  ),
                                 ),
                               ),
                           ],

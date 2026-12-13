@@ -3893,7 +3893,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speed => 'Movement speed (Speed)';
 
   @override
-  String get speedVariance => 'Speed variance (Variance)';
+  String get speedVariance => 'Speed variance (SpeedVariance)';
 
   @override
   String get eatDPS => 'Bite damage per second (EatDPS)';
@@ -4079,14 +4079,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get zombieSizeLarge => 'Large';
 
   @override
-  String get disableDropFractions => 'Disable corpse HP (headDropFraction)';
+  String get disableDropFractions => 'Disable corpse HP (HeadDropFraction)';
 
   @override
   String get immuneToKnockback => 'Immune to knockback (CanBeLaunchedByPlants)';
 
   @override
   String get showHealthBarOnDamage =>
-      'Show health bar on damage (EnableShowHealthBar)';
+      'Show health bar on damage (EnableShowHealthBarByDamage)';
 
   @override
   String get drawHealthBarTime =>
@@ -4764,7 +4764,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fishPropHitpoints => 'Health (Hitpoints)';
 
   @override
-  String get fishPropHitPoints => 'Health (Hitpoints)';
+  String get fishPropHitPoints => 'Health (HitPoints)';
 
   @override
   String get fishPropHitRect => 'Hitbox (HitRect)';
@@ -4776,7 +4776,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fishPropScareRect => 'Scare area (ScareRect)';
 
   @override
-  String get fishPropScarerect => 'Scare area (Sacrerect)';
+  String get fishPropScarerect => 'Scare area (Scarerect)';
 
   @override
   String get fishPropArtCenter => 'Sprite Center (ArtCenter)';
@@ -5969,10 +5969,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presetPlants => 'Preset plants (PresetPlantList)';
 
   @override
-  String get whiteList => 'White list (WhiteList)';
+  String get whiteList => 'White list (PlantWhiteList)';
 
   @override
-  String get blackList => 'Black list (BlackList)';
+  String get blackList => 'Black list (PlantBlackList)';
 
   @override
   String get chooser => 'Choose Your Seeds (Chooser)';
@@ -9232,7 +9232,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mechanismPlankStartColumn => 'Starting column (mx)';
+  String get mechanismPlankStartColumn => 'Starting column (mX)';
 
   @override
   String get mechanismPlankTrackLength => 'Track length (mWidth)';

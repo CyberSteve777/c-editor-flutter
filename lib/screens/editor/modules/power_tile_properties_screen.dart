@@ -706,6 +706,12 @@ class _CellEditDialogState extends State<_CellEditDialog> {
               isExpanded: true,
               value: _group,
               items: [
+                if (_group != null &&
+                    !widget.groups.any((group) => group.$1 == _group))
+                  DropdownMenuItem<String?>(
+                    value: _group,
+                    child: Text(_group!),
+                  ),
                 DropdownMenuItem<String?>(
                   value: null,
                   child: Text(l10n?.powerTileDialogNone ?? 'None'),

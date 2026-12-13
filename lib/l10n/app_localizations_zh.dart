@@ -3668,7 +3668,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speed => '移动速度 (Speed)';
 
   @override
-  String get speedVariance => '移速方差 (Variance)';
+  String get speedVariance => '移速方差 (SpeedVariance)';
 
   @override
   String get eatDPS => '啃食伤害 (EatDPS)';
@@ -3695,10 +3695,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editArtCenter => '编辑贴图中心 (ArtCenter)';
 
   @override
-  String get shadowOffset => '阴影偏移 (ShadowOffSet)';
+  String get shadowOffset => '阴影偏移 (ShadowOffset)';
 
   @override
-  String get editShadowOffset => '编辑阴影偏移 (ShadowOffSet)';
+  String get editShadowOffset => '编辑阴影偏移 (ShadowOffset)';
 
   @override
   String get groundTrackName => '行进轨迹 (GroundTrackName)';
@@ -3847,13 +3847,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get zombieSizeLarge => '大型';
 
   @override
-  String get disableDropFractions => '关闭临界值 (headDropFraction)';
+  String get disableDropFractions => '关闭临界值 (HeadDropFraction)';
 
   @override
   String get immuneToKnockback => '免疫植物击退 (CanBeLaunchedByPlants)';
 
   @override
-  String get showHealthBarOnDamage => '受伤显示血条 (EnableShowHealthBar)';
+  String get showHealthBarOnDamage => '受伤显示血条 (EnableShowHealthBarByDamage)';
 
   @override
   String get drawHealthBarTime => '血条显示时长 (DrawHealthBarTime，单位：秒)';
@@ -4992,7 +4992,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get moduleHelpUnknownBody =>
-      '关卡文件是由根节点和多个模块构成的，这些可用模块称为PVZ2Object。每一个Object都有代号(Aliases)，类型(objclass)和数据(objdata)。根节点没有代号。';
+      '关卡文件是由根节点和多个模块构成的，这些可用模块称为PVZ2Object。每一个Object都有代号(aliases)，类型(objclass)和数据(objdata)。根节点没有代号。';
 
   @override
   String get moduleHelpUnknownEvents =>
@@ -5673,10 +5673,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get presetPlants => '预选植物 (PresetPlantList)';
 
   @override
-  String get whiteList => '白名单 (WhiteList)';
+  String get whiteList => '白名单 (PlantWhiteList)';
 
   @override
-  String get blackList => '黑名单 (BlackList)';
+  String get blackList => '黑名单 (PlantBlackList)';
 
   @override
   String get chooser => '自选 (Chooser)';
@@ -6669,7 +6669,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get maximumPlants => '植物数量上限 (Maximum Plants)';
 
   @override
-  String get targetScore => '目标分数 (targetScore)';
+  String get targetScore => '目标分数 (TargetScore)';
 
   @override
   String get plantBombRadius => '植物爆炸半径';

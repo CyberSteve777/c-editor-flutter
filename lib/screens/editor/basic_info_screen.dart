@@ -30,7 +30,9 @@ const _victoryOptions = [
 String _lootOptionLabel(AppLocalizations? l10n, String value) =>
     switch (value) {
       'RTID(NoLoot@LevelModules)' => l10n?.lootOptionNone ?? 'No Loot (NoLoot)',
-      _ => l10n?.lootOptionDefault ?? 'Default Loot (DefaultLoot)',
+      'RTID(DefaultLoot@LevelModules)' =>
+        l10n?.lootOptionDefault ?? 'Default Loot (DefaultLoot)',
+      _ => value,
     };
 
 String _victoryOptionLabel(AppLocalizations? l10n, String value) =>
@@ -38,7 +40,9 @@ String _victoryOptionLabel(AppLocalizations? l10n, String value) =>
       'RTID(ZombossVictoryOutro@LevelModules)' =>
         l10n?.victoryOptionZomboss ??
             'Zomboss Battle Victory (ZombossVictoryOutro)',
-      _ => l10n?.victoryOptionDefault ?? 'Default Victory (VictoryOutro)',
+      'RTID(VictoryOutro@LevelModules)' =>
+        l10n?.victoryOptionDefault ?? 'Default Victory (VictoryOutro)',
+      _ => value,
     };
 
 class _BasicInfoEscapeIntent extends Intent {
@@ -735,18 +739,18 @@ class _BasicInfoScreenState extends State<BasicInfoScreen> {
                   builder: (context, decoration) =>
                       DropdownButtonFormField<String>(
                         isExpanded: true,
-                        initialValue: _lootOptions.contains(def.loot)
-                            ? def.loot
-                            : _lootOptions.first,
+                        initialValue: def.loot,
                         decoration: decoration,
-                        items: _lootOptions
-                            .map(
-                              (e) => DropdownMenuItem(
-                                value: e,
-                                child: Text(_lootOptionLabel(l10n, e)),
-                              ),
-                            )
-                            .toList(),
+                        items: [
+                          for (final code in [
+                            ..._lootOptions,
+                            if (!_lootOptions.contains(def.loot)) def.loot,
+                          ])
+                            DropdownMenuItem(
+                              value: code,
+                              child: Text(_lootOptionLabel(l10n, code)),
+                            ),
+                        ],
                         onChanged: (v) {
                           if (v != null) {
                             setState(() {
@@ -773,19 +777,19 @@ class _BasicInfoScreenState extends State<BasicInfoScreen> {
                   builder: (context, decoration) =>
                       DropdownButtonFormField<String>(
                         isExpanded: true,
-                        initialValue:
-                            _victoryOptions.contains(def.victoryModule)
-                            ? def.victoryModule
-                            : _victoryOptions.first,
+                        initialValue: def.victoryModule,
                         decoration: decoration,
-                        items: _victoryOptions
-                            .map(
-                              (e) => DropdownMenuItem(
-                                value: e,
-                                child: Text(_victoryOptionLabel(l10n, e)),
-                              ),
-                            )
-                            .toList(),
+                        items: [
+                          for (final code in [
+                            ..._victoryOptions,
+                            if (!_victoryOptions.contains(def.victoryModule))
+                              def.victoryModule,
+                          ])
+                            DropdownMenuItem(
+                              value: code,
+                              child: Text(_victoryOptionLabel(l10n, code)),
+                            ),
+                        ],
                         onChanged: (v) {
                           if (v != null) {
                             setState(() {

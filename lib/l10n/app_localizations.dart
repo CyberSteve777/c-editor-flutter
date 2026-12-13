@@ -6832,7 +6832,7 @@ abstract class AppLocalizations {
   /// No description provided for @speedVariance.
   ///
   /// In en, this message translates to:
-  /// **'Speed variance (Variance)'**
+  /// **'Speed variance (SpeedVariance)'**
   String get speedVariance;
 
   /// No description provided for @eatDPS.
@@ -7186,7 +7186,7 @@ abstract class AppLocalizations {
   /// No description provided for @disableDropFractions.
   ///
   /// In en, this message translates to:
-  /// **'Disable corpse HP (headDropFraction)'**
+  /// **'Disable corpse HP (HeadDropFraction)'**
   String get disableDropFractions;
 
   /// No description provided for @immuneToKnockback.
@@ -7198,7 +7198,7 @@ abstract class AppLocalizations {
   /// No description provided for @showHealthBarOnDamage.
   ///
   /// In en, this message translates to:
-  /// **'Show health bar on damage (EnableShowHealthBar)'**
+  /// **'Show health bar on damage (EnableShowHealthBarByDamage)'**
   String get showHealthBarOnDamage;
 
   /// No description provided for @drawHealthBarTime.
@@ -8386,7 +8386,7 @@ abstract class AppLocalizations {
   /// No description provided for @fishPropHitPoints.
   ///
   /// In en, this message translates to:
-  /// **'Health (Hitpoints)'**
+  /// **'Health (HitPoints)'**
   String get fishPropHitPoints;
 
   /// No description provided for @fishPropHitRect.
@@ -8410,7 +8410,7 @@ abstract class AppLocalizations {
   /// No description provided for @fishPropScarerect.
   ///
   /// In en, this message translates to:
-  /// **'Scare area (Sacrerect)'**
+  /// **'Scare area (Scarerect)'**
   String get fishPropScarerect;
 
   /// No description provided for @fishPropArtCenter.
@@ -10522,13 +10522,13 @@ abstract class AppLocalizations {
   /// No description provided for @whiteList.
   ///
   /// In en, this message translates to:
-  /// **'White list (WhiteList)'**
+  /// **'White list (PlantWhiteList)'**
   String get whiteList;
 
   /// No description provided for @blackList.
   ///
   /// In en, this message translates to:
-  /// **'Black list (BlackList)'**
+  /// **'Black list (PlantBlackList)'**
   String get blackList;
 
   /// No description provided for @chooser.
@@ -16113,7 +16113,7 @@ abstract class AppLocalizations {
   /// No description provided for @mechanismPlankStartColumn.
   ///
   /// In en, this message translates to:
-  /// **'Starting column (mx)'**
+  /// **'Starting column (mX)'**
   String get mechanismPlankStartColumn;
 
   /// No description provided for @mechanismPlankTrackLength.
