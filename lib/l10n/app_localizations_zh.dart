@@ -3806,14 +3806,38 @@ class AppLocalizationsZh extends AppLocalizations {
   String get zombieArmorLayers => '防具图层 (ArmorLayers)';
 
   @override
-  String get zombieArmorLayersHint => '每行填写一个僵尸动画中已有的图层名，需准确无误。';
+  String get zombieArmorLayersHint => '请按完整外观、轻度受损到重度受损的顺序排列图层。';
+
+  @override
+  String get zombieArmorImportLayers => '导入防具图层';
+
+  @override
+  String get zombieArmorImportLayersFromArmor => '从防具导入';
+
+  @override
+  String get zombieArmorImportLayerIndividually => '单独导入';
+
+  @override
+  String get zombieArmorNoLayers => '列表中没有图层';
+
+  @override
+  String get zombieArmorSearchLayers => '搜索图层';
+
+  @override
+  String get zombieArmorNoLayersFound => '未找到可导入的图层';
+
+  @override
+  String get zombieArmorManualLayer => '手动输入图层名';
+
+  @override
+  String get zombieArmorSearchLayerArmor => '搜索防具';
 
   @override
   String get zombieArmorLayerHealth => '防具损伤点 (ArmorLayerHealth)';
 
   @override
   String get zombieArmorLayerHealthHint =>
-      '每行填写一个血量阈值，防具在剩余血量**低于**阈值时会切换到下一档图层，如三个图层填两个阈值，只有一个图层时可留空。\n修改防具的基础血量不会自动更改阈值，损伤点仍会按原数值判断。';
+      '每行填写一个血量阈值，防具在剩余血量低于阈值时会切换到下一档图层，如三个图层填两个阈值，只有一个图层时可留空。\n修改防具的基础血量不会自动更改阈值，损伤点仍会按原数值判断。';
 
   @override
   String get zombieArmorSharedEdit => '修改会影响本关所有引用该防具的对象。';
@@ -3827,6 +3851,34 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get zombieArmorFlagLost => '受地图匹配规则影响，该僵尸添加路障或铁桶后无法正常显示旗帜贴图。';
+
+  @override
+  String get zombieArmorCosmicEnergyShieldWarning =>
+      '宇宙能量盾作为附加防具直接添加时，可以正常承受伤害，但不会显示护盾特效。该特效需由机械战斗巡洋舰5000型的赋盾动作触发。';
+
+  @override
+  String get zombieArmorMissingInitialLayerTitle => '缺少完整外观图层';
+
+  @override
+  String get zombieArmorMissingInitialLayer => '该僵尸的动画资源缺少以下图层，防具可能无法正常显示：';
+
+  @override
+  String get zombieArmorMissingDamageLayerTitle => '缺少受损外观图层';
+
+  @override
+  String get zombieArmorMissingDamageLayer =>
+      '该僵尸的动画资源缺少以下图层，防具受损后可能无法正常显示对应的外观：';
+
+  @override
+  String get zombieArmorAnimationUnverifiedTitle => '动画未收录或版本不匹配';
+
+  @override
+  String get zombieArmorAnimationUnverified =>
+      '暂无适用于该僵尸动画资源的图层数据，无法确认防具能否正常显示。';
+
+  @override
+  String get zombieArmorHelmetLayersUnverified =>
+      '暂无此头盔与当前动画控制类组合的图层规则，无法确认头盔能否正常显示。';
 
   @override
   String get sizeType => '体型大小 (SizeType)';

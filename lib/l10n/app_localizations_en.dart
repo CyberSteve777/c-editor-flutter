@@ -4035,7 +4035,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get zombieArmorLayersHint =>
-      'Enter one existing layer name from the zombie’s animation per line. Names must match exactly.';
+      'Order the layers from intact appearance to light damage and then heavy damage.';
+
+  @override
+  String get zombieArmorImportLayers => 'Import armor layers';
+
+  @override
+  String get zombieArmorImportLayersFromArmor => 'Import from armor';
+
+  @override
+  String get zombieArmorImportLayerIndividually => 'Import individual layers';
+
+  @override
+  String get zombieArmorNoLayers => 'No layers in the list';
+
+  @override
+  String get zombieArmorSearchLayers => 'Search layers';
+
+  @override
+  String get zombieArmorNoLayersFound => 'No layers found to import';
+
+  @override
+  String get zombieArmorManualLayer => 'Enter a layer name manually';
+
+  @override
+  String get zombieArmorSearchLayerArmor => 'Search armor';
 
   @override
   String get zombieArmorLayerHealth =>
@@ -4043,7 +4067,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get zombieArmorLayerHealthHint =>
-      'Enter one health threshold per line. When the armor’s remaining health falls **below** a threshold, it switches to the next layer. For example, enter two thresholds for three layers, or leave the field empty if there is only one layer.\nChanging the armor’s base health does not update its thresholds automatically. Damage stages still use the original values.';
+      'Enter one health threshold per line. When the armor’s remaining health falls below a threshold, it switches to the next layer. For example, enter two thresholds for three layers, or leave the field empty if there is only one layer.\nChanging the armor’s base health does not update its thresholds automatically. Damage stages still use the original values.';
 
   @override
   String get zombieArmorSharedEdit =>
@@ -4059,6 +4083,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get zombieArmorFlagLost =>
       'Map matching rules prevent this zombie’s flag texture from displaying correctly after a cone or bucket is added.';
+
+  @override
+  String get zombieArmorCosmicEnergyShieldWarning =>
+      'Cosmic energy shield absorbs damage when added directly as extra armor, but its shield effect stays hidden. Zombot Battlecruiser 5000’s shield-granting action triggers the effect.';
+
+  @override
+  String get zombieArmorMissingInitialLayerTitle =>
+      'Missing intact appearance layers';
+
+  @override
+  String get zombieArmorMissingInitialLayer =>
+      'This zombie’s animation assets lack the layers listed below. The armor may display incorrectly.';
+
+  @override
+  String get zombieArmorMissingDamageLayerTitle =>
+      'Missing damaged appearance layers';
+
+  @override
+  String get zombieArmorMissingDamageLayer =>
+      'This zombie’s animation assets lack the layers listed below. The armor may display incorrectly after taking damage.';
+
+  @override
+  String get zombieArmorAnimationUnverifiedTitle =>
+      'Animation absent from catalog or version mismatch';
+
+  @override
+  String get zombieArmorAnimationUnverified =>
+      'The catalog has no layer data for this zombie’s animation assets, so armor display could not be verified.';
+
+  @override
+  String get zombieArmorHelmetLayersUnverified =>
+      'Layer rules for this helmet and animation rig combination are unavailable, so the helmet’s appearance could not be verified.';
 
   @override
   String get sizeType => 'Zombie Size (SizeType)';

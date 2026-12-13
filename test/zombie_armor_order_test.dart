@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:c_editor/data/pvz_models.dart';
 import 'package:c_editor/data/zombie_armor_catalog.dart';
+import 'package:c_editor/data/zombie_armor_layer_compatibility.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -243,6 +244,107 @@ void main() {
     expect(roman, lessThan(aliases.indexOf('RomanGargantuarHelm')));
     expect(aliases[roman + 1], 'ComplexBrickDefault');
   });
+
+  test(
+    'armor compatibility distinguishes missing, damaged and unknown layers',
+    () async {
+      final index = await ZombieArmorLayerIndex.load(rootBundle);
+      const tutorial = 'POPANIM_ZOMBIE_ZOMBIE_TUTORIAL_BASIC';
+      ZombieArmorLayerCheck check(
+        String? animation,
+        List<String> layers, {
+        List<String> flags = const ['damageable'],
+      }) => index.checkArmor(
+        popAnim: animation,
+        animRigClass: 'ZombieAnimRig_Tutorial',
+        armorObjectClass: 'ArmorPropertySheet',
+        armorData: {'ArmorLayers': layers, 'ArmorFlags': flags},
+      );
+
+      expect(index.layersFor('UNINDEXED_PAM'), isNull);
+      expect(index.layersFor('POPANIM_ZOMBIE_ZOMBIE_SNOWMAN'), isEmpty);
+      expect(
+        check('UNINDEXED_PAM', ['cone']).status,
+        ZombieArmorLayerStatus.unknown,
+      );
+      expect(check(null, []).status, ZombieArmorLayerStatus.notApplicable);
+      expect(
+        check('POPANIM_ZOMBIE_ZOMBIE_SNOWMAN', ['cone']).status,
+        ZombieArmorLayerStatus.missing,
+      );
+      const normal = 'zombie_armor_cone_norm';
+      const firstDamage = 'zombie_armor_cone_damage_01';
+      final missingInitial = check(tutorial, [
+        normal.toUpperCase(),
+        firstDamage,
+      ]);
+      expect(missingInitial.status, ZombieArmorLayerStatus.missing);
+      expect(missingInitial.missingLayers, [normal.toUpperCase()]);
+      final missingDamage = check(tutorial, [normal, firstDamage, 'typo']);
+      expect(missingDamage.status, ZombieArmorLayerStatus.missingDamage);
+      expect(missingDamage.missingDamageLayers, ['typo']);
+      expect(
+        check(tutorial, [normal, 'typo'], flags: []).status,
+        ZombieArmorLayerStatus.matches,
+      );
+    },
+  );
+
+  test('legacy Egyptian helmets use their own animation layers', () async {
+    final index = await ZombieArmorLayerIndex.load(rootBundle);
+    for (final helm in ['cone', 'bucket']) {
+      final check = index.checkHelmet(
+        popAnim: 'POPANIM_ZOMBIE_ZOMBIE_EGYPT_BASIC',
+        animRigClass: 'ZombieAnimRig_EgyptBasic',
+        helm: helm,
+      );
+      expect(check.status, ZombieArmorLayerStatus.matches);
+    }
+    expect(
+      index
+          .checkHelmet(
+            popAnim: 'POPANIM_ZOMBIE_ZOMBIE_EGYPT_BASIC',
+            animRigClass: 'CustomRig',
+            helm: 'cone',
+          )
+          .status,
+      ZombieArmorLayerStatus.unknown,
+    );
+  });
+
+  test(
+    'explosion-proof police exception follows the stock appearance',
+    () async {
+      final index = await ZombieArmorLayerIndex.load(rootBundle);
+      final options = await ZombieArmorOption.loadGameOptions(rootBundle);
+      final stock = options.singleWhere(
+        (entry) => entry.alias == 'ExplosionProofArmor',
+      );
+      final clone = {...stock.data, 'BaseHealth': 700.5};
+      ZombieArmorLayerCheck check(
+        Map armorData, {
+        String rig = 'ZombieAnimRig_ExplosionProofPolice',
+      }) => index.checkArmor(
+        popAnim: 'POPANIM_ZOMBIE_ZOMBIE_EXPLOSIONPROOF_POLICE',
+        animRigClass: rig,
+        armorObjectClass: stock.object.objClass,
+        armorData: armorData,
+      );
+
+      expect(check(clone).status, ZombieArmorLayerStatus.notApplicable);
+      expect(
+        check({
+          ...clone,
+          'ArmorLayers': ['typo'],
+        }).status,
+        ZombieArmorLayerStatus.missing,
+      );
+      expect(
+        check(clone, rig: 'ZombieAnimRig_Tutorial').status,
+        ZombieArmorLayerStatus.missing,
+      );
+    },
+  );
 
   test('local armor preserves level object and alias order', () {
     final options = ZombieArmorOption.levelOptions(

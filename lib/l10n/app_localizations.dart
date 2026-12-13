@@ -7108,8 +7108,56 @@ abstract class AppLocalizations {
   /// No description provided for @zombieArmorLayersHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter one existing layer name from the zombie’s animation per line. Names must match exactly.'**
+  /// **'Order the layers from intact appearance to light damage and then heavy damage.'**
   String get zombieArmorLayersHint;
+
+  /// No description provided for @zombieArmorImportLayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Import armor layers'**
+  String get zombieArmorImportLayers;
+
+  /// No description provided for @zombieArmorImportLayersFromArmor.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from armor'**
+  String get zombieArmorImportLayersFromArmor;
+
+  /// No description provided for @zombieArmorImportLayerIndividually.
+  ///
+  /// In en, this message translates to:
+  /// **'Import individual layers'**
+  String get zombieArmorImportLayerIndividually;
+
+  /// No description provided for @zombieArmorNoLayers.
+  ///
+  /// In en, this message translates to:
+  /// **'No layers in the list'**
+  String get zombieArmorNoLayers;
+
+  /// No description provided for @zombieArmorSearchLayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search layers'**
+  String get zombieArmorSearchLayers;
+
+  /// No description provided for @zombieArmorNoLayersFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No layers found to import'**
+  String get zombieArmorNoLayersFound;
+
+  /// No description provided for @zombieArmorManualLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a layer name manually'**
+  String get zombieArmorManualLayer;
+
+  /// No description provided for @zombieArmorSearchLayerArmor.
+  ///
+  /// In en, this message translates to:
+  /// **'Search armor'**
+  String get zombieArmorSearchLayerArmor;
 
   /// No description provided for @zombieArmorLayerHealth.
   ///
@@ -7120,7 +7168,7 @@ abstract class AppLocalizations {
   /// No description provided for @zombieArmorLayerHealthHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter one health threshold per line. When the armor’s remaining health falls **below** a threshold, it switches to the next layer. For example, enter two thresholds for three layers, or leave the field empty if there is only one layer.\nChanging the armor’s base health does not update its thresholds automatically. Damage stages still use the original values.'**
+  /// **'Enter one health threshold per line. When the armor’s remaining health falls below a threshold, it switches to the next layer. For example, enter two thresholds for three layers, or leave the field empty if there is only one layer.\nChanging the armor’s base health does not update its thresholds automatically. Damage stages still use the original values.'**
   String get zombieArmorLayerHealthHint;
 
   /// No description provided for @zombieArmorSharedEdit.
@@ -7146,6 +7194,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Map matching rules prevent this zombie’s flag texture from displaying correctly after a cone or bucket is added.'**
   String get zombieArmorFlagLost;
+
+  /// No description provided for @zombieArmorCosmicEnergyShieldWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Cosmic energy shield absorbs damage when added directly as extra armor, but its shield effect stays hidden. Zombot Battlecruiser 5000’s shield-granting action triggers the effect.'**
+  String get zombieArmorCosmicEnergyShieldWarning;
+
+  /// No description provided for @zombieArmorMissingInitialLayerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing intact appearance layers'**
+  String get zombieArmorMissingInitialLayerTitle;
+
+  /// No description provided for @zombieArmorMissingInitialLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'This zombie’s animation assets lack the layers listed below. The armor may display incorrectly.'**
+  String get zombieArmorMissingInitialLayer;
+
+  /// No description provided for @zombieArmorMissingDamageLayerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing damaged appearance layers'**
+  String get zombieArmorMissingDamageLayerTitle;
+
+  /// No description provided for @zombieArmorMissingDamageLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'This zombie’s animation assets lack the layers listed below. The armor may display incorrectly after taking damage.'**
+  String get zombieArmorMissingDamageLayer;
+
+  /// No description provided for @zombieArmorAnimationUnverifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Animation absent from catalog or version mismatch'**
+  String get zombieArmorAnimationUnverifiedTitle;
+
+  /// No description provided for @zombieArmorAnimationUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'The catalog has no layer data for this zombie’s animation assets, so armor display could not be verified.'**
+  String get zombieArmorAnimationUnverified;
+
+  /// No description provided for @zombieArmorHelmetLayersUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Layer rules for this helmet and animation rig combination are unavailable, so the helmet’s appearance could not be verified.'**
+  String get zombieArmorHelmetLayersUnverified;
 
   /// No description provided for @sizeType.
   ///

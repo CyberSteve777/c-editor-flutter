@@ -4036,7 +4036,32 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get zombieArmorLayersHint =>
-      'В каждой строке укажите название одного существующего слоя анимации зомби. Названия должны совпадать в точности.';
+      'Сначала укажите слой целой брони, затем слои лёгких и сильных повреждений.';
+
+  @override
+  String get zombieArmorImportLayers => 'Импортировать слои брони';
+
+  @override
+  String get zombieArmorImportLayersFromArmor => 'Импортировать из брони';
+
+  @override
+  String get zombieArmorImportLayerIndividually =>
+      'Импортировать отдельные слои';
+
+  @override
+  String get zombieArmorNoLayers => 'В списке нет слоёв';
+
+  @override
+  String get zombieArmorSearchLayers => 'Поиск слоёв';
+
+  @override
+  String get zombieArmorNoLayersFound => 'Слои для импорта не найдены';
+
+  @override
+  String get zombieArmorManualLayer => 'Ввести название слоя вручную';
+
+  @override
+  String get zombieArmorSearchLayerArmor => 'Поиск брони';
 
   @override
   String get zombieArmorLayerHealth =>
@@ -4044,7 +4069,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get zombieArmorLayerHealthHint =>
-      'Укажите по одному порогу прочности на строку. Когда оставшаяся прочность брони падает **ниже** порога, включается следующий слой. Например, для трёх слоёв укажите два порога. Для одного слоя поле можно оставить пустым.\nИзменение базовой прочности брони не обновляет пороги автоматически. Для стадий повреждения по-прежнему используются прежние значения.';
+      'Укажите по одному порогу прочности на строку. Когда оставшаяся прочность брони падает ниже порога, включается следующий слой. Например, для трёх слоёв укажите два порога. Для одного слоя поле можно оставить пустым.\nИзменение базовой прочности брони не обновляет пороги автоматически. Для стадий повреждения по-прежнему используются прежние значения.';
 
   @override
   String get zombieArmorSharedEdit =>
@@ -4061,6 +4086,38 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get zombieArmorFlagLost =>
       'Из-за правил сопоставления карт текстура флага этого зомби отображается некорректно после добавления конуса или ведра.';
+
+  @override
+  String get zombieArmorCosmicEnergyShieldWarning =>
+      'Если добавить космический энергетический щит напрямую как дополнительную броню, он будет поглощать урон, но визуальный эффект щита не появится. Этот эффект активируется, когда Зомбот линкор 5000 накладывает щит.';
+
+  @override
+  String get zombieArmorMissingInitialLayerTitle =>
+      'Не хватает слоёв целой брони';
+
+  @override
+  String get zombieArmorMissingInitialLayer =>
+      'В анимации этого зомби отсутствуют перечисленные ниже слои. Броня может отображаться некорректно.';
+
+  @override
+  String get zombieArmorMissingDamageLayerTitle =>
+      'Не хватает слоёв повреждённой брони';
+
+  @override
+  String get zombieArmorMissingDamageLayer =>
+      'В анимации этого зомби отсутствуют перечисленные ниже слои. После получения урона броня может отображаться некорректно.';
+
+  @override
+  String get zombieArmorAnimationUnverifiedTitle =>
+      'Анимации нет в каталоге или версия не совпадает';
+
+  @override
+  String get zombieArmorAnimationUnverified =>
+      'Для анимации этого зомби нет данных о слоях. Проверить отображение брони невозможно.';
+
+  @override
+  String get zombieArmorHelmetLayersUnverified =>
+      'Для этого сочетания шлема и контроллера анимации нет правил отображения слоёв. Проверить отображение шлема невозможно.';
 
   @override
   String get sizeType => 'Размер';

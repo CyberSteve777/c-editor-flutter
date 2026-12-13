@@ -3,14 +3,17 @@ import 'package:c_editor/data/custom_zombie_property_sync.dart';
 import 'package:c_editor/data/pvz_models.dart';
 import 'package:c_editor/data/rtid_parser.dart';
 import 'package:c_editor/data/zombie_armor_catalog.dart';
+import 'package:c_editor/data/zombie_armor_layer_compatibility.dart';
 import 'package:c_editor/l10n/app_localizations.dart';
 import 'package:c_editor/l10n/resource_names.dart';
 import 'package:c_editor/widgets/asset_image.dart';
 import 'package:c_editor/widgets/custom_stage_editor_widgets.dart';
 import 'package:c_editor/widgets/dropdown_pointer_focus.dart';
 import 'package:c_editor/widgets/editor_components.dart';
-import 'package:flutter/foundation.dart' show setEquals;
+import 'package:flutter/foundation.dart' show listEquals, setEquals;
 import 'package:flutter/material.dart';
+
+import 'zombie_armor_layer_list.dart';
 
 enum _Helmet { none, cone, bucket, keep }
 
@@ -32,6 +35,7 @@ class ZombieArmorSettings extends StatefulWidget {
     required this.onChanged,
     this.zombieType,
     this.zombieAnimation,
+    this.zombieAnimationRig,
     this.racerDefaults = false,
   });
 
@@ -41,6 +45,7 @@ class ZombieArmorSettings extends StatefulWidget {
   final VoidCallback onChanged;
   final ZombieTypeData? zombieType;
   final String? zombieAnimation;
+  final String? zombieAnimationRig;
   final bool racerDefaults;
 
   @override
@@ -54,7 +59,11 @@ class _ZombieArmorSettingsState extends State<ZombieArmorSettings> {
   bool _invalidHelmetHealth = false;
   AssetBundle? _assetBundle;
   Future<List<ZombieArmorOption>>? _gameOptions;
+  Future<ZombieArmorLayerIndex?>? _animationLayers;
   late List<UniqueKey> _attachmentKeys = _newAttachmentKeys();
+
+  bool get _hasAnimationContext =>
+      widget.zombieType != null || widget.zombieAnimation != null;
 
   Map get _data => widget.propertyObject.objData as Map;
 
@@ -94,6 +103,11 @@ class _ZombieArmorSettingsState extends State<ZombieArmorSettings> {
     if (_assetBundle == bundle) return;
     _assetBundle = bundle;
     _gameOptions = ZombieArmorOption.loadGameOptions(bundle);
+    _animationLayers = ZombieArmorLayerIndex.load(bundle)
+        .then<ZombieArmorLayerIndex?>(
+          (index) => index,
+          onError: (Object _) => null,
+        );
   }
 
   void _loadHelmet() {
@@ -182,7 +196,11 @@ class _ZombieArmorSettingsState extends State<ZombieArmorSettings> {
 
     PvzObject? customArmor;
     if (choice.createCustom) {
-      final fields = await _showArmorFields(choice.option, creating: true);
+      final fields = await _showArmorFields(
+        choice.option,
+        options,
+        creating: true,
+      );
       if (!mounted || fields == null) return;
       customArmor = CustomZombieLevelUtils.cloneArmor(
         levelFile: widget.levelFile,
@@ -202,24 +220,35 @@ class _ZombieArmorSettingsState extends State<ZombieArmorSettings> {
   }
 
   Future<Map<String, Object?>?> _showArmorFields(
-    ZombieArmorOption option, {
+    ZombieArmorOption option,
+    List<ZombieArmorOption> options, {
     bool creating = false,
   }) {
     final l10n = AppLocalizations.of(context);
     return showDialog<Map<String, Object?>>(
       context: context,
-      builder: (context) => _ArmorPropertiesDialog(
-        title: creating
-            ? l10n?.zombieArmorCreate ?? 'New custom armor'
-            : l10n?.edit ?? 'Edit',
-        option: option,
-        sharedEdit: !creating,
+      builder: (context) => FutureBuilder<ZombieArmorLayerIndex?>(
+        future: _hasAnimationContext ? _animationLayers : null,
+        builder: (context, snapshot) => _ArmorPropertiesDialog(
+          title: creating
+              ? l10n?.zombieArmorCreate ?? 'New custom armor'
+              : l10n?.edit ?? 'Edit',
+          option: option,
+          armorOptions: options,
+          layerIndex: snapshot.data,
+          animation: widget.zombieAnimation,
+          rig: widget.zombieAnimationRig,
+          sharedEdit: !creating,
+        ),
       ),
     );
   }
 
-  Future<void> _editArmor(ZombieArmorOption option) async {
-    final fields = await _showArmorFields(option);
+  Future<void> _editArmor(
+    ZombieArmorOption option,
+    List<ZombieArmorOption> options,
+  ) async {
+    final fields = await _showArmorFields(option, options);
     if (!mounted || fields == null || fields.isEmpty) return;
     option.object.objData = {...option.data, ...fields};
     setState(() {});
@@ -230,10 +259,11 @@ class _ZombieArmorSettingsState extends State<ZombieArmorSettings> {
     _ArmorAction action,
     int index,
     ZombieArmorOption? option,
+    List<ZombieArmorOption> options,
   ) {
     switch (action) {
       case _ArmorAction.edit:
-        if (option != null) _editArmor(option);
+        if (option != null) _editArmor(option, options);
       case _ArmorAction.remove:
         _attachmentKeys.removeAt(index);
         _patchArmor(references: _references..removeAt(index));
@@ -256,7 +286,10 @@ class _ZombieArmorSettingsState extends State<ZombieArmorSettings> {
     _Helmet.bucket => l10n?.zombieArmorHelmetBucket ?? 'Bucket',
   };
 
-  Widget _buildHelmet(AppLocalizations? l10n) {
+  Widget _buildHelmet(
+    AppLocalizations? l10n,
+    ZombieArmorLayerIndex? layerIndex,
+  ) {
     final currentType = _data['Helm'];
     final originalType = _originalHelmet['Helm'];
     final originalSelection = _originalHelmetSelection;
@@ -278,6 +311,17 @@ class _ZombieArmorSettingsState extends State<ZombieArmorSettings> {
     final healthLabel =
         l10n?.zombieArmorHelmetHealth ?? 'Helmet base health (HelmHitpoints)';
     final health = _data['HelmHitpoints'];
+    final check = layerIndex?.checkHelmet(
+      popAnim: widget.zombieAnimation,
+      animRigClass: widget.zombieAnimationRig,
+      helm: currentType,
+    );
+    final warning = _layerWarning(
+      context,
+      check,
+      unverifiedHelmetRule:
+          layerIndex?.layersFor(widget.zombieAnimation) != null,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -358,6 +402,7 @@ class _ZombieArmorSettingsState extends State<ZombieArmorSettings> {
             ),
           ),
         ],
+        ?warning,
       ],
     );
   }
@@ -367,6 +412,7 @@ class _ZombieArmorSettingsState extends State<ZombieArmorSettings> {
     List<ZombieArmorOption> options,
     List<Object?> references,
     int index,
+    ZombieArmorLayerIndex? layerIndex,
   ) {
     final reference = references[index];
     final option = ZombieArmorOption.resolve(reference, options);
@@ -377,7 +423,7 @@ class _ZombieArmorSettingsState extends State<ZombieArmorSettings> {
         : _armorDetails(option, l10n, displayName: name, options: options);
     final canEdit = option?.isLocal == true;
     final deleteLabel = l10n?.delete ?? 'Delete';
-    return ListTile(
+    final tile = ListTile(
       key: ValueKey('zombie-armor-item-$index'),
       contentPadding: EdgeInsets.zero,
       leading: references.length > 1
@@ -404,11 +450,12 @@ class _ZombieArmorSettingsState extends State<ZombieArmorSettings> {
               icon: const Icon(Icons.delete_outline),
               tooltip: deleteLabel,
               onPressed: () =>
-                  _onArmorAction(_ArmorAction.remove, index, option),
+                  _onArmorAction(_ArmorAction.remove, index, option, options),
             )
           : PopupMenuButton<_ArmorAction>(
               key: ValueKey('zombie-armor-menu-$index'),
-              onSelected: (action) => _onArmorAction(action, index, option),
+              onSelected: (action) =>
+                  _onArmorAction(action, index, option, options),
               itemBuilder: (context) => [
                 PopupMenuItem(
                   value: _ArmorAction.edit,
@@ -421,16 +468,42 @@ class _ZombieArmorSettingsState extends State<ZombieArmorSettings> {
               ],
             ),
     );
+    if (option == null) return tile;
+    final shieldWarning = _cosmicEnergyShieldWarning(option, l10n);
+    final warning = _layerWarning(
+      context,
+      layerIndex?.checkArmor(
+        popAnim: widget.zombieAnimation,
+        animRigClass: widget.zombieAnimationRig,
+        armorObjectClass: option.object.objClass,
+        armorData: option.data,
+      ),
+    );
+    return shieldWarning == null && warning == null
+        ? tile
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [tile, ?shieldWarning, ?warning],
+          );
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => FutureBuilder<ZombieArmorLayerIndex?>(
+    future: _animationLayers,
+    builder: (context, snapshot) =>
+        _buildSettings(context, _hasAnimationContext ? snapshot.data : null),
+  );
+
+  Widget _buildSettings(
+    BuildContext context,
+    ZombieArmorLayerIndex? layerIndex,
+  ) {
     final l10n = AppLocalizations.of(context);
     final references = _references;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _buildHelmet(l10n),
+        _buildHelmet(l10n, layerIndex),
         const SizedBox(height: 16),
         FutureBuilder<List<ZombieArmorOption>>(
           future: _gameOptions,
@@ -489,6 +562,7 @@ class _ZombieArmorSettingsState extends State<ZombieArmorSettings> {
                           options,
                           references,
                           index,
+                          layerIndex,
                         ),
                       ),
                     ),
@@ -500,6 +574,78 @@ class _ZombieArmorSettingsState extends State<ZombieArmorSettings> {
       ],
     );
   }
+}
+
+Widget? _cosmicEnergyShieldWarning(
+  ZombieArmorOption option,
+  AppLocalizations? l10n,
+) {
+  if (option.object.objClass != 'ZombieEnergyShieldArmorProps' ||
+      option.data['ArmorType'] != 'CosmicEnergyShield') {
+    return null;
+  }
+  return EditorWarningBanner(
+    margin: const EdgeInsets.symmetric(vertical: 8),
+    message:
+        l10n?.zombieArmorCosmicEnergyShieldWarning ??
+        'The cosmic energy shield absorbs damage when added directly as extra armor, but its shield effect stays hidden. Zombot Battlecruiser 5000’s shield-granting action triggers the effect.',
+  );
+}
+
+Widget? _layerWarning(
+  BuildContext context,
+  ZombieArmorLayerCheck? check, {
+  bool unverifiedHelmetRule = false,
+}) {
+  if (check == null) return null;
+  final l10n = AppLocalizations.of(context);
+  final (title, message) = switch (check.status) {
+    ZombieArmorLayerStatus.missing => (
+      l10n?.zombieArmorMissingInitialLayerTitle ?? 'Missing intact armor layer',
+      l10n?.zombieArmorMissingInitialLayer ??
+          'This zombie’s animation is missing the following layers. The armor may not display correctly.',
+    ),
+    ZombieArmorLayerStatus.missingDamage => (
+      l10n?.zombieArmorMissingDamageLayerTitle ??
+          'Missing damaged armor layers',
+      l10n?.zombieArmorMissingDamageLayer ??
+          'This zombie’s animation is missing the following layers. The armor may not display correctly after taking damage.',
+    ),
+    ZombieArmorLayerStatus.unknown when unverifiedHelmetRule => (
+      null,
+      l10n?.zombieArmorHelmetLayersUnverified ??
+          'Layer rules for this helmet and animation rig are unavailable. The helmet’s appearance could not be verified.',
+    ),
+    ZombieArmorLayerStatus.unknown => (
+      l10n?.zombieArmorAnimationUnverifiedTitle ??
+          'Animation unindexed or version mismatch',
+      l10n?.zombieArmorAnimationUnverified ??
+          'No applicable layer data is available for this zombie’s animation. The armor’s appearance could not be verified.',
+    ),
+    _ => (null, null),
+  };
+  if (message == null) return null;
+  final layerStyle = TextStyle(
+    color: editorWarningBannerForeground(Theme.of(context).brightness),
+  );
+  return Padding(
+    padding: const EdgeInsets.only(top: 8, bottom: 8),
+    child: EditorWarningBanner(
+      margin: EdgeInsets.zero,
+      title: title,
+      message: message,
+      children: [
+        for (final layer in check.missingLayers)
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('• ', style: layerStyle),
+              Flexible(child: SelectableText(layer, style: layerStyle)),
+            ],
+          ),
+      ],
+    ),
+  );
 }
 
 String _armorDetails(
@@ -674,11 +820,19 @@ class _ArmorPropertiesDialog extends StatefulWidget {
   const _ArmorPropertiesDialog({
     required this.title,
     required this.option,
+    required this.armorOptions,
+    required this.layerIndex,
+    required this.animation,
+    required this.rig,
     this.sharedEdit = false,
   });
 
   final String title;
   final ZombieArmorOption option;
+  final List<ZombieArmorOption> armorOptions;
+  final ZombieArmorLayerIndex? layerIndex;
+  final String? animation;
+  final String? rig;
   final bool sharedEdit;
 
   @override
@@ -690,6 +844,12 @@ class _ArmorPropertiesDialogState extends State<_ArmorPropertiesDialog> {
   final Map<String, Object?> _fields = {};
   final Set<String> _customFlagOptions = {};
   bool _addingCustomFlags = false;
+  Set<String>? _editedArmorFlags;
+  late final _originalArmorLayers = switch (widget.option.data['ArmorLayers']) {
+    final List layers => List<Object?>.of(layers),
+    _ => <Object?>[],
+  };
+  late List<Object?> _armorLayers = _originalArmorLayers;
 
   List<String> _lines(String value) => [
     for (final line in value.split('\n'))
@@ -708,10 +868,15 @@ class _ArmorPropertiesDialogState extends State<_ArmorPropertiesDialog> {
         return;
       }
       setState(() => _customFlagOptions.addAll(codes));
-      field.didChange({...?field.value, ...codes});
+      _changeArmorFlags(field, {...?field.value, ...codes});
     } finally {
       if (mounted) setState(() => _addingCustomFlags = false);
     }
+  }
+
+  void _changeArmorFlags(FormFieldState<Set<String>> field, Set<String> flags) {
+    field.didChange(flags);
+    setState(() => _editedArmorFlags = flags);
   }
 
   Widget _armorFlags(AppLocalizations? l10n) {
@@ -793,7 +958,7 @@ class _ArmorPropertiesDialogState extends State<_ArmorPropertiesDialog> {
                   } else {
                     updated.remove(code);
                   }
-                  field.didChange(updated);
+                  _changeArmorFlags(field, updated);
                 },
               ),
           ],
@@ -802,20 +967,20 @@ class _ArmorPropertiesDialogState extends State<_ArmorPropertiesDialog> {
     );
   }
 
-  Widget _listField(
-    String key,
-    String label,
-    String hint,
-    AppLocalizations? l10n, {
-    bool numeric = false,
-  }) {
+  Widget _damageThresholdField(AppLocalizations? l10n) {
+    const key = 'ArmorLayerHealth';
     final list = widget.option.data[key];
     final initial = list is List ? list.join('\n') : '';
+    final hint =
+        l10n?.zombieArmorLayerHealthHint ??
+        'Enter one health threshold per line. The armor switches to the next layer when its remaining health falls **below** the threshold. For three layers, enter two thresholds. For one layer, leave this blank.\nChanging base health does not adjust the thresholds. They still use their original values.';
     final hintParts = hint.split('**');
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: EditorResponsiveInputField(
-        label: label,
+        label:
+            l10n?.zombieArmorLayerHealth ??
+            'Damage thresholds (ArmorLayerHealth)',
         helper: EditorFieldHint.rich(
           TextSpan(
             children: [
@@ -836,19 +1001,19 @@ class _ArmorPropertiesDialogState extends State<_ArmorPropertiesDialog> {
           maxLines: 4,
           decoration: decoration,
           validator: (value) {
-            if (!numeric || value == initial) return null;
-            return _lines(value ?? '')
-                    .any((line) => _parseArmorHealth(line) == null)
+            if (value == initial) return null;
+            return _lines(
+                  value ?? '',
+                ).any((line) => _parseArmorHealth(line) == null)
                 ? l10n?.zombieArmorInvalidThresholds ??
                       'Enter one valid number of 0 or greater per line.'
                 : null;
           },
           onSaved: (value) {
             if (value == initial) return;
-            final lines = _lines(value ?? '');
-            _fields[key] = numeric
-                ? lines.map((line) => _parseArmorHealth(line)!).toList()
-                : lines;
+            _fields[key] = _lines(
+              value ?? '',
+            ).map((line) => _parseArmorHealth(line)!).toList();
           },
         ),
       ),
@@ -861,6 +1026,19 @@ class _ArmorPropertiesDialogState extends State<_ArmorPropertiesDialog> {
     final option = widget.option;
     final armorName = option.displayName(context);
     final initialHealth = option.data['BaseHealth']?.toString() ?? '';
+    final warning = _layerWarning(
+      context,
+      widget.layerIndex?.checkArmor(
+        popAnim: widget.animation,
+        animRigClass: widget.rig,
+        armorObjectClass: option.object.objClass,
+        armorData: {
+          ...option.data,
+          'ArmorLayers': _armorLayers,
+          if (_editedArmorFlags case final flags?) 'ArmorFlags': flags.toList(),
+        },
+      ),
+    );
     return AlertDialog(
       title: Text(widget.title),
       scrollable: true,
@@ -891,6 +1069,7 @@ class _ArmorPropertiesDialogState extends State<_ArmorPropertiesDialog> {
                   ].join(' · '),
                 ),
               ),
+              ?_cosmicEnergyShieldWarning(option, l10n),
               if (widget.sharedEdit)
                 Text(
                   l10n?.zombieArmorSharedEdit ??
@@ -923,20 +1102,18 @@ class _ArmorPropertiesDialogState extends State<_ArmorPropertiesDialog> {
                 ),
               ),
               _armorFlags(l10n),
-              _listField(
-                'ArmorLayers',
-                l10n?.zombieArmorLayers ?? 'Armor layers (ArmorLayers)',
-                l10n?.zombieArmorLayersHint ?? 'Enter one existing zombie animation layer name per line. Each name must match exactly.',
-                l10n,
+              const SizedBox(height: 12),
+              ZombieArmorLayerList(
+                layers: _armorLayers,
+                onChanged: (layers) => setState(() => _armorLayers = layers),
+                armorOptions: [
+                  for (final source in widget.armorOptions)
+                    if (!identical(source.object, option.object)) source,
+                ],
+                animationLayers: widget.layerIndex?.layersFor(widget.animation),
               ),
-              _listField(
-                'ArmorLayerHealth',
-                l10n?.zombieArmorLayerHealth ??
-                    'Damage thresholds (ArmorLayerHealth)',
-                l10n?.zombieArmorLayerHealthHint ?? 'Enter one health threshold per line. The armor switches to the next layer when its remaining health falls **below** the threshold. For three layers, enter two thresholds. For one layer, leave this blank.\nChanging base health does not adjust the thresholds. They still use their original values.',
-                l10n,
-                numeric: true,
-              ),
+              ?warning,
+              _damageThresholdField(l10n),
             ],
           ),
         ),
@@ -951,6 +1128,9 @@ class _ArmorPropertiesDialogState extends State<_ArmorPropertiesDialog> {
             final form = _formKey.currentState!;
             if (!form.validate()) return;
             form.save();
+            if (!listEquals(_armorLayers, _originalArmorLayers)) {
+              _fields['ArmorLayers'] = _armorLayers;
+            }
             Navigator.pop(context, _fields);
           },
           child: Text(l10n?.save ?? 'Save'),

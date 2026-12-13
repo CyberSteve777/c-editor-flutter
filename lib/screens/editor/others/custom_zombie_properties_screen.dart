@@ -187,6 +187,7 @@ class _CustomZombiePropertiesScreenState
               propertyObject: _propsObj!,
               zombieType: _typeData,
               zombieAnimation: animation is String ? animation : null,
+              zombieAnimationRig: rig is String ? rig : null,
               racerDefaults: isRacer,
               onChanged: widget.onChanged,
             ),
