@@ -429,6 +429,8 @@ class _DirectoryListScrollController extends ScrollController {
 
   double _nextOffset;
 
+  double get layoutOffset => hasClients ? offset : _nextOffset;
+
   @override
   ScrollPosition createScrollPosition(
     ScrollPhysics physics,
@@ -482,6 +484,8 @@ class _LevelListScreenState extends State<LevelListScreen> {
   int _librarySelectionVersion = 0;
   late bool _listScrollAtTop;
   bool _showUploadFabAfterLevelReturn = false;
+  // Original end offset of the temporary editor-return clearance region.
+  double? _returnUploadClearanceStart;
   String? _pendingReturnLevelPath;
   String _pluginExtensionsSignature = '';
   late final ApkInstallCoordinator _apkInstaller;
@@ -795,8 +799,16 @@ class _LevelListScreenState extends State<LevelListScreen> {
   void _onListScroll() {
     if (!_listScrollController.hasClients) return;
     final atTop = _listScrollController.offset <= 0;
-    if (atTop != _listScrollAtTop && mounted) {
-      setState(() => _listScrollAtTop = atTop);
+    final clearanceStart = _returnUploadClearanceStart;
+    final leftReturnClearance =
+        _showUploadFabAfterLevelReturn &&
+        clearanceStart != null &&
+        _listScrollController.offset < clearanceStart - .01;
+    if ((atTop != _listScrollAtTop || leftReturnClearance) && mounted) {
+      setState(() {
+        _listScrollAtTop = atTop;
+        if (leftReturnClearance) _showUploadFabAfterLevelReturn = false;
+      });
     }
   }
 
@@ -804,6 +816,13 @@ class _LevelListScreenState extends State<LevelListScreen> {
     if (!shouldDismissLevelListReturnUploadFab(notification.direction) ||
         !_showUploadFabAfterLevelReturn ||
         !mounted) {
+      return false;
+    }
+    final clearanceStart = _returnUploadClearanceStart;
+    if (clearanceStart != null &&
+        _listScrollController.offset >= clearanceStart - .01) {
+      // Let the last row scroll above the returned upload action. Ordinary
+      // scrolling resumes its hide behavior once it leaves this end region.
       return false;
     }
     setState(() => _showUploadFabAfterLevelReturn = false);
@@ -2278,7 +2297,7 @@ class _LevelListScreenState extends State<LevelListScreen> {
                                     // Base this on the normal 16px padding, so hiding
                                     // the button during that scroll cannot collapse
                                     // the newly added scroll range.
-                                    final needsClearance =
+                                    final needsFirstScreenClearance =
                                         _itemToMove == null &&
                                         listContentExtent <=
                                             constraints.maxHeight + .01 &&
@@ -2286,6 +2305,22 @@ class _LevelListScreenState extends State<LevelListScreen> {
                                                 16 -
                                                 _FileItemRow._marginBottom >
                                             uploadTop;
+                                    final baseEndOffset =
+                                        listContentExtent -
+                                        constraints.maxHeight;
+                                    final needsReturnClearance =
+                                        _itemToMove == null &&
+                                        _showUploadFabAfterLevelReturn &&
+                                        baseEndOffset > .01 &&
+                                        _listScrollController.layoutOffset >=
+                                            baseEndOffset - .01;
+                                    _returnUploadClearanceStart =
+                                        needsReturnClearance
+                                        ? baseEndOffset
+                                        : null;
+                                    final needsClearance =
+                                        needsFirstScreenClearance ||
+                                        needsReturnClearance;
                                     return ListView.builder(
                                       controller: _listScrollController,
                                       padding: EdgeInsets.fromLTRB(

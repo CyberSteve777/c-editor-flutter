@@ -396,6 +396,7 @@ class _InitialPlantPropertiesScreenState
                             gridCols: _gridCols,
                             showCoordinates: false,
                             onCopy: () => _copyPlacement(p),
+                            onDelete: () => _deletePlacement(p),
                             onTap: () {
                               setState(() {
                                 _selectedX = p.gridX;
@@ -432,6 +433,7 @@ class _InitialPlantPropertiesScreenState
                                 gridCols: _gridCols,
                                 showCoordinates: true,
                                 onCopy: () => _copyPlacement(p),
+                                onDelete: () => _deletePlacement(p),
                                 onTap: () {
                                   setState(() {
                                     _selectedX = p.gridX;
@@ -565,10 +567,6 @@ class _InitialPlantPropertiesScreenState
         _updatePlacement(placement, updated);
         setState(() => _editingPlacement = null);
       },
-      onDelete: () {
-        _deletePlacement(placement);
-        setState(() => _editingPlacement = null);
-      },
       onCancel: () => setState(() => _editingPlacement = null),
     );
   }
@@ -606,6 +604,7 @@ class _PlacementCard extends StatelessWidget {
     required this.showCoordinates,
     required this.onTap,
     required this.onCopy,
+    required this.onDelete,
   });
 
   final InitialPlantPlacementData placement;
@@ -614,6 +613,7 @@ class _PlacementCard extends StatelessWidget {
   final bool showCoordinates;
   final VoidCallback onTap;
   final VoidCallback onCopy;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -636,6 +636,7 @@ class _PlacementCard extends StatelessWidget {
           width: EditorItemCardLayout.cardWidth(context),
           child: EditorItemCardBody(
             onCopy: onCopy,
+            onDelete: onDelete,
             icon: ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: AssetImageWidget(
@@ -725,13 +726,11 @@ class _PlacementEditDialog extends StatefulWidget {
   const _PlacementEditDialog({
     required this.placement,
     required this.onSave,
-    required this.onDelete,
     required this.onCancel,
   });
 
   final InitialPlantPlacementData placement;
   final void Function(InitialPlantPlacementData) onSave;
-  final VoidCallback onDelete;
   final VoidCallback onCancel;
 
   @override
@@ -817,13 +816,6 @@ class _PlacementEditDialogState extends State<_PlacementEditDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: widget.onDelete,
-          style: TextButton.styleFrom(
-            foregroundColor: Theme.of(context).colorScheme.error,
-          ),
-          child: Text(l10n.delete),
-        ),
         TextButton(onPressed: widget.onCancel, child: Text(l10n.cancel)),
         FilledButton(
           onPressed: () {

@@ -12,6 +12,7 @@ import 'package:c_editor/theme/app_theme.dart'
 import 'package:c_editor/widgets/editor_components.dart';
 import 'package:c_editor/utils/target_zombie_check.dart';
 import 'package:c_editor/widgets/editor_object_alias.dart';
+import 'package:c_editor/widgets/selection_list_confirmation.dart';
 
 /// Zombie Sun Drop module: editable sun drop values for tiers 1–6.
 /// The serialized list retains ten values for game-format compatibility.
@@ -42,11 +43,18 @@ class _ZombieSunDropModuleScreenState extends State<ZombieSunDropModuleScreen> {
   late String _alias;
   late PvzObject _moduleObj;
   late RiftTimedSunModuleData _data;
+  final _scrollController = ScrollController(keepScrollOffset: false);
   @override
   void initState() {
     super.initState();
     _alias = aliasFromRtid(widget.rtid);
     _loadData();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   void _loadData() {
@@ -191,69 +199,77 @@ class _ZombieSunDropModuleScreenState extends State<ZombieSunDropModuleScreen> {
           ),
         ],
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: ModuleAliasInputField(
-              rtid: widget.rtid,
-              alias: _alias,
-              levelFile: widget.levelFile,
-              onAliasChanged: _handleAliasChanged,
-              onChanged: widget.onChanged,
-              accentColor: appBarColor,
+      body: SelectionListConfirmation(
+        controller: _scrollController,
+        itemCount: _data.sunDrops.length,
+        builder: (context, listPadding, lastItemKey) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: ModuleAliasInputField(
+                rtid: widget.rtid,
+                alias: _alias,
+                levelFile: widget.levelFile,
+                onAliasChanged: _handleAliasChanged,
+                onChanged: widget.onChanged,
+                accentColor: appBarColor,
+              ),
             ),
-          ),
-          Expanded(
-            child: _data.sunDrops.isEmpty
-                ? Center(
-                    child: Text(
-                      l10n?.zombieSunDropEmpty ?? 'No entries. Tap + to add.',
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+            Expanded(
+              child: _data.sunDrops.isEmpty
+                  ? Center(
+                      child: Text(
+                        l10n?.zombieSunDropEmpty ?? 'No entries. Tap + to add.',
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    )
+                  : ListView.builder(
+                      controller: _scrollController,
+                      padding: listPadding,
+                      itemCount: _data.sunDrops.length,
+                      itemBuilder: (context, index) {
+                        final item = _data.sunDrops[index];
+                        return _ZombieSunDropItemCard(
+                          key: index == _data.sunDrops.length - 1
+                              ? lastItemKey
+                              : null,
+                          item: item,
+                          themeColor: appBarColor,
+                          onEdit: () => _openEditDialog(item),
+                          onDelete: () => _deleteItem(item),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+        confirmation: FloatingActionButton(
+          onPressed: () {
+            widget.onRequestZombieSelection((selectedIds) {
+              final l10n = AppLocalizations.of(context);
+              for (final id in selectedIds) {
+                if (isTargetZombieBlocked(id, widget.levelFile)) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        l10n?.targetZombieRequiresOakTrain ??
+                            'Target zombies require the OakTrain module. Please add OakTrain to the level first.',
                       ),
                     ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: _data.sunDrops.length,
-                    itemBuilder: (context, index) {
-                      final item = _data.sunDrops[index];
-                      return _ZombieSunDropItemCard(
-                        item: item,
-                        themeColor: appBarColor,
-                        onEdit: () => _openEditDialog(item),
-                        onDelete: () => _deleteItem(item),
-                      );
-                    },
-                  ),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          widget.onRequestZombieSelection((selectedIds) {
-            final l10n = AppLocalizations.of(context);
-            for (final id in selectedIds) {
-              if (isTargetZombieBlocked(id, widget.levelFile)) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      l10n?.targetZombieRequiresOakTrain ??
-                          'Target zombies require the OakTrain module. Please add OakTrain to the level first.',
-                    ),
-                  ),
-                );
-                return;
+                  );
+                  return;
+                }
               }
-            }
-            _addZombies(selectedIds);
-          });
-        },
-        backgroundColor: appBarColor,
-        foregroundColor: theme.colorScheme.surface,
-        child: const Icon(Icons.add),
+              _addZombies(selectedIds);
+            });
+          },
+          backgroundColor: appBarColor,
+          foregroundColor: theme.colorScheme.surface,
+          child: const Icon(Icons.add),
+        ),
       ),
     );
   }
@@ -261,6 +277,7 @@ class _ZombieSunDropModuleScreenState extends State<ZombieSunDropModuleScreen> {
 
 class _ZombieSunDropItemCard extends StatelessWidget {
   const _ZombieSunDropItemCard({
+    super.key,
     required this.item,
     required this.themeColor,
     required this.onEdit,

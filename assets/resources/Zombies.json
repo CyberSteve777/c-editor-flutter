@@ -3694,12 +3694,33 @@
     "icon": "zombie_yeti.webp"
   },
   {
+    "id": "zombie_explodenut",
+    "name": "zombie_zombie_explodenut",
+    "tags": [
+      "Memory",
+      "Evildave",
+      "Basic",
+      "Chinese"
+    ],
+    "icon": "zombie_zombie_explodenut.webp"
+  },
+  {
+    "id": "new_pvp_zombie_explodenut",
+    "name": "zombie_new_pvp_zombie_explodenut",
+    "tags": [
+      "Memory",
+      "Basic",
+      "PvP",
+      "Chinese"
+    ],
+    "icon": "zombie_zombie_explodenut.webp"
+  },
+  {
     "id": "zombie_snowpea",
     "name": "zombie_zombie_snowpea",
     "tags": [
-      "Modern_Pvz1",
-      "Evildave",
       "Memory",
+      "Evildave",
       "Basic",
       "Chinese"
     ],
@@ -3709,7 +3730,6 @@
     "id": "new_pvp_zombie_snowpea",
     "name": "zombie_new_pvp_zombie_snowpea",
     "tags": [
-      "Modern_Pvz1",
       "Memory",
       "Basic",
       "PvP",
@@ -3725,6 +3745,18 @@
       "Evildave",
       "Memory",
       "Basic",
+      "Chinese"
+    ],
+    "icon": "zombie_zombie_gatlingpea.webp"
+  },
+  {
+    "id": "new_pvp_zombie_gatlingpea",
+    "name": "zombie_new_pvp_zombie_gatlingpea",
+    "tags": [
+      "Modern_Pvz1",
+      "Memory",
+      "Basic",
+      "PvP",
       "Chinese"
     ],
     "icon": "zombie_zombie_gatlingpea.webp"
@@ -3761,18 +3793,6 @@
       "Memory",
       "Basic",
       "Custom",
-      "Chinese"
-    ],
-    "icon": "zombie_zombie_gatlingpea.webp"
-  },
-  {
-    "id": "new_pvp_zombie_gatlingpea",
-    "name": "zombie_new_pvp_zombie_gatlingpea",
-    "tags": [
-      "Modern_Pvz1",
-      "Memory",
-      "Basic",
-      "PvP",
       "Chinese"
     ],
     "icon": "zombie_zombie_gatlingpea.webp"
@@ -5340,6 +5360,16 @@
     "icon": "zombie_zombie_van.webp"
   },
   {
+    "id": "davezombie",
+    "name": "zombie_davezombie",
+    "tags": [
+      "Parkour_Speed",
+      "Basic",
+      "Chinese"
+    ],
+    "icon": "zombie_davezombie.webp"
+  },
+  {
     "id": "journey_to_the_west",
     "name": "zombie_journey_to_the_west",
     "tags": [
@@ -6263,28 +6293,6 @@
       "Chinese"
     ],
     "icon": "zombie_elite_heian_onmyoji.webp"
-  },
-  {
-    "id": "zombie_explodenut",
-    "name": "zombie_zombie_explodenut",
-    "tags": [
-      "Memory",
-      "Evildave",
-      "Basic",
-      "Chinese"
-    ],
-    "icon": "zombie_zombie_explodenut.webp"
-  },
-  {
-    "id": "new_pvp_zombie_explodenut",
-    "name": "zombie_new_pvp_zombie_explodenut",
-    "tags": [
-      "Memory",
-      "Basic",
-      "PvP",
-      "Chinese"
-    ],
-    "icon": "zombie_zombie_explodenut.webp"
   },
   {
     "id": "izombie_sunflower",
