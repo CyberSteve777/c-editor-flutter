@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 
 /// Allows a list that fits its first viewport to scroll past a floating action.
 /// Long lists keep their usual footer because the action hides while scrolling.
@@ -10,14 +11,18 @@ class FirstViewportFabClearance extends StatefulWidget {
     required this.controller,
     required this.itemCount,
     required this.builder,
-    required this.floatingAction,
+    required this.actionVisible,
+    required this.floatingActionBuilder,
+    this.visibilityResetToken,
     this.listPadding = EdgeInsets.zero,
   });
 
   final ScrollController controller;
   final int itemCount;
   final Widget Function(BuildContext, EdgeInsets, GlobalKey) builder;
-  final Widget? floatingAction;
+  final bool actionVisible;
+  final Widget Function(bool visible)? floatingActionBuilder;
+  final Object? visibilityResetToken;
   final EdgeInsets listPadding;
 
   @override
@@ -32,6 +37,12 @@ class _FirstViewportFabClearanceState extends State<FirstViewportFabClearance> {
   Size? _actionSize;
   double _extraBottom = 0;
   bool _checkScheduled = false;
+  bool _clearanceEligible = false;
+  bool _pinAction = false;
+  bool _suppressAction = false;
+
+  bool get _actionIsVisible =>
+      !_suppressAction && (_pinAction || widget.actionVisible);
 
   @override
   void initState() {
@@ -47,8 +58,12 @@ class _FirstViewportFabClearanceState extends State<FirstViewportFabClearance> {
       widget.controller.addListener(_scheduleCheck);
     }
     if (oldWidget.itemCount != widget.itemCount ||
-        widget.floatingAction == null) {
+        oldWidget.visibilityResetToken != widget.visibilityResetToken ||
+        widget.floatingActionBuilder == null) {
       _extraBottom = 0;
+      _clearanceEligible = false;
+      _pinAction = false;
+      _suppressAction = false;
     }
     _scheduleCheck();
   }
@@ -59,9 +74,51 @@ class _FirstViewportFabClearanceState extends State<FirstViewportFabClearance> {
     super.dispose();
   }
 
-  void _setClearance(double value) {
-    if ((_extraBottom - value).abs() < .1) return;
-    setState(() => _extraBottom = value);
+  void _setClearance(double value, {required bool eligible}) {
+    if ((_extraBottom - value).abs() < .1 &&
+        _clearanceEligible == eligible &&
+        (eligible || (!_pinAction && !_suppressAction))) {
+      return;
+    }
+    setState(() {
+      _extraBottom = value;
+      _clearanceEligible = eligible;
+      if (!eligible) {
+        _pinAction = false;
+        _suppressAction = false;
+      }
+    });
+  }
+
+  bool _onUserScroll(UserScrollNotification notification) {
+    if (notification.depth != 0 ||
+        notification.metrics.axis != Axis.vertical ||
+        !_clearanceEligible ||
+        widget.floatingActionBuilder == null) {
+      return false;
+    }
+    if (notification.direction == ScrollDirection.reverse) {
+      // Scrolling into the action's row should keep it visible. This also
+      // restores it after a previous upward gesture hid it on a short list.
+      if (!_pinAction || _suppressAction) {
+        setState(() {
+          _pinAction = true;
+          _suppressAction = false;
+        });
+        _scheduleCheck();
+      }
+    } else if (notification.direction == ScrollDirection.forward &&
+        (_pinAction || widget.controller.offset > .01)) {
+      // Removing the footer may clamp a short list back to offset zero. Keep
+      // the action hidden through that correction instead of revealing it.
+      setState(() {
+        _pinAction = false;
+        _suppressAction = true;
+        _extraBottom = 0;
+      });
+      _scheduleCheck();
+    }
+    return false;
   }
 
   void _scheduleCheck() {
@@ -70,14 +127,14 @@ class _FirstViewportFabClearanceState extends State<FirstViewportFabClearance> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkScheduled = false;
       if (!mounted || !widget.controller.hasClients) return;
-      if (widget.floatingAction == null || widget.itemCount == 0) {
-        _setClearance(0);
+      if (widget.floatingActionBuilder == null || widget.itemCount == 0) {
+        _setClearance(0, eligible: false);
         return;
       }
       final position = widget.controller.position;
       final baseExtent = math.max(0.0, position.maxScrollExtent - _extraBottom);
       if (baseExtent > .1) {
-        _setClearance(0);
+        _setClearance(0, eligible: false);
         return;
       }
       final viewport = context.findRenderObject();
@@ -85,8 +142,8 @@ class _FirstViewportFabClearanceState extends State<FirstViewportFabClearance> {
       final actionBox = _actionKey.currentContext?.findRenderObject();
       if (viewport is! RenderBox || lastBox is! RenderBox) return;
       if (actionBox is RenderBox && actionBox.size.height > .1) {
-        // A shrinking SizeTransition must not remove the extra scroll range and
-        // clamp the list back to its top, which would reveal the button again.
+        // Retain the full button size for eligibility checks while its hiding
+        // animation shrinks it. Hidden actions themselves receive no footer.
         _actionSize = Size(
           actionBox.size.width,
           math.max(_actionSize?.height ?? 0, actionBox.size.height),
@@ -104,8 +161,9 @@ class _FirstViewportFabClearanceState extends State<FirstViewportFabClearance> {
           (lastBox.localToGlobal(Offset.zero, ancestor: viewport) &
                   lastBox.size)
               .translate(0, position.pixels);
+      final eligible = itemRect.overlaps(actionRect);
       _setClearance(
-        itemRect.overlaps(actionRect)
+        eligible && _actionIsVisible
             ? math.max(
                 0.0,
                 viewport.size.height -
@@ -114,6 +172,7 @@ class _FirstViewportFabClearanceState extends State<FirstViewportFabClearance> {
                     widget.listPadding.bottom,
               )
             : 0,
+        eligible: eligible,
       );
     });
   }
@@ -121,37 +180,51 @@ class _FirstViewportFabClearanceState extends State<FirstViewportFabClearance> {
   @override
   Widget build(BuildContext context) {
     _scheduleCheck();
+    final floatingAction = widget.floatingActionBuilder?.call(_actionIsVisible);
+    final behavior = ScrollConfiguration.of(context);
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: (_) {
         _scheduleCheck();
         return false;
       },
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          widget.builder(
-            context,
-            widget.listPadding.copyWith(
-              bottom: widget.listPadding.bottom + _extraBottom,
-            ),
-            _lastItemKey,
-          ),
-          if (widget.floatingAction != null)
-            Positioned(
-              right: _margin,
-              bottom: _margin,
-              child: NotificationListener<SizeChangedLayoutNotification>(
-                onNotification: (_) {
-                  _scheduleCheck();
-                  return false;
-                },
-                child: SizeChangedLayoutNotifier(
-                  key: _actionKey,
-                  child: widget.floatingAction!,
+      child: NotificationListener<UserScrollNotification>(
+        onNotification: _onUserScroll,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ScrollConfiguration(
+              behavior: _clearanceEligible
+                  ? behavior.copyWith(
+                      physics: AlwaysScrollableScrollPhysics(
+                        parent: behavior.getScrollPhysics(context),
+                      ),
+                    )
+                  : behavior,
+              child: widget.builder(
+                context,
+                widget.listPadding.copyWith(
+                  bottom: widget.listPadding.bottom + _extraBottom,
                 ),
+                _lastItemKey,
               ),
             ),
-        ],
+            if (floatingAction != null)
+              Positioned(
+                right: _margin,
+                bottom: _margin,
+                child: NotificationListener<SizeChangedLayoutNotification>(
+                  onNotification: (_) {
+                    _scheduleCheck();
+                    return false;
+                  },
+                  child: SizeChangedLayoutNotifier(
+                    key: _actionKey,
+                    child: floatingAction,
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -15,6 +15,11 @@ Map<String, dynamic> _map(dynamic value) => value is Map<String, dynamic>
 List<dynamic> _list(dynamic value) => value is List ? value : <dynamic>[];
 num _number(dynamic value, [num fallback = 0]) =>
     value is num ? value : fallback;
+int? _colorChannelValue(String text) {
+  if (!RegExp(r'^\d+$').hasMatch(text)) return null;
+  final value = int.tryParse(text);
+  return value != null && value >= 0 && value <= 255 ? value : null;
+}
 
 /// Edits one kill threshold without discarding future/unknown combo fields.
 class CannonComboEditor extends StatefulWidget {
@@ -37,6 +42,7 @@ class CannonComboEditor extends StatefulWidget {
 
 class _CannonComboEditorState extends State<CannonComboEditor> {
   List<dynamic> get _captions => _list(widget.data['Exclamations']);
+  int _colorPickerRevision = 0;
 
   String _caption(String value) => cannonExclamationText(
     value,
@@ -80,7 +86,7 @@ class _CannonComboEditorState extends State<CannonComboEditor> {
   );
 
   Color _color(Map<String, dynamic> value) => Color.fromARGB(
-    _number(value['mAlpha'], 255).clamp(0, 255).toInt(),
+    255,
     _number(value['mRed'], 255).clamp(0, 255).toInt(),
     _number(value['mGreen'], 255).clamp(0, 255).toInt(),
     _number(value['mBlue'], 255).clamp(0, 255).toInt(),
@@ -106,7 +112,7 @@ class _CannonComboEditorState extends State<CannonComboEditor> {
             pickerColor: pending,
             portraitOnly: true,
             colorPickerWidth: pickerWidth,
-            enableAlpha: true,
+            enableAlpha: false,
             hexInputBar: true,
             labelTypes: const [],
             onColorChanged: (color) => pending = color,
@@ -126,13 +132,15 @@ class _CannonComboEditorState extends State<CannonComboEditor> {
     );
     if (!mounted || chosen == null) return;
     final argb = chosen.toARGB32();
+    final previous = _map(widget.data['MessageColor']);
     widget.data['MessageColor'] = {
-      ..._map(widget.data['MessageColor']),
-      'mAlpha': (argb >> 24) & 255,
+      ...previous,
+      'mAlpha': previous.containsKey('mAlpha') ? previous['mAlpha'] : 255,
       'mRed': (argb >> 16) & 255,
       'mGreen': (argb >> 8) & 255,
       'mBlue': argb & 255,
     };
+    _colorPickerRevision++;
     _changed();
   }
 
@@ -368,33 +376,42 @@ class _CannonComboEditorState extends State<CannonComboEditor> {
               ),
             ),
             LayoutBuilder(
-              builder: (context, constraints) => Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  for (final channel in ['mAlpha', 'mRed', 'mGreen', 'mBlue'])
-                    SizedBox(
-                      width: constraints.maxWidth >= 480
-                          ? (constraints.maxWidth - 36) / 4
-                          : (constraints.maxWidth - 12) / 2,
-                      child: _numeric(
-                        colorData,
-                        channel,
-                        switch (channel) {
-                          'mAlpha' => l10n.cannonColorAlpha,
-                          'mRed' => l10n.cannonColorRed,
-                          'mGreen' => l10n.cannonColorGreen,
-                          'mBlue' => l10n.cannonColorBlue,
-                          _ => channel,
-                        },
-                        integer: true,
-                        min: 0,
-                        max: 255,
-                        onEdited: () => widget.data['MessageColor'] = colorData,
+              builder: (context, constraints) {
+                final columns = constraints.maxWidth >= 480
+                    ? 3
+                    : constraints.maxWidth >= 280
+                    ? 2
+                    : 1;
+                return Wrap(
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: [
+                    for (final channel in ['mRed', 'mGreen', 'mBlue'])
+                      SizedBox(
+                        width:
+                            (constraints.maxWidth - (columns - 1) * 12) /
+                            columns,
+                        child: _ColorChannelField(
+                          key: ValueKey('cannonCombo${widget.index}$channel'),
+                          value: _number(colorData[channel], 255),
+                          pickerRevision: _colorPickerRevision,
+                          label:
+                              '${switch (channel) {
+                                'mRed' => l10n.cannonColorRed,
+                                'mGreen' => l10n.cannonColorGreen,
+                                _ => l10n.cannonColorBlue,
+                              }} ($channel)',
+                          onChanged: (value) {
+                            colorData[channel] = value;
+                            colorData.putIfAbsent('mAlpha', () => 255);
+                            widget.data['MessageColor'] = colorData;
+                            _changed();
+                          },
+                        ),
                       ),
-                    ),
-                ],
-              ),
+                  ],
+                );
+              },
             ),
             OutlinedButton.icon(
               key: ValueKey('cannonChooseColor${widget.index}'),
@@ -435,6 +452,70 @@ class _CannonComboEditorState extends State<CannonComboEditor> {
       ),
     );
   }
+}
+
+class _ColorChannelField extends StatefulWidget {
+  const _ColorChannelField({
+    super.key,
+    required this.value,
+    required this.pickerRevision,
+    required this.label,
+    required this.onChanged,
+  });
+
+  final num value;
+  final int pickerRevision;
+  final String label;
+  final ValueChanged<int> onChanged;
+
+  @override
+  State<_ColorChannelField> createState() => _ColorChannelFieldState();
+}
+
+class _ColorChannelFieldState extends State<_ColorChannelField> {
+  late final _controller = TextEditingController(text: widget.value.toString());
+
+  @override
+  void didUpdateWidget(covariant _ColorChannelField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if ((widget.value != oldWidget.value &&
+            _colorChannelValue(_controller.text) != widget.value) ||
+        widget.pickerRevision != oldWidget.pickerRevision) {
+      final text = widget.value.toString();
+      _controller.value = TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => EditorResponsiveInputField(
+    label: widget.label,
+    decoration: const InputDecoration(
+      border: OutlineInputBorder(),
+      errorMaxLines: 3,
+    ),
+    builder: (context, decoration) => TextFormField(
+      controller: _controller,
+      decoration: decoration,
+      keyboardType: TextInputType.number,
+      autovalidateMode: AutovalidateMode.always,
+      validator: (text) => _colorChannelValue(text ?? '') == null
+          ? AppLocalizations.of(context)!.cannonColorValueInvalid
+          : null,
+      onChanged: (text) {
+        final value = _colorChannelValue(text);
+        if (value != null) widget.onChanged(value);
+      },
+    ),
+  );
 }
 
 class _ComboTextField extends StatefulWidget {
@@ -486,8 +567,7 @@ class _CaptionPreviewCanvas {
   final Color checker;
 
   factory _CaptionPreviewCanvas.forColor(Color caption, Brightness brightness) {
-    // Use RGB when choosing the canvas so editing opacity does not move the
-    // background or conceal the real fade. A 20px bold caption is large text.
+    // Choose the canvas from RGB. A 20px bold caption is large text.
     final rgb = caption.withValues(alpha: 1);
     final lightCanvas = rgb.computeLuminance() <= .28;
     final darkTheme = brightness == Brightness.dark;

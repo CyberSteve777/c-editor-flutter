@@ -195,6 +195,8 @@ class _StageBackgroundSelectionScreenState
       body: FirstViewportFabClearance(
         controller: _listScrollController,
         itemCount: items.length,
+        actionVisible: _listScrollAtTop,
+        visibilityResetToken: _searchQuery,
         listPadding: const EdgeInsets.all(16),
         builder: (context, listPadding, lastItemKey) => items.isEmpty
             ? Center(
@@ -268,9 +270,9 @@ class _StageBackgroundSelectionScreenState
                   );
                 },
               ),
-        floatingAction: widget.onImportFromStage != null
-            ? AnimatedExtendedFab(
-                visible: _listScrollAtTop,
+        floatingActionBuilder: widget.onImportFromStage != null
+            ? (visible) => AnimatedExtendedFab(
+                visible: visible,
                 heroTag: 'stageBackgroundAddAnother',
                 onPressed: _handleImportFromStage,
                 icon: Icons.add_circle_outline,

@@ -395,6 +395,8 @@ class _ZombossMechActionSelectionScreenState
       body: FirstViewportFabClearance(
         controller: _listScrollController,
         itemCount: items.length,
+        actionVisible: _listScrollAtTop,
+        visibilityResetToken: (_category, _query),
         listPadding: MediaQuery.paddingOf(context).copyWith(left: 0, right: 0),
         builder: (context, listPadding, lastItemKey) => Column(
           children: [
@@ -493,8 +495,8 @@ class _ZombossMechActionSelectionScreenState
             ),
           ],
         ),
-        floatingAction: AnimatedExtendedFab(
-          visible: _listScrollAtTop,
+        floatingActionBuilder: (visible) => AnimatedExtendedFab(
+          visible: visible,
           heroTag: 'zombossMechCreateCustomAction',
           onPressed: _openCreateCustom,
           icon: Icons.add,

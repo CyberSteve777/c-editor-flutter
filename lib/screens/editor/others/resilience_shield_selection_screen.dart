@@ -391,6 +391,8 @@ class _ResilienceShieldSelectionScreenState
       body: FirstViewportFabClearance(
         controller: _listScrollController,
         itemCount: items.length,
+        actionVisible: _listScrollAtTop,
+        visibilityResetToken: (_axis, _sourceChoice, _typeChoice, _query),
         listPadding: MediaQuery.paddingOf(context).copyWith(left: 0, right: 0),
         builder: (context, listPadding, lastItemKey) => Column(
           children: [
@@ -605,9 +607,9 @@ class _ResilienceShieldSelectionScreenState
           ],
         ),
 
-        floatingAction: _showCreateFab
-            ? AnimatedExtendedFab(
-                visible: _listScrollAtTop,
+        floatingActionBuilder: _showCreateFab
+            ? (visible) => AnimatedExtendedFab(
+                visible: visible,
 
                 heroTag: 'resilienceCreateCustomShield',
 

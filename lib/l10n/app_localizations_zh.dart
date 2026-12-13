@@ -10821,7 +10821,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cannonHelpKills =>
-      '可以设置单次击杀一定数量的僵尸造成的分数增幅效果、击杀音效、击杀字幕的颜色和内容。注意这里的分数跟积分模块下杀死僵尸获得的分数不是一种，是分开计算的，不会计入获取积分挑战。\n分数会在过关时折算为硬币，可以设置硬币奖励的最低金额和最高金额，不过在庭院模块下捡拾这些硬币不会生效。';
+      '可以设置单次击杀一定数量的僵尸造成的分数增幅效果、击杀音效、击杀字幕的颜色和内容。注意这里的分数跟积分模块下杀死僵尸获得的分数不是一种，是分开计算的，不会计入获取积分挑战。\n击杀字幕颜色 (MessageColor) 可自由设置，红、绿、蓝三个通道均为 0～255 的整数。此颜色仅影响连杀数字和赞叹字幕，不影响每只僵尸的分数飘字及总分显示。透明度由字幕的淡入淡出动画控制。\n分数会在过关时折算为硬币，可以设置硬币奖励的最低金额和最高金额，不过在庭院模块下捡拾这些硬币不会生效。';
 
   @override
   String get cannonHelpPlantsTitle => '植物行为';
@@ -10957,7 +10957,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '「加农炮之战教程」应作为关卡中唯一的转场模块使用，与「转场动画」等其他转场模块同时使用可能导致关卡闪退。';
 
   @override
-  String get cannonColorAlpha => '不透明度';
+  String get cannonColorValueInvalid => '请输入 0～255 的整数';
 
   @override
   String get cannonColorRed => '红色';

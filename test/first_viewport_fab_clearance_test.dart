@@ -8,10 +8,12 @@ class _Harness extends StatefulWidget {
     required this.grid,
     required this.count,
     this.initialScrollOffset = 0,
+    this.filterToken = '',
   });
   final bool grid;
   final int count;
   final double initialScrollOffset;
+  final String filterToken;
 
   @override
   State<_Harness> createState() => _HarnessState();
@@ -32,11 +34,13 @@ class _HarnessState extends State<_Harness> {
     body: FirstViewportFabClearance(
       controller: controller,
       itemCount: widget.count,
+      actionVisible: controller.hasClients
+          ? controller.offset <= 0
+          : widget.initialScrollOffset <= 0,
+      visibilityResetToken: widget.filterToken,
       listPadding: const EdgeInsets.all(16),
-      floatingAction: AnimatedExtendedFab(
-        visible: controller.hasClients
-            ? controller.offset <= 0
-            : widget.initialScrollOffset <= 0,
+      floatingActionBuilder: (visible) => AnimatedExtendedFab(
+        visible: visible,
         label: 'Create another item',
         icon: Icons.add,
         onPressed: () {},
@@ -120,6 +124,41 @@ void main() {
     },
   );
 
+  testWidgets('a changed filter restores a hidden action with the same count', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(480, 328);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      const MaterialApp(home: _Harness(grid: false, count: 3)),
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(_scroll(false), const Offset(0, -500));
+    await tester.pumpAndSettle();
+
+    final upward = await tester.startGesture(tester.getCenter(_scroll(false)));
+    await upward.moveBy(const Offset(0, 20));
+    await tester.pump(const Duration(milliseconds: 400));
+    await upward.up();
+    await tester.pumpAndSettle();
+    final state = tester.state<_HarnessState>(find.byType(_Harness));
+    expect(find.byType(FloatingActionButton).hitTestable(), findsNothing);
+    expect(_padding(tester, false).bottom, 16);
+    expect(state.controller.position.maxScrollExtent, 0);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: _Harness(grid: false, count: 3, filterToken: 'new-query'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(FloatingActionButton).hitTestable(), findsOneWidget);
+    expect(_padding(tester, false).bottom, greaterThan(16));
+    expect(state.controller.position.maxScrollExtent, greaterThan(0));
+    expect(tester.takeException(), isNull);
+  });
+
   for (final grid in [false, true]) {
     for (final kind in ['roomy', 'full', 'long']) {
       testWidgets(
@@ -163,16 +202,47 @@ void main() {
             await tester.pumpAndSettle();
             expect(
               find.byType(FloatingActionButton).hitTestable(),
-              findsNothing,
+              findsOneWidget,
             );
             expect(
               _padding(tester, grid).bottom,
               greaterThan(16),
-              reason:
-                  'Hiding the action must not clamp the list back to its top',
+              reason: 'The action keeps its own row while scrolling into it',
             );
             final last = find.text('Item ${shortCount - 1}');
             expect(tester.getRect(last).bottom, lessThan(originalButton.top));
+            final upward = await tester.startGesture(
+              tester.getCenter(_scroll(grid)),
+            );
+            await upward.moveBy(const Offset(0, 20));
+            await tester.pump(const Duration(milliseconds: 400));
+            expect(
+              find.byType(FloatingActionButton).hitTestable(),
+              findsNothing,
+            );
+            expect(_padding(tester, grid).bottom, 16);
+            expect(state.controller.position.maxScrollExtent, 0);
+            await upward.up();
+            await tester.pumpAndSettle();
+            await tester.pump(const Duration(seconds: 1));
+            expect(
+              find.byType(FloatingActionButton).hitTestable(),
+              findsNothing,
+              reason:
+                  'Clamping the short list to zero must not reveal the action',
+            );
+            expect(_padding(tester, grid).bottom, 16);
+
+            // The now-unscrollable short list still accepts another deliberate
+            // gesture toward its end to restore access to the action.
+            final downward = await tester.startGesture(
+              tester.getCenter(_scroll(grid)),
+            );
+            await downward.moveBy(const Offset(0, -40));
+            await tester.pump();
+            await downward.up();
+            await tester.pumpAndSettle();
+            expect(_padding(tester, grid).bottom, greaterThan(16));
             state.controller.jumpTo(0);
             await tester.pumpAndSettle();
             expect(

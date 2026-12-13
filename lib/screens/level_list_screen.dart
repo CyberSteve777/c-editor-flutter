@@ -484,8 +484,17 @@ class _LevelListScreenState extends State<LevelListScreen> {
   int _librarySelectionVersion = 0;
   late bool _listScrollAtTop;
   bool _showUploadFabAfterLevelReturn = false;
-  // Original end offset of the temporary editor-return clearance region.
+  bool _uploadFabPinnedToEnd = false;
+  bool _uploadFabHiddenAtTop = false;
+  bool _firstScreenUploadOverlap = false;
+  // Original end offset before adding space for the visible upload action.
   double? _returnUploadClearanceStart;
+
+  bool get _uploadFabVisible => shouldShowLevelListUploadFab(
+    isAtTop: _listScrollAtTop && !_uploadFabHiddenAtTop,
+    showAfterLevelReturn:
+        _showUploadFabAfterLevelReturn || _uploadFabPinnedToEnd,
+  );
   String? _pendingReturnLevelPath;
   String _pluginExtensionsSignature = '';
   late final ApkInstallCoordinator _apkInstaller;
@@ -800,37 +809,87 @@ class _LevelListScreenState extends State<LevelListScreen> {
     if (!_listScrollController.hasClients) return;
     final atTop = _listScrollController.offset <= 0;
     final clearanceStart = _returnUploadClearanceStart;
+    final pinToClearance =
+        !_uploadFabPinnedToEnd &&
+        _uploadFabVisible &&
+        clearanceStart != null &&
+        _listScrollController.offset > clearanceStart + .01;
     final leftReturnClearance =
-        _showUploadFabAfterLevelReturn &&
+        (_showUploadFabAfterLevelReturn || _uploadFabPinnedToEnd) &&
         clearanceStart != null &&
         _listScrollController.offset < clearanceStart - .01;
-    if ((atTop != _listScrollAtTop || leftReturnClearance) && mounted) {
+    if ((atTop != _listScrollAtTop || leftReturnClearance || pinToClearance) &&
+        mounted) {
       setState(() {
+        if (pinToClearance) _uploadFabPinnedToEnd = true;
         _listScrollAtTop = atTop;
-        if (leftReturnClearance) _showUploadFabAfterLevelReturn = false;
+        if (leftReturnClearance) {
+          _showUploadFabAfterLevelReturn = false;
+          _uploadFabPinnedToEnd = false;
+        }
       });
     }
   }
 
   bool _onListUserScroll(UserScrollNotification notification) {
     if (!shouldDismissLevelListReturnUploadFab(notification.direction) ||
-        !_showUploadFabAfterLevelReturn ||
         !mounted) {
       return false;
     }
     final clearanceStart = _returnUploadClearanceStart;
-    if (clearanceStart != null &&
-        _listScrollController.offset >= clearanceStart - .01) {
-      // Let the last row scroll above the returned upload action. Ordinary
-      // scrolling resumes its hide behavior once it leaves this end region.
+    final inClearance =
+        clearanceStart != null &&
+        _listScrollController.offset >= clearanceStart - .01;
+    if (notification.direction == ScrollDirection.forward &&
+        (inClearance || _uploadFabPinnedToEnd) &&
+        (_uploadFabPinnedToEnd || _showUploadFabAfterLevelReturn)) {
+      setState(() {
+        // Removing a short list's footer clamps it back to zero. That layout
+        // correction must not immediately reveal the dismissed button again.
+        _uploadFabHiddenAtTop = (clearanceStart ?? 0) <= .01;
+        _uploadFabPinnedToEnd = false;
+        _showUploadFabAfterLevelReturn = false;
+      });
       return false;
     }
-    setState(() => _showUploadFabAfterLevelReturn = false);
+    if (notification.direction == ScrollDirection.reverse &&
+        inClearance &&
+        _uploadFabVisible) {
+      if (!_uploadFabPinnedToEnd) {
+        setState(() => _uploadFabPinnedToEnd = true);
+      }
+      return false;
+    }
+    if (notification.direction == ScrollDirection.reverse &&
+        _uploadFabHiddenAtTop &&
+        _firstScreenUploadOverlap &&
+        _listScrollController.offset <= .01) {
+      setState(() {
+        _uploadFabHiddenAtTop = false;
+        _listScrollAtTop = true;
+        _uploadFabPinnedToEnd = true;
+      });
+      return false;
+    }
+    if (_showUploadFabAfterLevelReturn || _uploadFabPinnedToEnd) {
+      setState(() {
+        _showUploadFabAfterLevelReturn = false;
+        _uploadFabPinnedToEnd = false;
+      });
+    }
     return false;
+  }
+
+  void _resetUploadFabClearance() {
+    _uploadFabHiddenAtTop = false;
+    _uploadFabPinnedToEnd = false;
+    _showUploadFabAfterLevelReturn = false;
+    _returnUploadClearanceStart = null;
   }
 
   void _resetListScrollToTop() {
     _listScrollAtTop = true;
+    _resetUploadFabClearance();
     _listScrollController.resetToTop();
   }
 
@@ -1768,6 +1827,7 @@ class _LevelListScreenState extends State<LevelListScreen> {
                   onSelectionChanged: (newSelection) {
                     setState(() {
                       _viewMode = newSelection.first;
+                      _resetUploadFabClearance();
                       if (_viewMode == LevelViewMode.favorites &&
                           _pathStack.isNotEmpty) {
                         _pathStack = [_pathStack.first];
@@ -1787,7 +1847,10 @@ class _LevelListScreenState extends State<LevelListScreen> {
         child: TextField(
           key: const ValueKey('levelListSearchField'),
           controller: _searchController,
-          onChanged: (value) => setState(() => _searchQuery = value),
+          onChanged: (value) => setState(() {
+            _searchQuery = value;
+            _resetUploadFabClearance();
+          }),
           decoration: InputDecoration(
             hintText: l10n.searchLevel,
             prefixIcon: const Icon(Icons.search),
@@ -1796,7 +1859,10 @@ class _LevelListScreenState extends State<LevelListScreen> {
                     icon: const Icon(Icons.clear),
                     onPressed: () {
                       _searchController.clear();
-                      setState(() => _searchQuery = '');
+                      setState(() {
+                        _searchQuery = '';
+                        _resetUploadFabClearance();
+                      });
                     },
                   )
                 : null,
@@ -2292,12 +2358,10 @@ class _LevelListScreenState extends State<LevelListScreen> {
                                         56 -
                                         kFloatingActionButtonMargin -
                                         safeBottom;
-                                    // Only rescue a non-scrolling first screen whose
-                                    // final row would sit under the upload button.
-                                    // Base this on the normal 16px padding, so hiding
-                                    // the button during that scroll cannot collapse
-                                    // the newly added scroll range.
-                                    final needsFirstScreenClearance =
+                                    // Reserve space only for a visible action. A
+                                    // user-dismissed action stays hidden through
+                                    // any scroll correction caused by its removal.
+                                    _firstScreenUploadOverlap =
                                         _itemToMove == null &&
                                         listContentExtent <=
                                             constraints.maxHeight + .01 &&
@@ -2305,24 +2369,46 @@ class _LevelListScreenState extends State<LevelListScreen> {
                                                 16 -
                                                 _FileItemRow._marginBottom >
                                             uploadTop;
+                                    if (!_firstScreenUploadOverlap &&
+                                        _uploadFabHiddenAtTop) {
+                                      WidgetsBinding.instance
+                                          .addPostFrameCallback((_) {
+                                            if (mounted &&
+                                                !_firstScreenUploadOverlap &&
+                                                _uploadFabHiddenAtTop) {
+                                              setState(() {
+                                                _uploadFabHiddenAtTop = false;
+                                              });
+                                            }
+                                          });
+                                    }
+                                    final needsFirstScreenClearance =
+                                        _firstScreenUploadOverlap &&
+                                        _uploadFabVisible;
                                     final baseEndOffset =
                                         listContentExtent -
                                         constraints.maxHeight;
                                     final needsReturnClearance =
                                         _itemToMove == null &&
-                                        _showUploadFabAfterLevelReturn &&
+                                        _uploadFabVisible &&
+                                        (_showUploadFabAfterLevelReturn ||
+                                            _uploadFabPinnedToEnd) &&
                                         baseEndOffset > .01 &&
                                         _listScrollController.layoutOffset >=
                                             baseEndOffset - .01;
-                                    _returnUploadClearanceStart =
-                                        needsReturnClearance
-                                        ? baseEndOffset
-                                        : null;
                                     final needsClearance =
                                         needsFirstScreenClearance ||
                                         needsReturnClearance;
+                                    _returnUploadClearanceStart = needsClearance
+                                        ? (baseEndOffset > 0
+                                              ? baseEndOffset
+                                              : 0)
+                                        : null;
                                     return ListView.builder(
                                       controller: _listScrollController,
+                                      physics: _firstScreenUploadOverlap
+                                          ? const AlwaysScrollableScrollPhysics()
+                                          : null,
                                       padding: EdgeInsets.fromLTRB(
                                         16,
                                         16,
@@ -2737,10 +2823,7 @@ class _LevelListScreenState extends State<LevelListScreen> {
                     ],
                   )
                 : _AnimatedUploadFab(
-                    visible: shouldShowLevelListUploadFab(
-                      isAtTop: _listScrollAtTop,
-                      showAfterLevelReturn: _showUploadFabAfterLevelReturn,
-                    ),
+                    visible: _uploadFabVisible,
                     onPressed: _uploadLevel,
                     label: l10n.uploadLevel,
                   )

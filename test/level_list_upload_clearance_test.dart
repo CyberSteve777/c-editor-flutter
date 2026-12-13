@@ -161,7 +161,7 @@ Future<void> _openLibrary(
 void main() {
   for (final (width, bottomInset) in [(420.0, 0.0), (720.0, 24.0)]) {
     testWidgets(
-      'files filling the first viewport can scroll clear of the upload action at width $width',
+      'a full first viewport retains its action toward the end and releases clearance on reversal at width $width',
       (tester) async {
         const fileCount = 5;
         await _openLibrary(
@@ -199,14 +199,11 @@ void main() {
         expect(controller.offset, greaterThan(0));
         expect(
           _uploadButton().hitTestable(),
-          findsNothing,
-          reason: 'The upload action still hides after leaving the top',
+          findsOneWidget,
+          reason: 'Browsing toward the end keeps the action in its own row',
         );
-        expect(
-          controller.position.maxScrollExtent,
-          closeTo(scrollExtent, .01),
-          reason: 'Hiding the action must not remove the scroll clearance',
-        );
+        expect(_listPadding(tester).bottom, 76);
+        expect(controller.position.maxScrollExtent, closeTo(scrollExtent, .01));
 
         controller.jumpTo(controller.position.maxScrollExtent);
         await tester.pumpAndSettle();
@@ -216,13 +213,59 @@ void main() {
         );
         expect(tester.getRect(find.byType(ListView)), listRect);
 
-        controller.jumpTo(0);
+        final lastFileMenu = find.descendant(
+          of: _fileCard(fileCount - 1),
+          matching: find.byIcon(Icons.more_vert),
+        );
+        expect(lastFileMenu.hitTestable(), findsOneWidget);
+        expect(tester.getRect(lastFileMenu).overlaps(buttonRect), isFalse);
+        await tester.tap(lastFileMenu);
+        await tester.pumpAndSettle();
+        expect(find.text('Rename'), findsOneWidget);
+        await tester.tapAt(const Offset(4, 4));
+        await tester.pumpAndSettle();
+
+        // Reverse while still inside the former 60px clearance. Assert before
+        // releasing the pointer so inertia cannot carry an old implementation
+        // out of the end region and make it appear to hide immediately.
+        final reversal = await tester.startGesture(
+          tester.getCenter(find.byType(ListView)),
+        );
+        await reversal.moveBy(const Offset(0, 20));
+        await tester.pump();
+        await reversal.moveBy(const Offset(0, 4));
+        await tester.pump();
+        expect(_uploadButton().hitTestable(), findsNothing);
+        expect(_listPadding(tester), const EdgeInsets.all(16));
+        expect(controller.position.maxScrollExtent, closeTo(0, .01));
+        await reversal.up();
+        await tester.pumpAndSettle();
+        expect(controller.offset, closeTo(0, .01));
+        expect(_uploadButton().hitTestable(), findsNothing);
+        expect(_listPadding(tester), const EdgeInsets.all(16));
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(
+          _uploadButton().hitTestable(),
+          findsNothing,
+          reason: 'Clamping back to zero must not reveal the hidden action',
+        );
+        expect(controller.position.maxScrollExtent, closeTo(0, .01));
+
+        // Continuing toward the top keeps it hidden; a new gesture toward the
+        // list end can reveal it again and recreate only the needed clearance.
+        await tester.drag(find.byType(ListView), const Offset(0, 40));
+        await tester.pumpAndSettle();
+        expect(_uploadButton().hitTestable(), findsNothing);
+        expect(_listPadding(tester), const EdgeInsets.all(16));
+        await tester.drag(find.byType(ListView), const Offset(0, -40));
         await tester.pumpAndSettle();
         expect(
           _uploadButton().hitTestable(),
           findsOneWidget,
-          reason: 'The upload action still reappears at the top',
+          reason: 'A new gesture toward the end can reveal the action again',
         );
+        expect(_listPadding(tester).bottom, 76);
+        expect(controller.position.maxScrollExtent, closeTo(scrollExtent, .01));
         expect(tester.getRect(_uploadButton()), buttonRect);
         expect(tester.takeException(), isNull);
       },
@@ -318,9 +361,19 @@ void main() {
         await tester.tapAt(const Offset(4, 4));
         await tester.pumpAndSettle();
 
-        await tester.drag(find.byType(ListView), const Offset(0, 140));
+        final reversal = await tester.startGesture(
+          tester.getCenter(find.byType(ListView)),
+        );
+        await reversal.moveBy(const Offset(0, 20));
+        await tester.pump();
+        await reversal.moveBy(const Offset(0, 4));
+        await tester.pump();
+        expect(_uploadButton().hitTestable(), findsNothing);
+        expect(_listPadding(tester), const EdgeInsets.all(16));
+        expect(controller.position.maxScrollExtent, closeTo(baseEnd, .01));
+        await reversal.up();
         await tester.pumpAndSettle();
-        expect(controller.offset, lessThan(baseEnd));
+        expect(controller.offset, lessThanOrEqualTo(baseEnd + .01));
         expect(controller.offset, greaterThan(0));
         expect(_uploadButton().hitTestable(), findsNothing);
         expect(_listPadding(tester), const EdgeInsets.all(16));
@@ -432,6 +485,124 @@ void main() {
         tester.getRect(_fileCard(0)).bottom,
         lessThan(tester.getRect(_uploadButton()).top - 16),
       );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'resizing out of overlap clears the hidden-at-top state and recalculates clearance',
+    (tester) async {
+      const lastFile = 4;
+      await _openLibrary(
+        tester,
+        fileCount: lastFile + 1,
+        size: const Size(720, 900),
+        bottomInset: 24,
+      );
+      await _resizeForBaselineGap(tester, lastFile: lastFile);
+      final fullSize = tester.view.physicalSize;
+      final controller = _listController(tester);
+      expect(_uploadButton().hitTestable(), findsOneWidget);
+      expect(_listPadding(tester).bottom, 76);
+
+      await tester.drag(find.byType(ListView), const Offset(0, -40));
+      await tester.pumpAndSettle();
+      expect(_uploadButton().hitTestable(), findsOneWidget);
+      controller.jumpTo(controller.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      await tester.drag(find.byType(ListView), const Offset(0, 40));
+      await tester.pumpAndSettle();
+      expect(_uploadButton().hitTestable(), findsNothing);
+      expect(_listPadding(tester), const EdgeInsets.all(16));
+      expect(controller.position.maxScrollExtent, closeTo(0, .01));
+      expect(controller.offset, closeTo(0, .01));
+
+      // Once the file list has genuine room below it, the previous reversal
+      // must not keep suppressing the ordinary action shown at the top.
+      tester.view.physicalSize = Size(fullSize.width, fullSize.height + 200);
+      await tester.pumpAndSettle();
+      expect(_uploadButton().hitTestable(), findsOneWidget);
+      expect(_listPadding(tester), const EdgeInsets.all(16));
+      expect(controller.position.maxScrollExtent, closeTo(0, .01));
+      expect(controller.offset, closeTo(0, .01));
+      expect(
+        tester.getRect(_fileSurface(lastFile)).bottom,
+        lessThanOrEqualTo(tester.getRect(_uploadButton()).top - 16),
+      );
+
+      // Resizing back recreates the needed clearance, without scrolling the
+      // list or retaining the former hidden state. It can still be dismissed.
+      tester.view.physicalSize = fullSize;
+      await tester.pumpAndSettle();
+      expect(_uploadButton().hitTestable(), findsOneWidget);
+      expect(_listPadding(tester).bottom, 76);
+      expect(controller.position.maxScrollExtent, closeTo(60, .01));
+      expect(controller.offset, closeTo(0, .01));
+      await tester.drag(find.byType(ListView), const Offset(0, -40));
+      await tester.pumpAndSettle();
+      expect(_uploadButton().hitTestable(), findsOneWidget);
+      await tester.drag(find.byType(ListView), const Offset(0, 40));
+      await tester.pumpAndSettle();
+      expect(_uploadButton().hitTestable(), findsNothing);
+      expect(_listPadding(tester), const EdgeInsets.all(16));
+      expect(controller.position.maxScrollExtent, closeTo(0, .01));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'editing and clearing a same-count search resets the hidden upload action',
+    (tester) async {
+      const lastFile = 4;
+      await _openLibrary(
+        tester,
+        fileCount: lastFile + 1,
+        size: const Size(720, 900),
+        bottomInset: 24,
+      );
+      await _resizeForBaselineGap(tester, lastFile: lastFile);
+      final controller = _listController(tester);
+      final search = find.byKey(const ValueKey('levelListSearchField'));
+
+      Future<void> hideByReversing() async {
+        await tester.drag(find.byType(ListView), const Offset(0, -40));
+        await tester.pumpAndSettle();
+        expect(_uploadButton().hitTestable(), findsOneWidget);
+        await tester.drag(find.byType(ListView), const Offset(0, 40));
+        await tester.pumpAndSettle();
+        expect(_uploadButton().hitTestable(), findsNothing);
+        expect(_listPadding(tester), const EdgeInsets.all(16));
+        expect(controller.position.maxScrollExtent, closeTo(0, .01));
+        expect(controller.offset, closeTo(0, .01));
+      }
+
+      await hideByReversing();
+      await tester.enterText(search, 'clearance');
+      await tester.pumpAndSettle();
+      for (var index = 0; index <= lastFile; index++) {
+        expect(find.text(_fileName(index)), findsOneWidget);
+      }
+      expect(_uploadButton().hitTestable(), findsOneWidget);
+      expect(_listPadding(tester).bottom, 76);
+      expect(controller.position.maxScrollExtent, closeTo(60, .01));
+      expect(controller.offset, closeTo(0, .01));
+
+      await hideByReversing();
+      final clearSearch = find.descendant(
+        of: search,
+        matching: find.byIcon(Icons.clear),
+      );
+      expect(clearSearch, findsOneWidget);
+      await tester.tap(clearSearch);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(search).controller!.text, isEmpty);
+      for (var index = 0; index <= lastFile; index++) {
+        expect(find.text(_fileName(index)), findsOneWidget);
+      }
+      expect(_uploadButton().hitTestable(), findsOneWidget);
+      expect(_listPadding(tester).bottom, 76);
+      expect(controller.position.maxScrollExtent, closeTo(60, .01));
+      expect(controller.offset, closeTo(0, .01));
       expect(tester.takeException(), isNull);
     },
   );

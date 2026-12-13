@@ -11443,7 +11443,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cannonHelpKills =>
-      'Configure the score multiplier, sound, and caption color and text for defeating a specified number of zombies in one shot. These points are calculated separately from points earned through the Scoring Module and do not count toward score challenges.\nPoints are converted into coins when the level ends. The minimum and maximum coin rewards are configurable, but collecting these coins has no effect when using the Creative Courtyard Module.';
+      'Configure the score multiplier, sound, and caption color and text for defeating a specified number of zombies in one shot. These points are calculated separately from points earned through the Scoring Module and do not count toward score challenges.\nCaption color (MessageColor) can be customized: each red, green, and blue channel accepts an integer from 0 to 255. This color only affects combo numbers and exclamation captions, not the floating score for each zombie or the total score display. Opacity is controlled by the caption fade animations.\nPoints are converted into coins when the level ends. The minimum and maximum coin rewards are configurable, but collecting these coins has no effect when using the Creative Courtyard Module.';
 
   @override
   String get cannonHelpPlantsTitle => 'Plant behavior';
@@ -11579,7 +11579,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use Cannons Away Tutorial as the only intro module in the level. Combining it with other intro modules, such as Intro Animation, may crash the level.';
 
   @override
-  String get cannonColorAlpha => 'Alpha';
+  String get cannonColorValueInvalid => 'Enter an integer from 0 to 255';
 
   @override
   String get cannonColorRed => 'Red';

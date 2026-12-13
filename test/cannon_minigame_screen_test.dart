@@ -434,10 +434,13 @@ void main() {
   );
 
   testWidgets(
-    'message color preview reflects edited alpha and RGB without losing metadata',
+    'message color preview edits RGB while preserving imported alpha and metadata',
     (tester) async {
-      final level = _level(_fixtureData());
+      final data = _fixtureData();
+      data['ComboBrackets'][0]['MessageColor']['mAlpha'] = 128;
+      final level = _level(data);
       await _pump(tester, level);
+      expect(find.byKey(const ValueKey('cannonCombo0mAlpha')), findsNothing);
       final red = _input('cannonCombo0mRed');
       await _show(tester, red);
       await tester.enterText(red, '10');
@@ -455,6 +458,13 @@ void main() {
             .last
             .objData['ComboBrackets'][0]['MessageColor']['FutureColor'],
         isTrue,
+      );
+      expect(
+        level
+            .objects
+            .last
+            .objData['ComboBrackets'][0]['MessageColor']['mAlpha'],
+        128,
       );
       expect(tester.takeException(), isNull);
     },
