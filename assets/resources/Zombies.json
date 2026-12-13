@@ -7880,6 +7880,15 @@
     "icon": "zombie_snow_ballroller.webp"
   },
   {
+    "id": "snow_ball",
+    "name": "zombie_snow_ball",
+    "tags": [
+      "Festival2",
+      "Chinese"
+    ],
+    "icon": "zombie_snow_ball.webp"
+  },
+  {
     "id": "figure_skating",
     "name": "zombie_figure_skating",
     "tags": [
@@ -7919,6 +7928,16 @@
       "Chinese"
     ],
     "icon": "zombie_santa.webp"
+  },
+  {
+    "id": "fairy_tale_armed_gargantuar_Elite",
+    "name": "zombie_fairy_tale_armed_gargantuar_Elite",
+    "tags": [
+      "Festival2",
+      "Gargantuar",
+      "Chinese"
+    ],
+    "icon": "zombie_fairy_tale_armed_gargantuar_Elite.webp"
   },
   {
     "id": "christmas_caketank",
