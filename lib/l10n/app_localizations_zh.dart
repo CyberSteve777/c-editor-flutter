@@ -1245,7 +1245,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get levelBasicInfoHelpBasicInfoBody =>
-      '这里可以定义关卡名称、描述、初始阳光等基本信息。关卡描述字段是进入关卡播放转场动画时的白色字幕。初始阳光是指计算账号阳光强化前的可用阳光。';
+      '这里可以定义关卡名称、描述、初始阳光等基本信息。关卡描述字段是进入关卡播放转场动画时的白色字幕。初始阳光是指计算账号阳光强化前的可用阳光。\n僵尸初始阶级上限 (ZombieMaxLevel) 用于限制僵尸生成时的阶级。若僵尸生成时的阶级高于设定值，则会被降低至该阶级。此限制优先于其他僵尸阶级设定，如月球专家模块中的阶级限制、圣诞节蛋糕坦克生成僵尸时的阶级设定等，但不影响僵尸生成后的阶级及攻防属性变化。例如，进阶赛钱箱仍可使僵尸的阶级突破此上限。';
 
   @override
   String get levelBasicInfoHelpSceneBody =>
@@ -2142,6 +2142,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get startingPlantfood => '初始能量豆';
+
+  @override
+  String get zombieMaxLevel => '僵尸初始阶级上限 (ZombieMaxLevel)';
+
+  @override
+  String get zombieMaxLevelUnlimited => '不限制';
 
   @override
   String get stageModule => '关卡地图';

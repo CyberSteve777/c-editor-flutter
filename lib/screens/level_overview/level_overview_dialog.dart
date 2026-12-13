@@ -778,6 +778,14 @@ class _LevelOverviewDialogState extends State<LevelOverviewDialog> {
       widget.levelFile,
       widget.parsed,
     );
+    final zombieMaxLevel = def.extraFields['ZombieMaxLevel'];
+    final zombieMaxLevelLabel = zombieMaxLevel == null || zombieMaxLevel == -1
+        ? l10n.zombieMaxLevelUnlimited
+        : zombieMaxLevel.toString();
+    final zombieMaxLevelColor = overviewInfoColor(
+      context,
+      OverviewInfoTone.quantity,
+    );
 
     bool skySunEnabled =
         widget.levelFile.objects.any(
@@ -1099,20 +1107,31 @@ class _LevelOverviewDialogState extends State<LevelOverviewDialog> {
                                 .moduleTitle_MoonLifeSupportSystemProperties,
                           )
                         else
-                          _buildSummaryAssetChip(
-                            iconId: 'sun',
+                          _buildSummaryResourceChip(
+                            icon: const UniversalIcon(id: 'sun', size: 18),
                             label: '$startingSun',
                             color: Colors.orange,
                             tooltip: l10n.startingSun,
                           ),
-                        _buildSummaryAssetChip(
-                          iconId: 'plantfood',
+                        _buildSummaryResourceChip(
+                          icon: const UniversalIcon(id: 'plantfood', size: 18),
                           label: '$pfCount',
                           color: Colors.greenAccent,
                           tooltip: _p(
                             'previewStartingPlantFood',
                             'Starting Plant Food',
                           ),
+                        ),
+                        _buildSummaryResourceChip(
+                          key: const ValueKey('overviewZombieMaxLevelChip'),
+                          icon: Icon(
+                            Icons.trending_up,
+                            size: 18,
+                            color: zombieMaxLevelColor,
+                          ),
+                          label: zombieMaxLevelLabel,
+                          color: zombieMaxLevelColor,
+                          tooltip: l10n.zombieMaxLevel,
                         ),
                       ],
                     ),
@@ -1691,13 +1710,15 @@ class _LevelOverviewDialogState extends State<LevelOverviewDialog> {
     ),
   );
 
-  Widget _buildSummaryAssetChip({
-    required String iconId,
+  Widget _buildSummaryResourceChip({
+    Key? key,
+    required Widget icon,
     required String label,
     required Color color,
     String? tooltip,
   }) {
     Widget content = Container(
+      key: key,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
@@ -1709,7 +1730,7 @@ class _LevelOverviewDialogState extends State<LevelOverviewDialog> {
         runSpacing: 4,
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          UniversalIcon(id: iconId, size: 18),
+          icon,
           Text(
             label,
             style: TextStyle(

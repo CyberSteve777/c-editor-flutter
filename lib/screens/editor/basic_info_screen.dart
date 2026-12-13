@@ -117,6 +117,7 @@ class _BasicInfoScreenState extends State<BasicInfoScreen> {
     BuildContext context, {
     required TextEditingController controller,
     required String label,
+    Key? fieldKey,
     TextInputType? keyboardType,
     int maxLines = 1,
     required VoidCallback onChanged,
@@ -126,6 +127,7 @@ class _BasicInfoScreenState extends State<BasicInfoScreen> {
       label: label,
       decoration: editorInputDecoration(context, focusColor: focusColor),
       builder: (context, decoration) => TextField(
+        key: fieldKey,
         controller: controller,
         keyboardType: keyboardType,
         maxLines: maxLines,
@@ -134,6 +136,51 @@ class _BasicInfoScreenState extends State<BasicInfoScreen> {
         decoration: decoration,
         onChanged: (_) => onChanged(),
       ),
+    );
+  }
+
+  Widget _zombieMaxLevelSetting(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final rawValue = widget.levelDef.extraFields['ZombieMaxLevel'];
+    final unlimitedLabel = l10n?.zombieMaxLevelUnlimited ?? 'Unlimited';
+    final isUnlimited = rawValue == null || rawValue == -1;
+    final valueLabel = isUnlimited ? unlimitedLabel : rawValue.toString();
+    // Project imported values onto the slider without changing the JSON value.
+    // The first stop represents the game's -1 (unlimited) setting.
+    final sliderValue = !isUnlimited && rawValue is num && rawValue.isFinite
+        ? rawValue.toDouble().clamp(0.0, 10.0)
+        : 0.0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${l10n?.zombieMaxLevel ?? 'Initial zombie level cap (ZombieMaxLevel)'}: '
+          '$valueLabel',
+          key: const ValueKey('basicInfoZombieMaxLevelValue'),
+        ),
+        Slider(
+          key: const ValueKey('basicInfoZombieMaxLevelSlider'),
+          value: sliderValue,
+          min: 0,
+          max: 10,
+          divisions: 10,
+          label: valueLabel,
+          semanticFormatterCallback: (value) {
+            if (value == sliderValue) return valueLabel;
+            return value.round() == 0 ? unlimitedLabel : '${value.round()}';
+          },
+          onChanged: (value) {
+            setState(() {
+              final selectedLevel = value.round();
+              widget.levelDef.extraFields['ZombieMaxLevel'] = selectedLevel == 0
+                  ? -1
+                  : selectedLevel;
+              _sync();
+            });
+          },
+        ),
+      ],
     );
   }
 
@@ -470,7 +517,17 @@ class _BasicInfoScreenState extends State<BasicInfoScreen> {
                             'name, description, and starting sun. The level '
                             'description appears as white subtitle text during the '
                             'transition into the level. Starting sun is the amount '
-                            "available before the account's sun upgrade is applied.",
+                            "available before the account's sun upgrade is applied.\n"
+                            'The initial zombie level cap (ZombieMaxLevel) limits '
+                            "zombies' levels when they spawn. Zombies that spawn "
+                            'above the specified level are lowered to that level. '
+                            'This cap takes precedence over other zombie level '
+                            'settings, such as the level limit in the Moon Expert '
+                            'module and the levels assigned to zombies spawned by '
+                            '#feastivuscaketank, but does not affect changes '
+                            "to zombies' levels or attack and defense stats after "
+                            'they spawn. For example, the Upgrade Saisen Box can '
+                            "still raise zombies' levels above this cap.",
                   ),
                   HelpSectionData(
                     title: l10n?.sceneSettingsSection ?? 'Scene settings',
@@ -554,11 +611,14 @@ class _BasicInfoScreenState extends State<BasicInfoScreen> {
                     _rectangularTextField(
                       context,
                       controller: _descCtrl,
+                      fieldKey: const ValueKey('basicInfoDescription'),
                       label:
                           '${l10n?.description ?? 'Description'} (Description)',
                       maxLines: 2,
                       onChanged: _sync,
                     ),
+                    const SizedBox(height: 16),
+                    _zombieMaxLevelSetting(context),
                   ],
                 ),
               ),

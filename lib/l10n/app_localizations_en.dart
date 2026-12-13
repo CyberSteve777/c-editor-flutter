@@ -1291,7 +1291,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get levelBasicInfoHelpBasicInfoBody =>
-      'Here you can define basic information such as the level name, description, and starting sun. The level description appears as white subtitle text during the transition into the level. Starting sun is the amount available before the account\'s sun upgrade is applied.';
+      'Here you can define basic information such as the level name, description, and starting sun. The level description appears as white subtitle text during the transition into the level. Starting sun is the amount available before the account\'s sun upgrade is applied.\nThe initial zombie level cap (ZombieMaxLevel) limits zombies\' levels when they spawn. Zombies that spawn above the specified level are lowered to that level. This cap takes precedence over other zombie level settings, such as the level limit in the Moon Expert module and the levels assigned to zombies spawned by #feastivuscaketank, but does not affect changes to zombies\' levels or attack and defense stats after they spawn. For example, the Upgrade Saisen Box can still raise zombies\' levels above this cap.';
 
   @override
   String get levelBasicInfoHelpSceneBody =>
@@ -2214,6 +2214,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startingPlantfood => 'Starting Plant Food';
+
+  @override
+  String get zombieMaxLevel => 'Initial zombie level cap (ZombieMaxLevel)';
+
+  @override
+  String get zombieMaxLevelUnlimited => 'Unlimited';
 
   @override
   String get stageModule => 'Lawn module';
