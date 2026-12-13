@@ -2147,6 +2147,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get zombieMaxLevel => '僵尸初始阶级上限 (ZombieMaxLevel)';
 
   @override
+  String get overviewZombieMaxLevel => '僵尸初始阶级上限';
+
+  @override
   String get zombieMaxLevelUnlimited => '不限制';
 
   @override

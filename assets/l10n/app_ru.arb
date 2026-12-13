@@ -734,6 +734,7 @@
   "startingSun": "Начальное солнце",
   "startingPlantfood": "Начальная подкормка",
   "zombieMaxLevel": "Предел начального уровня зомби (ZombieMaxLevel)",
+  "overviewZombieMaxLevel": "Предел начального уровня зомби",
   "zombieMaxLevelUnlimited": "Без ограничения",
   "stageModule": "Стадия",
   "musicType": "Тип музыки",

@@ -4009,6 +4009,12 @@ abstract class AppLocalizations {
   /// **'Initial zombie level cap (ZombieMaxLevel)'**
   String get zombieMaxLevel;
 
+  /// No description provided for @overviewZombieMaxLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial zombie level cap'**
+  String get overviewZombieMaxLevel;
+
   /// No description provided for @zombieMaxLevelUnlimited.
   ///
   /// In en, this message translates to:

@@ -2242,6 +2242,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Предел начального уровня зомби (ZombieMaxLevel)';
 
   @override
+  String get overviewZombieMaxLevel => 'Предел начального уровня зомби';
+
+  @override
   String get zombieMaxLevelUnlimited => 'Без ограничения';
 
   @override

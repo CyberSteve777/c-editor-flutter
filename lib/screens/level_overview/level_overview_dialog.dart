@@ -782,10 +782,13 @@ class _LevelOverviewDialogState extends State<LevelOverviewDialog> {
     final zombieMaxLevelLabel = zombieMaxLevel == null || zombieMaxLevel == -1
         ? l10n.zombieMaxLevelUnlimited
         : zombieMaxLevel.toString();
-    final zombieMaxLevelColor = overviewInfoColor(
-      context,
-      OverviewInfoTone.quantity,
-    );
+    final isDarkTheme = theme.brightness == Brightness.dark;
+    final zombieMaxLevelTint = isDarkTheme
+        ? overviewInfoColor(context, OverviewInfoTone.quantity)
+        : Colors.lightBlue.shade200;
+    final zombieMaxLevelColor = isDarkTheme
+        ? zombieMaxLevelTint
+        : const Color(0xFF426A83);
 
     bool skySunEnabled =
         widget.levelFile.objects.any(
@@ -1111,12 +1114,21 @@ class _LevelOverviewDialogState extends State<LevelOverviewDialog> {
                             icon: const UniversalIcon(id: 'sun', size: 18),
                             label: '$startingSun',
                             color: Colors.orange,
+                            foregroundColor: isDarkTheme
+                                ? null
+                                : overviewInfoColor(
+                                    context,
+                                    OverviewInfoTone.duration,
+                                  ),
                             tooltip: l10n.startingSun,
                           ),
                         _buildSummaryResourceChip(
                           icon: const UniversalIcon(id: 'plantfood', size: 18),
                           label: '$pfCount',
                           color: Colors.greenAccent,
+                          foregroundColor: isDarkTheme
+                              ? null
+                              : const Color(0xFF267344),
                           tooltip: _p(
                             'previewStartingPlantFood',
                             'Starting Plant Food',
@@ -1130,8 +1142,9 @@ class _LevelOverviewDialogState extends State<LevelOverviewDialog> {
                             color: zombieMaxLevelColor,
                           ),
                           label: zombieMaxLevelLabel,
-                          color: zombieMaxLevelColor,
-                          tooltip: l10n.zombieMaxLevel,
+                          color: zombieMaxLevelTint,
+                          foregroundColor: zombieMaxLevelColor,
+                          tooltip: l10n.overviewZombieMaxLevel,
                         ),
                       ],
                     ),
@@ -1715,6 +1728,7 @@ class _LevelOverviewDialogState extends State<LevelOverviewDialog> {
     required Widget icon,
     required String label,
     required Color color,
+    Color? foregroundColor,
     String? tooltip,
   }) {
     Widget content = Container(
@@ -1734,7 +1748,7 @@ class _LevelOverviewDialogState extends State<LevelOverviewDialog> {
           Text(
             label,
             style: TextStyle(
-              color: color,
+              color: foregroundColor ?? color,
               fontSize: 14,
               fontWeight: FontWeight.bold,
             ),

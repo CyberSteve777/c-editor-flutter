@@ -799,6 +799,7 @@
   "startingSun": "Starting sun",
   "startingPlantfood": "Starting Plant Food",
   "zombieMaxLevel": "Initial zombie level cap (ZombieMaxLevel)",
+  "overviewZombieMaxLevel": "Initial zombie level cap",
   "zombieMaxLevelUnlimited": "Unlimited",
   "stageModule": "Lawn module",
   "musicType": "Music type",

@@ -734,6 +734,7 @@
   "startingSun": "初始阳光",
   "startingPlantfood": "初始能量豆",
   "zombieMaxLevel": "僵尸初始阶级上限 (ZombieMaxLevel)",
+  "overviewZombieMaxLevel": "僵尸初始阶级上限",
   "zombieMaxLevelUnlimited": "不限制",
   "stageModule": "关卡地图",
   "musicType": "音乐类型",

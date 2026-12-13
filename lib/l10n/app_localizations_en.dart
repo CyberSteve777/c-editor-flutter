@@ -2219,6 +2219,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get zombieMaxLevel => 'Initial zombie level cap (ZombieMaxLevel)';
 
   @override
+  String get overviewZombieMaxLevel => 'Initial zombie level cap';
+
+  @override
   String get zombieMaxLevelUnlimited => 'Unlimited';
 
   @override

@@ -103,13 +103,14 @@ void main() {
       expect(tooltips.map((tooltip) => tooltip.message), [
         strings.startingSun,
         strings.previewStartingPlantFood,
-        strings.zombieMaxLevel,
+        strings.overviewZombieMaxLevel,
       ]);
       final chips = tooltips.map((tooltip) => tooltip.child!).toList();
       final texts = ['200', '0', '7'];
       final rects = [
         for (final chip in chips) tester.getRect(find.byWidget(chip)),
       ];
+      final foregroundLuminances = <double>[];
       for (var index = 0; index < chips.length; index++) {
         final text = find.descendant(
           of: find.byWidget(chips[index]),
@@ -118,12 +119,33 @@ void main() {
         expect(text, findsOneWidget);
         expect(tester.widget<Text>(text).style?.fontSize, 14);
         expect(tester.widget<Text>(text).style?.fontWeight, FontWeight.bold);
+        final foreground = tester.widget<Text>(text).style!.color!;
+        foregroundLuminances.add(foreground.computeLuminance());
+        final decoration =
+            (chips[index] as Container).decoration! as BoxDecoration;
+        final background = Color.alphaBlend(
+          decoration.color!,
+          Theme.of(tester.element(text)).colorScheme.surface,
+        );
+        final luminances = [
+          foreground.computeLuminance(),
+          background.computeLuminance(),
+        ]..sort();
+        expect(
+          (luminances.last + .05) / (luminances.first + .05),
+          greaterThan(4.5),
+        );
         expect(rects[index].top, closeTo(rects.first.top, .1));
         expect(rects[index].height, closeTo(rects.first.height, .1));
         if (index > 0) {
           expect(rects[index].left, greaterThan(rects[index - 1].right));
         }
       }
+      foregroundLuminances.sort();
+      expect(
+        foregroundLuminances.last - foregroundLuminances.first,
+        lessThan(.05),
+      );
       expect(
         find.descendant(of: cap, matching: find.byType(Icon)),
         findsOneWidget,
@@ -132,7 +154,7 @@ void main() {
         find.descendant(of: cap, matching: find.byType(AssetImageWidget)),
         findsNothing,
       );
-      expect(find.text(strings.zombieMaxLevel), findsNothing);
+      expect(find.text(strings.overviewZombieMaxLevel), findsNothing);
       expect(jsonEncode(level.toJson()), original);
       expect(tester.takeException(), isNull);
     },
@@ -184,6 +206,12 @@ void main() {
         );
         final strings = lookupAppLocalizations(Locale(language));
         final cap = find.byKey(_capKey);
+        final tooltip = tester.widget<Tooltip>(
+          find.ancestor(of: cap, matching: find.byType(Tooltip)).first,
+        );
+        expect(tooltip.message, strings.overviewZombieMaxLevel);
+        expect(tooltip.message, isNot(contains('ZombieMaxLevel')));
+        expect(strings.zombieMaxLevel, contains('(ZombieMaxLevel)'));
         await tester.ensureVisible(cap);
         await tester.pumpAndSettle();
         final text = find.descendant(
