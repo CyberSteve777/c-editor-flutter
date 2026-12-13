@@ -139,6 +139,27 @@ Future<void> _tapCell(WidgetTester tester, int col, int row) async {
 }
 
 void main() {
+  testWidgets('negative wave input is saved with an error after reopening', (
+    tester,
+  ) async {
+    final module = _module();
+    await _pumpModule(tester, module);
+    final field = _waveField(0);
+    final state = await _startEditing(tester, field);
+    await _sendValue(tester, field, state, '-12');
+    _expectFirstGroupWave(module, -12);
+    expect(tester.state<FormFieldState<String>>(field).errorText, isNotNull);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await _pumpModule(tester, module);
+    expect(
+      tester.widget<EditableText>(_editableWithin(field)).controller.text,
+      '-12',
+    );
+    _expectFirstGroupWave(module, -12);
+    expect(tester.state<FormFieldState<String>>(field).errorText, isNotNull);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'wave digits retain field identity, focus and caret after rebuild',
     (tester) async {
@@ -309,7 +330,7 @@ void main() {
       '81',
     );
     await _deleteGroup(tester, 0);
-    expect(find.byType(TextFormField), findsNothing);
+    expect(_waveField(0), findsNothing);
     expect(module.objData['SpawnSchedule'], isEmpty);
 
     await tester.tap(addButton);

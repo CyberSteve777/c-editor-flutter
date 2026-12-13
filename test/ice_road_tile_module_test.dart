@@ -570,45 +570,74 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('editing a schedule rejects invalid seconds and retains focus', (
-    tester,
-  ) async {
-    final module = _module();
-    final l10n = lookupAppLocalizations(const Locale('en'));
-    await _pump(tester, _editor(_level(module)));
-    final times = find.descendant(
-      of: find.byKey(const ValueKey('ice-road-times')),
-      matching: find.byType(TextFormField),
-    );
-    final first = times.first;
-    await tester.ensureVisible(first);
-    final editable = find.descendant(
-      of: first,
-      matching: find.byType(EditableText),
-    );
-    final controller = tester.widget<EditableText>(editable).controller;
-    for (final invalid in ['-1', 'NaN', 'Infinity', '']) {
-      await tester.enterText(first, invalid);
+  testWidgets(
+    'editing a schedule saves invalid finite seconds and retains focus',
+    (tester) async {
+      final module = _module();
+      final l10n = lookupAppLocalizations(const Locale('en'));
+      await _pump(tester, _editor(_level(module)));
+      final times = find.descendant(
+        of: find.byKey(const ValueKey('ice-road-times')),
+        matching: find.byType(TextFormField),
+      );
+      final first = times.first;
+      await tester.ensureVisible(first);
+      final editable = find.descendant(
+        of: first,
+        matching: find.byType(EditableText),
+      );
+      final controller = tester.widget<EditableText>(editable).controller;
+      for (final invalid in ['-1', 'NaN', 'Infinity', '']) {
+        await tester.enterText(first, invalid);
+        await tester.pumpAndSettle();
+        expect(module.objData['BlizzardTimes'], [-1, 5.5, 20]);
+        expect(find.text(l10n.iceRoadTimeError), findsOneWidget);
+      }
+      for (final text in ['1', '1.', '1.2', '1.25']) {
+        await tester.enterText(first, text);
+        await tester.pumpAndSettle();
+        final field = tester.widget<EditableText>(editable);
+        expect(identical(field.controller, controller), isTrue);
+        expect(field.focusNode.hasFocus, isTrue);
+        expect(field.controller.text, text);
+        expect(field.controller.selection.baseOffset, text.length);
+      }
+      expect(module.objData['BlizzardTimes'], [1.25, 5.5, 20]);
+      expect(module.objData['Tiles'], _fixture()['Tiles']);
+      await _tap(tester, find.text(l10n.iceRoadAddTime));
+      expect(times, findsNWidgets(4));
+      expect((module.objData['BlizzardTimes'] as List).last, 0);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'negative blizzard time survives JSON save and reopen with a warning',
+    (tester) async {
+      final module = _module();
+      final level = _level(module);
+      await _pump(tester, _editor(level));
+      final first = find.byKey(const ValueKey('ice-road-time-0'));
+      await tester.ensureVisible(first);
+      await tester.enterText(first, '-2.5');
       await tester.pumpAndSettle();
-      expect(module.objData['BlizzardTimes'], [20, 5.5, 20]);
-      expect(find.text(l10n.iceRoadTimeError), findsOneWidget);
-    }
-    for (final text in ['1', '1.', '1.2', '1.25']) {
-      await tester.enterText(first, text);
+      expect(module.objData['BlizzardTimes'], [-2.5, 5.5, 20]);
+      final saved = PvzLevelFile.fromJson(
+        jsonDecode(jsonEncode(level.toJson())) as Map<String, dynamic>,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pump(tester, _editor(saved));
+      final reopened = find.byKey(const ValueKey('ice-road-time-0'));
+      await tester.ensureVisible(reopened);
       await tester.pumpAndSettle();
-      final field = tester.widget<EditableText>(editable);
-      expect(identical(field.controller, controller), isTrue);
-      expect(field.focusNode.hasFocus, isTrue);
-      expect(field.controller.text, text);
-      expect(field.controller.selection.baseOffset, text.length);
-    }
-    expect(module.objData['BlizzardTimes'], [1.25, 5.5, 20]);
-    expect(module.objData['Tiles'], _fixture()['Tiles']);
-    await _tap(tester, find.text(l10n.iceRoadAddTime));
-    expect(times, findsNWidgets(4));
-    expect((module.objData['BlizzardTimes'] as List).last, 0);
-    expect(tester.takeException(), isNull);
-  });
+      expect(tester.widget<TextFormField>(reopened).controller!.text, '-2.5');
+      expect(
+        find.text(lookupAppLocalizations(const Locale('en')).iceRoadTimeError),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('removing another time keeps the surviving editing session', (
     tester,

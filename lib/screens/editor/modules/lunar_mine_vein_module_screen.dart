@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:c_editor/data/level_parser.dart';
@@ -376,6 +377,14 @@ class _LunarMineVeinModuleScreenState extends State<LunarMineVeinModuleScreen> {
                           border: const OutlineInputBorder(),
                         ),
                         builder: (context, decoration) => TextFormField(
+                          autovalidateMode: AutovalidateMode.always,
+                          validator: (text) => validateEditorNumber(
+                            context,
+                            text,
+                            integer: true,
+                            min: 1,
+                          ),
+
                           key: ValueKey(
                             'vein-wave-${selected.gridX}-${selected.gridY}',
                           ),
@@ -384,7 +393,7 @@ class _LunarMineVeinModuleScreenState extends State<LunarMineVeinModuleScreen> {
                           keyboardType: TextInputType.number,
                           onChanged: (value) {
                             final parsed = int.tryParse(value);
-                            if (parsed != null && parsed >= 1) {
+                            if (parsed != null && parsed.isFinite) {
                               selected.emergenceWave = parsed;
                               _sync();
                             }

@@ -8007,7 +8007,7 @@
     "name": "zombie_radiated_mid",
     "tags": [
       "FromPlants",
-      "Strong",
+      "Basic",
       "Chinese"
     ],
     "icon": "zombie_radiated_mid.webp"
@@ -8027,7 +8027,7 @@
     "name": "zombie_radiated_small",
     "tags": [
       "FromPlants",
-      "Basic",
+      "Imp",
       "Chinese"
     ],
     "icon": "zombie_imppear_imp.webp"

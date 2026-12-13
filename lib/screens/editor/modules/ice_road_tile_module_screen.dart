@@ -552,7 +552,7 @@ class _BlizzardTimeFieldState extends State<_BlizzardTimeField> {
     final seconds = num.tryParse(text.trim());
     final isValid = seconds != null && seconds.isFinite && seconds >= 0;
     if (isValid != _isValid) setState(() => _isValid = isValid);
-    if (seconds != null && isValid) widget.onChanged(seconds);
+    if (seconds != null && seconds.isFinite) widget.onChanged(seconds);
   }
 
   @override

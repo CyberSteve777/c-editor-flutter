@@ -857,12 +857,20 @@ void main() {
       expect(data.option('ArenaDuration'), 25);
       expect(data.option('PlantWinPlantfoodCount'), 12);
       expect(data.punishmentPool.first.weight, 15);
-      for (final invalid in ['-1', '2.5', 'NaN']) {
+      for (final invalid in ['-1', '2.5']) {
         await _enter(tester, 'encounter-Wave', invalid);
-        expect(readGladiatorRowModuleData(level)!.encounters.last.wave, 0);
+        expect(
+          readGladiatorRowModuleData(level)!.encounters.last.values['Wave'],
+          num.parse(invalid),
+        );
       }
+      await _enter(tester, 'encounter-Wave', 'NaN');
+      expect(
+        readGladiatorRowModuleData(level)!.encounters.last.values['Wave'],
+        2.5,
+      );
       await _enter(tester, 'encounter-Row', '5');
-      expect(readGladiatorRowModuleData(level)!.encounters.last.row, 2);
+      expect(readGladiatorRowModuleData(level)!.encounters.last.row, 5);
       expect(changes, greaterThan(0));
       expect(tester.takeException(), isNull);
     },

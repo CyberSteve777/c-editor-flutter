@@ -18,7 +18,7 @@ class HeianWindWaveWindInfoData extends PvzModel {
     final windList = json['WindInfos'] as List<dynamic>?;
     final gameWave = (json['WaveNumber'] as num?)?.toInt() ?? 0;
     return HeianWindWaveWindInfoData(
-      waveNumber: gameWave < 0 ? 0 : gameWave,
+      waveNumber: gameWave,
       windDelay: (json['WindDelay'] as num?)?.toInt() ?? 0,
       windInfos:
           windList

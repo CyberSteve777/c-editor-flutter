@@ -91,7 +91,10 @@ void main() {
       zh.powerUpsOrderInfo,
       '游戏中的金手指会按照此处的顺序排列。拖动 ⋮⋮ 可调整顺序。将金手指从列表中移除后，该金手指将不会在游戏中出现；需要时可在本模块中重新添加。',
     );
-    expect(zhTest.exportSuccessMessage('test.apk'), contains('在 Android 设备上完成安装'));
+    expect(
+      zhTest.exportSuccessMessage('test.apk'),
+      contains('在 Android 设备上完成安装'),
+    );
     expect(zhTest.exportSuccessMessage('test.apk'), contains('签名与官方游戏签名不同'));
     expect(
       en.exportSuccessMessage('test.apk'),
@@ -204,7 +207,9 @@ void main() {
       const ValueKey('powerupFreeUseCount_powerupflickzombie'),
     );
     await tester.ensureVisible(fieldFinder);
-    final field = tester.widget<TextField>(fieldFinder);
+    final field = tester.widget<TextField>(
+      find.descendant(of: fieldFinder, matching: find.byType(TextField)),
+    );
     expect(field.decoration?.labelText, isNull);
     expect(find.text('Бесплатные применения (FreeUseCount)'), findsWidgets);
     expect(tester.takeException(), isNull);

@@ -178,7 +178,7 @@ void main() {
 
       Finder dialogField() => find.descendant(
         of: find.byType(AlertDialog),
-        matching: find.byType(TextField),
+        matching: find.byType(TextFormField),
       );
       Future<void> confirm() async {
         await tester.tap(find.widgetWithText(FilledButton, l10n.confirm));

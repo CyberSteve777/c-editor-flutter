@@ -27,13 +27,13 @@ class SnowSurgeEventData extends PvzModel {
       );
 
   double get startDelay => _number('StartDelay', 0);
-  set startDelay(double value) => _data['StartDelay'] = value;
+  set startDelay(num value) => _data['StartDelay'] = value;
 
   double get moveSpeed => _number('MoveSpeed', 3);
-  set moveSpeed(double value) => _data['MoveSpeed'] = value;
+  set moveSpeed(num value) => _data['MoveSpeed'] = value;
 
   int get endColumn => (_data[endColumnKey] as num?)?.toInt() ?? 0;
-  set endColumn(int value) => _data[endColumnKey] = value;
+  set endColumn(num value) => _data[endColumnKey] = value;
 
   double _number(String key, double fallback) =>
       (_data[key] as num?)?.toDouble() ?? fallback;

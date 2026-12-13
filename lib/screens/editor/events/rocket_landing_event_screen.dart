@@ -1,6 +1,6 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:c_editor/data/level_parser.dart';
 import 'package:c_editor/data/pvz_models.dart';
 import 'package:c_editor/data/repository/grid_item_repository.dart';
@@ -196,7 +196,7 @@ class _RocketLandingEventScreenState extends State<RocketLandingEventScreen> {
                           'Spawn interval (SpawnInterval, seconds)',
                       onChanged: (value) {
                         final parsed = double.tryParse(value);
-                        if (parsed != null && parsed >= 0) {
+                        if (parsed != null && parsed.isFinite) {
                           _data.spawnInterval = parsed;
                           _sync();
                         }
@@ -272,15 +272,22 @@ class _RocketLandingEventScreenState extends State<RocketLandingEventScreen> {
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
-                builder: (context, decoration) => TextField(
+                builder: (context, decoration) => TextFormField(
+                  autovalidateMode: AutovalidateMode.always,
+                  validator: (text) => validateEditorNumber(
+                    context,
+                    text,
+                    integer: true,
+                    min: 1,
+                  ),
+
                   key: const ValueKey('rocketLandingCountField'),
                   controller: _countCtrl,
                   keyboardType: TextInputType.number,
-                  inputFormatters: const [PositiveIntegerInputFormatter()],
                   decoration: decoration,
                   onChanged: (value) {
                     final parsed = int.tryParse(value);
-                    if (parsed != null && parsed >= 1) {
+                    if (parsed != null && parsed.isFinite) {
                       _data.rocketPool.first.count = parsed;
                       _data.spawnCount = parsed;
                       _sync();
@@ -459,13 +466,17 @@ class _RocketLandingEventScreenState extends State<RocketLandingEventScreen> {
   }) {
     return EditorResponsiveInputField(
       label: label,
-      builder: (context, decoration) => TextField(
+      builder: (context, decoration) => TextFormField(
         controller: controller,
         keyboardType: TextInputType.numberWithOptions(decimal: decimal),
-        inputFormatters: integersOnly
-            ? <TextInputFormatter>[const PositiveIntegerInputFormatter()]
-            : null,
-        decoration: decoration,
+        decoration: decoration.copyWith(errorMaxLines: 3),
+        autovalidateMode: AutovalidateMode.always,
+        validator: (text) => validateEditorNumber(
+          context,
+          text,
+          integer: integersOnly || !decimal,
+          min: 0,
+        ),
         onChanged: onChanged,
       ),
     );

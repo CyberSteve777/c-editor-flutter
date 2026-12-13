@@ -19748,7 +19748,7 @@ abstract class AppLocalizations {
   /// No description provided for @cannonHelpKills.
   ///
   /// In en, this message translates to:
-  /// **'Configure the score multiplier, sound, and caption color and text for defeating a specified number of zombies in one shot. These points are calculated separately from points earned through the Scoring Module and do not count toward score challenges.\nCaption color (MessageColor) can be customized: each red, green, and blue channel accepts an integer from 0 to 255. This color only affects combo numbers and exclamation captions, not the floating score for each zombie or the total score display. Opacity is controlled by the caption fade animations.\nPoints are converted into coins when the level ends. The minimum and maximum coin rewards are configurable, but collecting these coins has no effect when using the Creative Courtyard Module.'**
+  /// **'You can configure the score bonus, kill sound, and caption text and color for defeating different numbers of zombies in a single shot. These points are calculated separately from points earned through the Scoring Module and do not count toward score challenges.\nPoints are converted into coins when the level is won. The minimum and maximum coin rewards are configurable, but collecting these coins has no effect when using the Creative Courtyard Module.\nCaption color (MessageColor) can be customized by adjusting the red, green, and blue components. Each value must be an integer from 0 to 255. This color only affects the numbers and text in kill captions, not the floating score for an individual zombie or the total score display. Caption opacity (mAlpha) is controlled by the game\'s fade animations, so changing its value manually has no effect.'**
   String get cannonHelpKills;
 
   /// No description provided for @cannonHelpPlantsTitle.
@@ -19996,6 +19996,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter an integer from 0 to 255'**
   String get cannonColorValueInvalid;
+
+  /// No description provided for @numericInputInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid number'**
+  String get numericInputInvalid;
+
+  /// No description provided for @numericInputIntegerInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an integer'**
+  String get numericInputIntegerInvalid;
+
+  /// No description provided for @numericInputAbove.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value greater than {min}'**
+  String numericInputAbove(String min);
+
+  /// No description provided for @numericInputAtLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value greater than or equal to {min}'**
+  String numericInputAtLeast(String min);
+
+  /// No description provided for @numericInputAtMost.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value less than or equal to {max}'**
+  String numericInputAtMost(String max);
 
   /// No description provided for @cannonColorRed.
   ///

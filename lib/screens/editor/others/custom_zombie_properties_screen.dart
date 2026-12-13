@@ -14,6 +14,7 @@ import 'package:c_editor/widgets/editor_object_alias.dart';
 import 'package:c_editor/screens/editor/others/resilience_shield_selection_screen.dart';
 import 'package:c_editor/screens/editor/others/zombie_armor_settings.dart';
 import 'package:c_editor/widgets/editor_components.dart';
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:c_editor/widgets/resilience_shield_widgets.dart';
 
 /// Custom zombie properties. Ported from CustomZombiePropertiesEP.kt
@@ -1445,7 +1446,7 @@ class _CustomZombiePropertiesScreenState
       value: _resistances[index],
       iconPath: iconPath,
       onChanged: (v) {
-        _resistances[index] = v.clamp(0.0, 1.0);
+        _resistances[index] = v;
         _sync(patchResistances: true);
       },
     );
@@ -1578,9 +1579,10 @@ class _DoubleInputFieldState extends State<_DoubleInputField> {
       label: widget.label,
       controller: _controller,
       focusNode: _focusNode,
+      validator: (text) => validateEditorNumber(context, text),
       onChanged: (v) {
-        final n = double.tryParse(v);
-        if (n != null) widget.onChanged(n);
+        final n = parseEditorNumber(v);
+        if (n != null) widget.onChanged(n.toDouble());
       },
     );
   }
@@ -1613,7 +1615,7 @@ class _ResilienceInputFieldState extends State<_ResilienceInputField> {
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController(text: widget.value.toStringAsFixed(2));
+    _controller = TextEditingController(text: widget.value.toString());
     _focusNode = FocusNode();
     _focusNode.addListener(_onFocusChange);
   }
@@ -1629,7 +1631,7 @@ class _ResilienceInputFieldState extends State<_ResilienceInputField> {
   void didUpdateWidget(covariant _ResilienceInputField oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!_isFocused && oldWidget.value != widget.value) {
-      _controller.text = widget.value.toStringAsFixed(2);
+      _controller.text = widget.value.toString();
     }
   }
 
@@ -1647,6 +1649,7 @@ class _ResilienceInputFieldState extends State<_ResilienceInputField> {
       label: widget.label,
       controller: _controller,
       focusNode: _focusNode,
+      validator: (text) => validateEditorNumber(context, text, min: 0, max: 1),
       prefixIcon: widget.iconPath != null
           ? Padding(
               padding: const EdgeInsets.all(8),
@@ -1660,9 +1663,9 @@ class _ResilienceInputFieldState extends State<_ResilienceInputField> {
             )
           : null,
       onChanged: (v) {
-        final val = double.tryParse(v);
+        final val = parseEditorNumber(v);
         if (val != null) {
-          widget.onChanged(val.clamp(0.0, 1.0));
+          widget.onChanged(val.toDouble());
         }
       },
     );
@@ -1675,6 +1678,7 @@ class _ResponsiveNumberTextField extends StatelessWidget {
     required this.controller,
     required this.focusNode,
     required this.onChanged,
+    this.validator,
     this.prefixIcon,
   });
 
@@ -1682,6 +1686,7 @@ class _ResponsiveNumberTextField extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
   final ValueChanged<String> onChanged;
+  final FormFieldValidator<String>? validator;
   final Widget? prefixIcon;
 
   @override
@@ -1691,12 +1696,15 @@ class _ResponsiveNumberTextField extends StatelessWidget {
       decoration: InputDecoration(
         border: const OutlineInputBorder(),
         prefixIcon: prefixIcon,
+        errorMaxLines: 3,
       ),
-      builder: (context, decoration) => TextField(
+      builder: (context, decoration) => TextFormField(
         controller: controller,
         focusNode: focusNode,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: decoration,
+        autovalidateMode: AutovalidateMode.always,
+        validator: validator,
         onChanged: onChanged,
       ),
     );

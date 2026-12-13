@@ -8,6 +8,7 @@ import 'package:c_editor/data/pvz_models.dart';
 import 'package:c_editor/l10n/app_localizations.dart';
 import 'package:c_editor/l10n/resource_names.dart';
 import 'package:c_editor/widgets/editor_components.dart';
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:c_editor/widgets/editor_object_alias.dart';
 import 'package:c_editor/widgets/placement_item_header.dart';
 
@@ -289,10 +290,12 @@ class _FireworkEventScreenState extends State<FireworkEventScreen> {
           key: ValueKey('firework_${identityHashCode(item)}_$field'),
           initialValue: '${item[field] ?? defaultValue}',
           decoration: decoration,
+          autovalidateMode: AutovalidateMode.always,
+          validator: (text) => validateEditorNumber(context, text, min: 0),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           onChanged: (text) {
-            final value = num.tryParse(text);
-            if (value == null || !value.isFinite || value < 0) return;
+            final value = parseEditorNumber(text);
+            if (value == null) return;
             item[field] = value;
             _sync();
           },

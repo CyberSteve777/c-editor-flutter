@@ -4,6 +4,7 @@ import 'package:c_editor/data/pvz_models.dart';
 import 'package:c_editor/l10n/app_localizations.dart';
 import 'package:c_editor/widgets/editor_components.dart';
 import 'package:c_editor/widgets/editor_object_alias.dart';
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 
 /// Tide wave event editor. Type: left or right.
 class TideWaveEventScreen extends StatefulWidget {
@@ -213,7 +214,7 @@ class _TideWaveEventScreenState extends State<TideWaveEventScreen> {
                 _data.duration.toString(),
                 (v) {
                   final n = double.tryParse(v);
-                  if (n != null && n >= 0) {
+                  if (n != null && n.isFinite) {
                     _data = TideWaveWaveActionPropsData(
                       type: _data.type,
                       duration: n,
@@ -234,7 +235,7 @@ class _TideWaveEventScreenState extends State<TideWaveEventScreen> {
                 _data.submarineMovingDistance.toString(),
                 (v) {
                   final n = double.tryParse(v);
-                  if (n != null && n >= 0) {
+                  if (n != null && n.isFinite) {
                     _data = TideWaveWaveActionPropsData(
                       type: _data.type,
                       duration: _data.duration,
@@ -254,7 +255,7 @@ class _TideWaveEventScreenState extends State<TideWaveEventScreen> {
                 _data.speedUpDuration.toString(),
                 (v) {
                   final n = double.tryParse(v);
-                  if (n != null && n >= 0) {
+                  if (n != null && n.isFinite) {
                     _data = TideWaveWaveActionPropsData(
                       type: _data.type,
                       duration: _data.duration,
@@ -274,7 +275,7 @@ class _TideWaveEventScreenState extends State<TideWaveEventScreen> {
                 _data.speedUpIncreased.toString(),
                 (v) {
                   final n = double.tryParse(v);
-                  if (n != null && n >= 0) {
+                  if (n != null && n.isFinite) {
                     _data = TideWaveWaveActionPropsData(
                       type: _data.type,
                       duration: _data.duration,
@@ -294,7 +295,7 @@ class _TideWaveEventScreenState extends State<TideWaveEventScreen> {
                 _data.submarineMovingTime.toString(),
                 (v) {
                   final n = double.tryParse(v);
-                  if (n != null && n >= 0) {
+                  if (n != null && n.isFinite) {
                     _data = TideWaveWaveActionPropsData(
                       type: _data.type,
                       duration: _data.duration,
@@ -314,7 +315,7 @@ class _TideWaveEventScreenState extends State<TideWaveEventScreen> {
                 _data.zombieMovingSpeed.toString(),
                 (v) {
                   final n = double.tryParse(v);
-                  if (n != null && n >= 0) {
+                  if (n != null && n.isFinite) {
                     _data = TideWaveWaveActionPropsData(
                       type: _data.type,
                       duration: _data.duration,
@@ -348,8 +349,10 @@ class _TideWaveEventScreenState extends State<TideWaveEventScreen> {
         label: label,
         builder: (context, decoration) => TextFormField(
           initialValue: value,
-          decoration: decoration,
+          decoration: decoration.copyWith(errorMaxLines: 3),
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          autovalidateMode: AutovalidateMode.always,
+          validator: (text) => validateEditorNumber(context, text, min: 0),
           onChanged: onChanged,
         ),
       ),

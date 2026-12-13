@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:c_editor/data/pvz_models.dart';
@@ -460,14 +461,22 @@ class _SunValuesEditDialogState extends State<_SunValuesEditDialog> {
                             focusColor: widget.themeColor,
                             isFocused: _focusNodes[i].hasFocus,
                           ),
-                          builder: (context, decoration) => TextField(
+                          builder: (context, decoration) => TextFormField(
+                            autovalidateMode: AutovalidateMode.always,
+                            validator: (text) => validateEditorNumber(
+                              context,
+                              text,
+                              integer: true,
+                              min: 0,
+                            ),
+
                             focusNode: _focusNodes[i],
                             controller: _controllers[i],
                             decoration: decoration,
                             keyboardType: TextInputType.number,
                             onChanged: (v) {
                               final n = int.tryParse(v);
-                              if (n != null && n >= 0) {
+                              if (n != null && n.isFinite) {
                                 setState(() => _values[i] = n);
                               }
                             },
@@ -483,14 +492,22 @@ class _SunValuesEditDialogState extends State<_SunValuesEditDialog> {
                             focusColor: widget.themeColor,
                             isFocused: _focusNodes[j].hasFocus,
                           ),
-                          builder: (context, decoration) => TextField(
+                          builder: (context, decoration) => TextFormField(
+                            autovalidateMode: AutovalidateMode.always,
+                            validator: (text) => validateEditorNumber(
+                              context,
+                              text,
+                              integer: true,
+                              min: 0,
+                            ),
+
                             focusNode: _focusNodes[j],
                             controller: _controllers[j],
                             decoration: decoration,
                             keyboardType: TextInputType.number,
                             onChanged: (v) {
                               final n = int.tryParse(v);
-                              if (n != null && n >= 0) {
+                              if (n != null && n.isFinite) {
                                 setState(() => _values[j] = n);
                               }
                             },

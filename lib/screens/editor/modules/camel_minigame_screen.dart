@@ -6,6 +6,7 @@ import 'package:c_editor/l10n/app_localizations.dart';
 import 'package:c_editor/widgets/camel_minigame_conflicts.dart';
 import 'package:c_editor/widgets/camel_spawn_distance_preview.dart';
 import 'package:c_editor/widgets/editor_components.dart';
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:c_editor/widgets/editor_object_alias.dart';
 
 class CamelMinigameScreen extends StatefulWidget {
@@ -301,11 +302,21 @@ class _CamelMinigameScreenState extends State<CamelMinigameScreen> {
           decimal: decimal,
           signed: signed,
         ),
-        decoration: decoration,
+        decoration: decoration.copyWith(
+          errorText: validateEditorNumber(
+            context,
+            _controllers[field]?.text,
+            integer: !decimal,
+            min: signed ? null : 0,
+          ),
+          errorMaxLines: 3,
+        ),
         onChanged: (text) {
-          final value = decimal ? double.tryParse(text) : int.tryParse(text);
-          if (value != null && value.isFinite && (signed || value >= 0)) {
+          final value = parseEditorNumber(text);
+          if (value != null) {
             _set(field, value);
+          } else {
+            setState(() {});
           }
         },
       ),

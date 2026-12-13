@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:c_editor/theme/app_theme.dart';
 import 'package:c_editor/data/models/zomboss_custom_action_preset.dart';
@@ -1349,13 +1350,22 @@ class _HitPointsFieldState extends State<_HitPointsField> {
       label: widget.label,
       decoration: editorInputDecoration(context),
       builder: (context, decoration) => TextFormField(
+        autovalidateMode: AutovalidateMode.always,
+        validator: (text) => validateEditorNumber(
+          context,
+          text,
+          integer: true,
+          min: 0,
+          minExclusive: true,
+        ),
+
         controller: _controller,
         focusNode: _focusNode,
         decoration: decoration,
         keyboardType: TextInputType.number,
         onChanged: (v) {
           final parsed = int.tryParse(v);
-          if (parsed != null && parsed > 0) widget.onChanged(parsed);
+          if (parsed != null && parsed.isFinite) widget.onChanged(parsed);
         },
       ),
     );

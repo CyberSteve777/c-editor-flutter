@@ -6,6 +6,7 @@ import 'package:c_editor/l10n/app_localizations.dart';
 import 'package:c_editor/widgets/editor_components.dart'
     show EditorResponsiveInputField, HelpSectionData, showEditorHelpDialog;
 import 'package:c_editor/widgets/editor_object_alias.dart';
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 
 class OakTrainScreen extends StatefulWidget {
   const OakTrainScreen({
@@ -210,7 +211,7 @@ class _OakTrainScreenState extends State<OakTrainScreen> {
                 _totalLifeCtrl,
                 (v) {
                   final n = int.tryParse(v);
-                  if (n != null && n >= 0) {
+                  if (n != null && n.isFinite) {
                     _data.totalLife = n;
                     _sync();
                   }
@@ -222,7 +223,7 @@ class _OakTrainScreenState extends State<OakTrainScreen> {
                 _healNumCtrl,
                 (v) {
                   final n = int.tryParse(v);
-                  if (n != null && n >= 0) {
+                  if (n != null && n.isFinite) {
                     _data.healNum = n;
                     _sync();
                   }
@@ -288,7 +289,7 @@ class _OakTrainScreenState extends State<OakTrainScreen> {
                 _arrowPowerNumCtrl,
                 (v) {
                   final n = int.tryParse(v);
-                  if (n != null && n >= 0) {
+                  if (n != null && n.isFinite) {
                     _data.arrowPowerNum = n;
                     _sync();
                   }
@@ -300,7 +301,7 @@ class _OakTrainScreenState extends State<OakTrainScreen> {
                 _arrowMultipleNumCtrl,
                 (v) {
                   final n = int.tryParse(v);
-                  if (n != null && n >= 0) {
+                  if (n != null && n.isFinite) {
                     _data.arrowMultipleNum = n;
                     _sync();
                   }
@@ -315,7 +316,7 @@ class _OakTrainScreenState extends State<OakTrainScreen> {
                 _initNormalCtrl,
                 (v) {
                   final n = int.tryParse(v);
-                  if (n != null && n >= 0) {
+                  if (n != null && n.isFinite) {
                     _syncInitArrows();
                   }
                 },
@@ -326,7 +327,7 @@ class _OakTrainScreenState extends State<OakTrainScreen> {
                 _initPowerCtrl,
                 (v) {
                   final n = int.tryParse(v);
-                  if (n != null && n >= 0) {
+                  if (n != null && n.isFinite) {
                     _syncInitArrows();
                   }
                 },
@@ -337,7 +338,7 @@ class _OakTrainScreenState extends State<OakTrainScreen> {
                 _initSplitCtrl,
                 (v) {
                   final n = int.tryParse(v);
-                  if (n != null && n >= 0) {
+                  if (n != null && n.isFinite) {
                     _syncInitArrows();
                   }
                 },
@@ -398,10 +399,13 @@ class _OakTrainScreenState extends State<OakTrainScreen> {
           Expanded(
             child: EditorResponsiveInputField(
               label: label,
-              builder: (context, decoration) => TextField(
+              builder: (context, decoration) => TextFormField(
                 controller: ctrl,
                 keyboardType: TextInputType.number,
-                decoration: decoration,
+                decoration: decoration.copyWith(errorMaxLines: 3),
+                autovalidateMode: AutovalidateMode.always,
+                validator: (text) =>
+                    validateEditorNumber(context, text, integer: true, min: 0),
                 onChanged: onChanged,
               ),
             ),

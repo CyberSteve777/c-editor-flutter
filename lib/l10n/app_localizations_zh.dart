@@ -1479,7 +1479,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get zombieTagEightiesDino => '摇滚/恐龙';
 
   @override
-  String get zombieTagModernPvz1 => '现代/一代';
+  String get zombieTagModernPvz1 => '摩登/一代';
 
   @override
   String get zombieTagSteamRenai => '蒸汽/复兴';
@@ -10821,7 +10821,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cannonHelpKills =>
-      '可以设置单次击杀一定数量的僵尸造成的分数增幅效果、击杀音效、击杀字幕的颜色和内容。注意这里的分数跟积分模块下杀死僵尸获得的分数不是一种，是分开计算的，不会计入获取积分挑战。\n击杀字幕颜色 (MessageColor) 可自由设置，红、绿、蓝三个通道均为 0～255 的整数。此颜色仅影响连杀数字和赞叹字幕，不影响每只僵尸的分数飘字及总分显示。透明度由字幕的淡入淡出动画控制。\n分数会在过关时折算为硬币，可以设置硬币奖励的最低金额和最高金额，不过在庭院模块下捡拾这些硬币不会生效。';
+      '可以设置单次击杀不同数量的僵尸时获得的分数加成、播放的击杀音效，以及显示的击杀字幕内容和颜色。注意这里的分数跟积分模块下杀死僵尸获得的分数不是一种，是分开计算的，不会计入获取积分挑战。\n分数会在关卡胜利时折算为硬币，可以设置硬币奖励的最低金额和最高金额，不过在庭院模块下捡拾这些硬币不会生效。\n击杀字幕颜色 (MessageColor) 可通过调整红、绿 、蓝三种原色的数值实现自定义，各项都只能填写0～255范围内的整数。该颜色仅影响击杀字幕中的数字和文本，不影响击杀单只僵尸时的分数飘字及总分显示。字幕的透明度 (mAlpha) 由游戏内的淡入淡出动画控制，手动修改其数值不会生效。';
 
   @override
   String get cannonHelpPlantsTitle => '植物行为';
@@ -10958,6 +10958,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cannonColorValueInvalid => '请输入 0～255 的整数';
+
+  @override
+  String get numericInputInvalid => '请输入有效的数字';
+
+  @override
+  String get numericInputIntegerInvalid => '请输入整数';
+
+  @override
+  String numericInputAbove(String min) {
+    return '请输入大于 $min 的数值';
+  }
+
+  @override
+  String numericInputAtLeast(String min) {
+    return '请输入大于或等于 $min 的数值';
+  }
+
+  @override
+  String numericInputAtMost(String max) {
+    return '请输入小于或等于 $max 的数值';
+  }
 
   @override
   String get cannonColorRed => '红色';

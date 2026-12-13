@@ -64,20 +64,25 @@ class _CannonComboEditorState extends State<CannonComboEditor> {
     VoidCallback? onEdited,
   }) => EditorResponsiveInputField(
     label: '$label ($field)',
-    decoration: const InputDecoration(border: OutlineInputBorder()),
+    decoration: const InputDecoration(
+      border: OutlineInputBorder(),
+      errorMaxLines: 3,
+    ),
     builder: (context, decoration) => EditorNumericTextField(
       key: ValueKey('cannonCombo${widget.index}$field'),
       value: _number(target[field]),
       decoration: decoration,
       keyboardType: TextInputType.numberWithOptions(decimal: !integer),
+      validator: (text) => validateEditorNumber(
+        context,
+        text,
+        integer: integer,
+        min: min,
+        max: max,
+      ),
       onChanged: (text) {
-        final value = integer ? int.tryParse(text) : num.tryParse(text);
-        if (value == null ||
-            !value.isFinite ||
-            (min != null && value < min) ||
-            (max != null && value > max)) {
-          return;
-        }
+        final value = parseEditorNumber(text);
+        if (value == null) return;
         target[field] = value;
         onEdited?.call();
         _changed();
@@ -466,7 +471,7 @@ class _ColorChannelField extends StatefulWidget {
   final num value;
   final int pickerRevision;
   final String label;
-  final ValueChanged<int> onChanged;
+  final ValueChanged<num> onChanged;
 
   @override
   State<_ColorChannelField> createState() => _ColorChannelFieldState();
@@ -479,7 +484,7 @@ class _ColorChannelFieldState extends State<_ColorChannelField> {
   void didUpdateWidget(covariant _ColorChannelField oldWidget) {
     super.didUpdateWidget(oldWidget);
     if ((widget.value != oldWidget.value &&
-            _colorChannelValue(_controller.text) != widget.value) ||
+            num.tryParse(_controller.text) != widget.value) ||
         widget.pickerRevision != oldWidget.pickerRevision) {
       final text = widget.value.toString();
       _controller.value = TextEditingValue(
@@ -511,8 +516,8 @@ class _ColorChannelFieldState extends State<_ColorChannelField> {
           ? AppLocalizations.of(context)!.cannonColorValueInvalid
           : null,
       onChanged: (text) {
-        final value = _colorChannelValue(text);
-        if (value != null) widget.onChanged(value);
+        final value = num.tryParse(text);
+        if (value != null && value.isFinite) widget.onChanged(value);
       },
     ),
   );

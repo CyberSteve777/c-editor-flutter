@@ -230,54 +230,78 @@ void main() {
       },
     );
 
-    testWidgets('three localized parameters reject invalid input in $locale', (
-      tester,
-    ) async {
-      final event = _event();
-      final original = jsonEncode(event.toJson());
-      var changes = 0;
-      final l10n = lookupAppLocalizations(Locale(locale));
-      await _pump(
-        tester,
-        _screen(_level(event: event), onChanged: () => changes++),
-        locale: locale,
-      );
-      expect(find.byType(EditorAliasInputField), findsOneWidget);
-      expect(find.byType(TextFormField), findsNWidgets(3));
-      expect(find.text(l10n.snowSurgeStartDelayLabel), findsOneWidget);
-      expect(find.text(l10n.snowSurgeMoveSpeedLabel), findsOneWidget);
-      expect(find.text(l10n.snowSurgeEndColumnLabel), findsOneWidget);
-      expect(find.textContaining('WarningDuration'), findsNothing);
-      expect(find.textContaining('ResourceGroupNames'), findsNothing);
-      expect(changes, 0);
-      expect(jsonEncode(event.toJson()), original);
+    testWidgets(
+      'three localized parameters retain invalid numbers in $locale',
+      (tester) async {
+        final event = _event();
+        final original = jsonEncode(event.toJson());
+        var changes = 0;
+        final l10n = lookupAppLocalizations(Locale(locale));
+        await _pump(
+          tester,
+          _screen(_level(event: event), onChanged: () => changes++),
+          locale: locale,
+        );
+        expect(find.byType(EditorAliasInputField), findsOneWidget);
+        expect(find.byType(TextFormField), findsNWidgets(3));
+        expect(find.text(l10n.snowSurgeStartDelayLabel), findsOneWidget);
+        expect(find.text(l10n.snowSurgeMoveSpeedLabel), findsOneWidget);
+        expect(find.text(l10n.snowSurgeEndColumnLabel), findsOneWidget);
+        expect(find.textContaining('WarningDuration'), findsNothing);
+        expect(find.textContaining('ResourceGroupNames'), findsNothing);
+        expect(changes, 0);
+        expect(jsonEncode(event.toJson()), original);
+        final expected = _importedData();
+        var expectedChanges = 0;
 
-      for (final (field, invalidValues, error) in [
-        (
-          'StartDelay',
-          ['', '-1', 'NaN', 'Infinity'],
-          l10n.snowSurgeStartDelayError,
-        ),
-        (
-          'MoveSpeed',
-          ['0', '-0.5', 'abc', 'NaN', 'Infinity'],
-          l10n.snowSurgeMoveSpeedError,
-        ),
-        ('EndColumn', ['-1', '1.5', '8'], l10n.snowSurgeEndColumnError(7)),
-      ]) {
-        for (final value in invalidValues) {
-          await _enter(tester, field, value);
-          expect(
-            find.descendant(of: _field(field), matching: find.text(error)),
-            findsOneWidget,
-            reason: '$field: $value',
-          );
-          expect(changes, 0, reason: '$field: $value');
-          expect(jsonEncode(event.toJson()), original);
+        for (final (field, invalidValues, error) in [
+          (
+            'StartDelay',
+            ['', '-1', 'NaN', 'Infinity'],
+            l10n.snowSurgeStartDelayError,
+          ),
+          (
+            'MoveSpeed',
+            ['0', '-0.5', 'abc', 'NaN', 'Infinity'],
+            l10n.snowSurgeMoveSpeedError,
+          ),
+          ('EndColumn', ['-1', '1.5', '8'], l10n.snowSurgeEndColumnError(7)),
+        ]) {
+          for (final value in invalidValues) {
+            await _enter(tester, field, value);
+            expect(
+              find.descendant(of: _field(field), matching: find.text(error)),
+              findsOneWidget,
+              reason: '$field: $value',
+            );
+            final parsed = num.tryParse(value);
+            if (parsed != null && parsed.isFinite) {
+              expected[field] = parsed;
+              expectedChanges++;
+            }
+            expect(changes, expectedChanges, reason: '$field: $value');
+            expect(event.objData, expected);
+          }
         }
-      }
-      expect(tester.takeException(), isNull);
-    });
+        final saved = PvzObject.fromJson(
+          jsonDecode(jsonEncode(event.toJson())) as Map<String, dynamic>,
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+        await _pump(tester, _screen(_level(event: saved)), locale: locale);
+        for (final (field, value) in [
+          ('StartDelay', '-1'),
+          ('MoveSpeed', '-0.5'),
+          ('EndColumn', '8'),
+        ]) {
+          expect(
+            tester.widget<TextFormField>(_field(field)).controller!.text,
+            value,
+          );
+        }
+        expect(saved.objData, expected);
+        expect(tester.takeException(), isNull);
+      },
+    );
   }
 
   testWidgets(
@@ -346,13 +370,39 @@ void main() {
   });
 
   testWidgets(
-    'deep sea allows end column 8 but rejects the last board column',
+    'a fractional end column is saved and reopened without rounding',
+    (tester) async {
+      final event = _event();
+      await _pump(tester, _screen(_level(event: event)));
+      await _enter(tester, 'EndColumn', '3.5');
+      expect(event.objData[SnowSurgeEventData.endColumnKey], 3.5);
+      final saved = _event(
+        jsonDecode(jsonEncode(event.objData)) as Map<String, dynamic>,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pump(tester, _screen(_level(event: saved)));
+      expect(
+        tester.widget<TextFormField>(_field('EndColumn')).controller!.text,
+        '3.5',
+      );
+      expect(
+        find.text(
+          lookupAppLocalizations(const Locale('en')).snowSurgeEndColumnError(7),
+        ),
+        findsOneWidget,
+      );
+      expect(saved.objData, event.objData);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'deep sea allows end column 8 and warns without dropping the last column',
     (tester) async {
       final event = _event();
       await _pump(tester, _screen(_level(event: event, deepSea: true)));
       await _enter(tester, 'EndColumn', '8');
       expect(event.objData[SnowSurgeEventData.endColumnKey], 8);
-      final saved = jsonEncode(event.toJson());
       await _enter(tester, 'EndColumn', '9');
       expect(
         find.text(
@@ -360,7 +410,22 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(jsonEncode(event.toJson()), saved);
+      expect(event.objData[SnowSurgeEventData.endColumnKey], 9);
+      final saved = _event(
+        jsonDecode(jsonEncode(event.objData)) as Map<String, dynamic>,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pump(tester, _screen(_level(event: saved, deepSea: true)));
+      expect(
+        tester.widget<TextFormField>(_field('EndColumn')).controller!.text,
+        '9',
+      );
+      expect(
+        find.text(
+          lookupAppLocalizations(const Locale('en')).snowSurgeEndColumnError(8),
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );

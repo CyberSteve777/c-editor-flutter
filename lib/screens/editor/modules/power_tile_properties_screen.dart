@@ -10,6 +10,7 @@ import 'package:c_editor/widgets/asset_image.dart'
     show AssetImageWidget, imageAltCandidates;
 import 'package:c_editor/widgets/editor_components.dart';
 import 'package:c_editor/widgets/editor_object_alias.dart';
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 
 /// Power tile properties. Ported from Z-Editor-master PowerTilePropertiesEP.kt
 class PowerTilePropertiesScreen extends StatefulWidget {
@@ -132,7 +133,7 @@ class _PowerTilePropertiesScreenState extends State<PowerTilePropertiesScreen> {
     newList.add(
       LinkedTileData(
         group: group,
-        propagationDelay: delay.clamp(0.0, 5.0),
+        propagationDelay: delay,
         location: TileLocationData(mx: mx, my: my),
       ),
     );
@@ -159,13 +160,12 @@ class _PowerTilePropertiesScreenState extends State<PowerTilePropertiesScreen> {
   }
 
   void _updateDelay(LinkedTileData tile, double delay) {
-    final d = delay.clamp(0.0, 5.0);
     final newList = _data.linkedTiles.map((t) {
       if (t.location.mx == tile.location.mx &&
           t.location.my == tile.location.my) {
         return LinkedTileData(
           group: t.group,
-          propagationDelay: d,
+          propagationDelay: delay,
           location: t.location,
         );
       }
@@ -599,7 +599,7 @@ class _PropagationDelayFieldState extends State<_PropagationDelayField> {
       context,
       focusColor: widget.accentColor,
       isFocused: _focus.hasFocus,
-    );
+    ).copyWith(errorMaxLines: 3);
     final decoration = widget.compact
         ? base.copyWith(
             isDense: true,
@@ -615,16 +615,19 @@ class _PropagationDelayFieldState extends State<_PropagationDelayField> {
       child: EditorResponsiveInputField(
         label: widget.label,
         decoration: decoration,
-        builder: (context, decoration) => TextField(
+        builder: (context, decoration) => TextFormField(
           controller: _controller,
           focusNode: _focus,
           style: widget.compact ? Theme.of(context).textTheme.bodyMedium : null,
           textAlign: widget.compact ? TextAlign.center : TextAlign.start,
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: decoration,
+          autovalidateMode: AutovalidateMode.always,
+          validator: (text) =>
+              validateEditorNumber(context, text, min: 0, max: 5),
           onChanged: (s) {
-            final v = double.tryParse(s.trim());
-            if (v != null) widget.onChanged(v.clamp(0.0, 5.0));
+            final v = parseEditorNumber(s);
+            if (v != null) widget.onChanged(v.toDouble());
           },
         ),
       ),
@@ -726,14 +729,17 @@ class _CellEditDialogState extends State<_CellEditDialog> {
                     context,
                     focusColor: accent,
                     isFocused: _delayFocus.hasFocus,
-                  ),
-                  builder: (context, decoration) => TextField(
+                  ).copyWith(errorMaxLines: 3),
+                  builder: (context, decoration) => TextFormField(
                     controller: _delayController,
                     focusNode: _delayFocus,
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
                     decoration: decoration,
+                    autovalidateMode: AutovalidateMode.always,
+                    validator: (text) =>
+                        validateEditorNumber(context, text, min: 0, max: 5),
                   ),
                 ),
               ),
@@ -751,9 +757,11 @@ class _CellEditDialogState extends State<_CellEditDialog> {
             if (_group == null) {
               widget.onApply(null, 0);
             } else {
-              final parsed = double.tryParse(_delayController.text.trim());
-              final delay = (parsed ?? widget.existing?.propagationDelay ?? 1.5)
-                  .clamp(0.0, 5.0);
+              final parsed = parseEditorNumber(_delayController.text);
+              final delay =
+                  parsed?.toDouble() ??
+                  widget.existing?.propagationDelay ??
+                  1.5;
               widget.onApply(_group, delay);
             }
             Navigator.pop(context);

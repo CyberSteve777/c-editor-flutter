@@ -182,7 +182,7 @@ void main() {
   );
 
   testWidgets(
-    'an out-of-range RGB draft stays visible with an error through other edits',
+    'an out-of-range RGB value persists through other edits and reopening',
     (tester) async {
       final combo = _combo();
       await _pump(tester, combo);
@@ -196,18 +196,40 @@ void main() {
         await tester.pump();
       }
       expect(_inputText(tester, 'mRed'), '345');
-      expect((combo['MessageColor'] as Map)['mRed'], 34);
+      expect((combo['MessageColor'] as Map)['mRed'], 345);
       expect(find.text(error), findsOneWidget);
 
       await tester.enterText(_input('ScoreMultiplier'), '4');
       await tester.pump();
       expect(combo['ScoreMultiplier'], 4);
       expect(_inputText(tester, 'mRed'), '345');
+      expect((combo['MessageColor'] as Map)['mRed'], 345);
       expect(find.text(error), findsOneWidget);
 
-      // Even confirming the currently saved color must discard the invalid
-      // text, rather than relying on a changed numeric value to refresh it.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pump(tester, combo);
+      expect(_inputText(tester, 'mRed'), '345');
+      expect(find.text(error), findsOneWidget);
       final choose = find.byKey(const ValueKey('cannonChooseColor0'));
+      await _show(tester, choose);
+      await tester.tap(choose);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(lookupAppLocalizations(const Locale('en')).cancel),
+      );
+      await tester.pumpAndSettle();
+      expect((combo['MessageColor'] as Map)['mRed'], 345);
+      expect(_inputText(tester, 'mRed'), '345');
+      expect(find.text(error), findsOneWidget);
+
+      // An empty intermediate draft cannot be stored as a JSON number. A
+      // deliberate picker confirmation refreshes it even when the RGB value
+      // matches the currently saved number.
+      await tester.enterText(red, '34');
+      await tester.pump();
+      await tester.enterText(red, '');
+      await tester.pump();
+      expect(find.text(error), findsOneWidget);
       await _show(tester, choose);
       await tester.tap(choose);
       await tester.pumpAndSettle();
@@ -232,14 +254,18 @@ void main() {
         for (final channel in ['mRed', 'mGreen', 'mBlue']) {
           final input = _input(channel);
           await _show(tester, input);
-          final previous = (combo['MessageColor'] as Map)[channel];
-          for (final invalid in ['345', '-1', '12.5', '']) {
+          for (final invalid in ['345', '-1', '12.5']) {
             await tester.enterText(input, invalid);
             await tester.pump();
             expect(_inputText(tester, channel), invalid);
             expect(find.text(error), findsOneWidget);
-            expect((combo['MessageColor'] as Map)[channel], previous);
+            expect((combo['MessageColor'] as Map)[channel], num.parse(invalid));
           }
+          await tester.enterText(input, '');
+          await tester.pump();
+          expect(_inputText(tester, channel), '');
+          expect(find.text(error), findsOneWidget);
+          expect((combo['MessageColor'] as Map)[channel], 12.5);
           for (final boundary in [0, 255]) {
             await tester.enterText(input, boundary.toString());
             await tester.pump();

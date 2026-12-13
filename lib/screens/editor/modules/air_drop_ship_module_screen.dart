@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:c_editor/data/level_parser.dart';
 import 'package:c_editor/data/pvz_models.dart';
@@ -310,12 +311,22 @@ class _AirDropShipModuleScreenState extends State<AirDropShipModuleScreen> {
                                       'Wave (0 = wave 1, 1 = wave 2, ...)',
                                   builder: (context, decoration) =>
                                       TextFormField(
+                                        autovalidateMode:
+                                            AutovalidateMode.always,
+                                        validator: (text) =>
+                                            validateEditorNumber(
+                                              context,
+                                              text,
+                                              integer: true,
+                                              min: 0,
+                                            ),
+
                                         initialValue: '${selectedWave.wave}',
                                         decoration: decoration,
                                         keyboardType: TextInputType.number,
                                         onChanged: (v) {
                                           final n = int.tryParse(v);
-                                          if (n != null && n >= 0) {
+                                          if (n != null && n.isFinite) {
                                             _updateWave(
                                               _selectedIndex,
                                               DropShipAppearWaveData(
@@ -339,12 +350,22 @@ class _AirDropShipModuleScreenState extends State<AirDropShipModuleScreen> {
                                       'Extra imp count',
                                   builder: (context, decoration) =>
                                       TextFormField(
+                                        autovalidateMode:
+                                            AutovalidateMode.always,
+                                        validator: (text) =>
+                                            validateEditorNumber(
+                                              context,
+                                              text,
+                                              integer: true,
+                                              min: 0,
+                                            ),
+
                                         initialValue: '${selectedWave.imp}',
                                         decoration: decoration,
                                         keyboardType: TextInputType.number,
                                         onChanged: (v) {
                                           final n = int.tryParse(v);
-                                          if (n != null && n >= 0) {
+                                          if (n != null && n.isFinite) {
                                             _updateWave(
                                               _selectedIndex,
                                               DropShipAppearWaveData(
@@ -368,12 +389,22 @@ class _AirDropShipModuleScreenState extends State<AirDropShipModuleScreen> {
                                       'Imp level',
                                   builder: (context, decoration) =>
                                       TextFormField(
+                                        autovalidateMode:
+                                            AutovalidateMode.always,
+                                        validator: (text) =>
+                                            validateEditorNumber(
+                                              context,
+                                              text,
+                                              integer: true,
+                                              min: 0,
+                                            ),
+
                                         initialValue: '${selectedWave.impLv}',
                                         decoration: decoration,
                                         keyboardType: TextInputType.number,
                                         onChanged: (v) {
                                           final n = int.tryParse(v);
-                                          if (n != null && n >= 0) {
+                                          if (n != null && n.isFinite) {
                                             _updateWave(
                                               _selectedIndex,
                                               DropShipAppearWaveData(
@@ -401,13 +432,23 @@ class _AirDropShipModuleScreenState extends State<AirDropShipModuleScreen> {
                                       'Minimal row',
                                   builder: (context, decoration) =>
                                       TextFormField(
+                                        autovalidateMode:
+                                            AutovalidateMode.always,
+                                        validator: (text) =>
+                                            validateEditorNumber(
+                                              context,
+                                              text,
+                                              integer: true,
+                                              min: 1,
+                                            ),
+
                                         initialValue:
                                             '${selectedWave.rowRange.min + 1}',
                                         decoration: decoration,
                                         keyboardType: TextInputType.number,
                                         onChanged: (v) {
                                           final n = int.tryParse(v);
-                                          if (n != null && n >= 1) {
+                                          if (n != null && n.isFinite) {
                                             _updateWave(
                                               _selectedIndex,
                                               DropShipAppearWaveData(
@@ -435,13 +476,23 @@ class _AirDropShipModuleScreenState extends State<AirDropShipModuleScreen> {
                                       'Maximal row',
                                   builder: (context, decoration) =>
                                       TextFormField(
+                                        autovalidateMode:
+                                            AutovalidateMode.always,
+                                        validator: (text) =>
+                                            validateEditorNumber(
+                                              context,
+                                              text,
+                                              integer: true,
+                                              min: 1,
+                                            ),
+
                                         initialValue:
                                             '${selectedWave.rowRange.max + 1}',
                                         decoration: decoration,
                                         keyboardType: TextInputType.number,
                                         onChanged: (v) {
                                           final n = int.tryParse(v);
-                                          if (n != null && n >= 1) {
+                                          if (n != null && n.isFinite) {
                                             _updateWave(
                                               _selectedIndex,
                                               DropShipAppearWaveData(
@@ -473,13 +524,23 @@ class _AirDropShipModuleScreenState extends State<AirDropShipModuleScreen> {
                                       'Minimal column',
                                   builder: (context, decoration) =>
                                       TextFormField(
+                                        autovalidateMode:
+                                            AutovalidateMode.always,
+                                        validator: (text) =>
+                                            validateEditorNumber(
+                                              context,
+                                              text,
+                                              integer: true,
+                                              min: 1,
+                                            ),
+
                                         initialValue:
                                             '${selectedWave.colRange.min + 1}',
                                         decoration: decoration,
                                         keyboardType: TextInputType.number,
                                         onChanged: (v) {
                                           final n = int.tryParse(v);
-                                          if (n != null && n >= 1) {
+                                          if (n != null && n.isFinite) {
                                             _updateWave(
                                               _selectedIndex,
                                               DropShipAppearWaveData(
@@ -507,13 +568,23 @@ class _AirDropShipModuleScreenState extends State<AirDropShipModuleScreen> {
                                       'Maximal column',
                                   builder: (context, decoration) =>
                                       TextFormField(
+                                        autovalidateMode:
+                                            AutovalidateMode.always,
+                                        validator: (text) =>
+                                            validateEditorNumber(
+                                              context,
+                                              text,
+                                              integer: true,
+                                              min: 1,
+                                            ),
+
                                         initialValue:
                                             '${selectedWave.colRange.max + 1}',
                                         decoration: decoration,
                                         keyboardType: TextInputType.number,
                                         onChanged: (v) {
                                           final n = int.tryParse(v);
-                                          if (n != null && n >= 1) {
+                                          if (n != null && n.isFinite) {
                                             _updateWave(
                                               _selectedIndex,
                                               DropShipAppearWaveData(

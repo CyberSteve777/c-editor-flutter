@@ -373,76 +373,113 @@ void main() {
     expect(copy.objData['PlantImmunityList']['List'], contains('cosmoss'));
   });
 
-  testWidgets('rocket Count is positive-only and writes both JSON fields', (
-    tester,
-  ) async {
-    final event = PvzObject(
-      aliases: const ['Rocket'],
-      objClass: 'SpawnRocketLandingWaveActionProps',
-      objData: const <String, dynamic>{
-        'RocketPool': [
-          {'Type': 'RTID(rocket_landing@GridItemTypes)', 'Count': 2},
-        ],
-        'SpawnPositionsPool': [
-          {'mX': 0, 'mY': 0},
-        ],
-        'SpawnCount': 2,
-        'SpawnInterval': 3,
-        'DisplacePlants': false,
-        'IgnoreGraveStone': true,
-      },
-    );
-    final level = PvzLevelFile(objects: [event]);
+  testWidgets(
+    'rocket Count preserves range errors in both fields on reopening',
+    (tester) async {
+      final event = PvzObject(
+        aliases: const ['Rocket'],
+        objClass: 'SpawnRocketLandingWaveActionProps',
+        objData: const <String, dynamic>{
+          'RocketPool': [
+            {'Type': 'RTID(rocket_landing@GridItemTypes)', 'Count': 2},
+          ],
+          'SpawnPositionsPool': [
+            {'mX': 0, 'mY': 0},
+          ],
+          'SpawnCount': 2,
+          'SpawnInterval': 3,
+          'DisplacePlants': false,
+          'IgnoreGraveStone': true,
+        },
+      );
+      final level = PvzLevelFile(objects: [event]);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: RocketLandingEventScreen(
-          rtid: 'RTID(Rocket@CurrentLevel)',
-          levelFile: level,
-          onChanged: () {},
-          onBack: () {},
+      Future<void> mount() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: RocketLandingEventScreen(
+              rtid: 'RTID(Rocket@CurrentLevel)',
+              levelFile: level,
+              onChanged: () {},
+              onBack: () {},
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await mount();
+
+      expect(
+        find.byKey(const ValueKey('rocketLandingPositionPreviewGrid')),
+        findsOneWidget,
+      );
+      expect(find.byIcon(Icons.check), findsOneWidget);
+      expect(find.text('Moon Rocket'), findsOneWidget);
+      expect(find.text('rocket_landing'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is GridItemIcon && widget.typeName == 'rocket_landing',
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+        findsOneWidget,
+      );
+      expect(find.byType(SwitchListTile), findsNothing);
+      final countField = find.byKey(const ValueKey('rocketLandingCountField'));
+      expect(countField, findsOneWidget);
 
-    expect(
-      find.byKey(const ValueKey('rocketLandingPositionPreviewGrid')),
-      findsOneWidget,
-    );
-    expect(find.byIcon(Icons.check), findsOneWidget);
-    expect(find.text('Moon Rocket'), findsOneWidget);
-    expect(find.text('rocket_landing'), findsOneWidget);
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is GridItemIcon && widget.typeName == 'rocket_landing',
-      ),
-      findsOneWidget,
-    );
-    expect(find.byType(SwitchListTile), findsNothing);
-    final countField = find.byWidgetPredicate(
-      (widget) =>
-          widget is TextField && widget.decoration?.labelText == 'Count',
-    );
-    expect(countField, findsOneWidget);
+      for (final count in [0, -4]) {
+        await tester.enterText(countField, '$count');
+        await tester.pump();
+        expect(
+          tester.widget<TextFormField>(countField).controller!.text,
+          '$count',
+        );
+        expect(event.objData['SpawnCount'], count);
+        expect((event.objData['RocketPool'] as List).single['Count'], count);
+        expect(
+          tester.state<FormFieldState<String>>(countField).errorText,
+          isNotNull,
+        );
+        await tester.pumpWidget(const SizedBox.shrink());
+        await mount();
+        expect(
+          tester.widget<TextFormField>(countField).controller!.text,
+          '$count',
+        );
+        expect(event.objData['SpawnCount'], count);
+        expect((event.objData['RocketPool'] as List).single['Count'], count);
+        expect(
+          tester.state<FormFieldState<String>>(countField).errorText,
+          isNotNull,
+        );
+      }
 
-    await tester.enterText(countField, '0');
-    await tester.pump();
-    expect(tester.widget<TextField>(countField).controller!.text, '2');
-    await tester.enterText(countField, '3.5');
-    await tester.pump();
-    expect(tester.widget<TextField>(countField).controller!.text, '2');
+      await tester.enterText(countField, '3.5');
+      await tester.pump();
+      expect(tester.widget<TextFormField>(countField).controller!.text, '3.5');
+      expect(event.objData['SpawnCount'], -4);
+    expect((event.objData['RocketPool'] as List).single['Count'], -4);
+      expect(
+        tester.state<FormFieldState<String>>(countField).errorText,
+        isNotNull,
+      );
 
-    await tester.enterText(countField, '4');
-    await tester.pump();
-    final json = Map<String, dynamic>.from(event.objData as Map);
-    expect(json['SpawnCount'], 4);
-    expect((json['RocketPool'] as List).single['Count'], 4);
-  });
+      await tester.enterText(countField, '4');
+      await tester.pump();
+      final json = Map<String, dynamic>.from(event.objData as Map);
+      expect(json['SpawnCount'], 4);
+      expect((json['RocketPool'] as List).single['Count'], 4);
+      expect(
+        tester.state<FormFieldState<String>>(countField).errorText,
+        isNull,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('Chinese rocket Count label moves above on a narrow layout', (
     tester,
@@ -474,7 +511,15 @@ void main() {
     final countField = find.byKey(const ValueKey('rocketLandingCountField'));
     expect(countField, findsOneWidget);
     expect(tester.getSize(countField).width, greaterThanOrEqualTo(160));
-    expect(tester.widget<TextField>(countField).decoration?.labelText, isNull);
+    expect(
+      tester
+          .widget<TextField>(
+            find.descendant(of: countField, matching: find.byType(TextField)),
+          )
+          .decoration
+          ?.labelText,
+      isNull,
+    );
     final externalLabel = find.text('数量 (Count)');
     expect(externalLabel, findsOneWidget);
     expect(

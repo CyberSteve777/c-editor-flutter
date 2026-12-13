@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:c_editor/data/pvz_models.dart';
@@ -137,7 +138,11 @@ class _LunarTerminalModuleScreenState extends State<LunarTerminalModuleScreen> {
                   label:
                       l10n?.lunarTerminalCollectorCooldown ??
                       'Robot deployment cooldown (CollectorCooldown, seconds)',
-                  builder: (context, decoration) => TextField(
+                  builder: (context, decoration) => TextFormField(
+                    autovalidateMode: AutovalidateMode.always,
+                    validator: (text) =>
+                        validateEditorNumber(context, text, min: 0),
+
                     controller: _cooldownCtrl,
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
@@ -145,7 +150,7 @@ class _LunarTerminalModuleScreenState extends State<LunarTerminalModuleScreen> {
                     decoration: decoration,
                     onChanged: (value) {
                       final parsed = double.tryParse(value);
-                      if (parsed != null && parsed >= 0) {
+                      if (parsed != null && parsed.isFinite) {
                         _data.collectorCooldown = parsed;
                         _sync();
                       }

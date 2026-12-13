@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:c_editor/data/level_parser.dart';
 import 'package:c_editor/data/pvz_models.dart';
@@ -236,15 +237,17 @@ class _SpermWhaleModuleScreenState extends State<SpermWhaleModuleScreen> {
               tooltip:
                   l10n?.spermWhaleModuleHelpPoisonTriggerCount ??
                   'How many times the pufferfish poison debuff must stack before switching to poison swallow timing.',
-              field: TextField(
+              field: TextFormField(
+                autovalidateMode: AutovalidateMode.always,
+                validator: (text) =>
+                    validateEditorNumber(context, text, integer: true, min: 0),
+
                 controller: _poisonTriggerCountCtrl,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  border: OutlineInputBorder(),
-                ),
+                decoration: const InputDecoration(border: OutlineInputBorder()),
                 onChanged: (v) {
                   final n = int.tryParse(v);
-                  if (n != null && n >= 0) {
+                  if (n != null && n.isFinite) {
                     _data.poisonTriggerCount = n;
                     _sync();
                   }
@@ -269,13 +272,16 @@ class _SpermWhaleModuleScreenState extends State<SpermWhaleModuleScreen> {
       context,
       label: label,
       tooltip: tooltip,
-      field: TextField(
+      field: TextFormField(
+        autovalidateMode: AutovalidateMode.always,
+        validator: (text) => validateEditorNumber(context, text, min: 0),
+
         controller: controller,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: const InputDecoration(border: OutlineInputBorder()),
         onChanged: (v) {
           final n = double.tryParse(v);
-          if (n != null && n >= 0) {
+          if (n != null && n.isFinite) {
             onValid(n);
           }
         },

@@ -10,6 +10,7 @@ import 'package:c_editor/l10n/app_localizations.dart';
 import 'package:c_editor/l10n/resource_names.dart';
 import 'package:c_editor/screens/select/zombie_selection_screen.dart';
 import 'package:c_editor/widgets/editor_components.dart';
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:c_editor/widgets/editor_object_alias.dart';
 import 'package:c_editor/widgets/gladiator_row_preview.dart';
 import 'package:c_editor/widgets/grid_override_wave_groups_bar.dart';
@@ -220,14 +221,21 @@ class _GladiatorRowModuleScreenState extends State<GladiatorRowModuleScreen> {
         builder: (context, decoration) => TextField(
           key: ValueKey('gladiator-$scope-$field'),
           controller: controller,
-          decoration: decoration,
+          decoration: decoration.copyWith(
+            errorText: validateEditorNumber(
+              context,
+              controller.text,
+              integer: integer,
+              min: minimum,
+              max: maximum,
+            ),
+            errorMaxLines: 3,
+          ),
           keyboardType: TextInputType.numberWithOptions(decimal: !integer),
           onChanged: (text) {
-            final n = integer ? int.tryParse(text) : num.tryParse(text);
-            if (n == null ||
-                !n.isFinite ||
-                n < minimum ||
-                (maximum != null && n > maximum)) {
+            final n = parseEditorNumber(text);
+            if (n == null) {
+              setState(() {});
               return;
             }
             change(n);
@@ -587,8 +595,8 @@ class _GladiatorRowModuleScreenState extends State<GladiatorRowModuleScreen> {
                   'Wave',
                   'encounter',
                   l10n.gladiatorWave,
-                  encounter.wave,
-                  (n) => encounter.wave = n.toInt(),
+                  encounter.values['Wave'] as num? ?? encounter.wave,
+                  (n) => encounter.values['Wave'] = n,
                   integer: true,
                 ),
                 if (firstWaveGroup >= 0 && firstWaveGroup < _selected) ...[
@@ -606,8 +614,8 @@ class _GladiatorRowModuleScreenState extends State<GladiatorRowModuleScreen> {
                   'Row',
                   'encounter',
                   l10n.gladiatorRow,
-                  encounter.row,
-                  (n) => encounter.row = n.toInt(),
+                  encounter.values['Row'] as num? ?? encounter.row,
+                  (n) => encounter.values['Row'] = n,
                   integer: true,
                   maximum: rows - 1,
                 ),
@@ -716,7 +724,7 @@ class _GladiatorRowModuleScreenState extends State<GladiatorRowModuleScreen> {
       'GridX',
       'spawn-$index',
       l10n.gladiatorSpawnColumn,
-      spawn.gridX,
+      spawn.values['GridX'] as num? ?? spawn.gridX,
       (n) => spawn.values['GridX'] = n,
       integer: true,
       maximum: cols - 1,
@@ -726,7 +734,7 @@ class _GladiatorRowModuleScreenState extends State<GladiatorRowModuleScreen> {
       'Count',
       'spawn-$index',
       l10n.gladiatorSpawnCount,
-      spawn.count,
+      spawn.values['Count'] as num? ?? spawn.count,
       (n) => spawn.values['Count'] = n,
       integer: true,
       minimum: 1,

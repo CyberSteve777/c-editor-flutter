@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:c_editor/data/level_parser.dart';
@@ -891,7 +892,11 @@ class _TunnelDefendModuleScreenState extends State<TunnelDefendModuleScreen> {
                     filled: false,
                     border: OutlineInputBorder(),
                   ),
-                  builder: (context, decoration) => TextField(
+                  builder: (context, decoration) => TextFormField(
+                    autovalidateMode: AutovalidateMode.always,
+                    validator: (text) =>
+                        validateEditorNumber(context, text, min: 0),
+
                     key: const ValueKey('tunnelSequenceIntervalField'),
                     controller: _sequenceIntervalCtrl,
                     keyboardType: const TextInputType.numberWithOptions(
@@ -900,7 +905,7 @@ class _TunnelDefendModuleScreenState extends State<TunnelDefendModuleScreen> {
                     decoration: decoration,
                     onChanged: (value) {
                       final parsed = double.tryParse(value);
-                      if (parsed != null && parsed >= 0) {
+                      if (parsed != null && parsed.isFinite) {
                         setState(() => _data.tunnelSequenceInterval = parsed);
                         _moduleObj.objData = _data.toJson();
                         widget.onChanged();

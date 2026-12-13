@@ -396,15 +396,16 @@ void main() {
     expect(oreProps['objdata']['Hitpoints'], 3000);
   });
 
-  test('Eagle Standard and Pumpkin House follow the Moon Rocket', () {
+  test('Eagle Standard and Halloween objects follow the Moon Rocket', () {
     final items = GridItemRepository.allItems;
     final rocket = items.indexWhere(
       (item) => item.typeName == 'rocket_landing',
     );
     expect(rocket, greaterThanOrEqualTo(0));
-    final additions = items.skip(rocket + 1).take(2).toList();
+    final additions = items.skip(rocket + 1).take(3).toList();
     expect(additions.map((item) => item.typeName), [
       'roman_eagle_flag',
+      'pumpkin_scarecrow',
       'pumpkin_house',
     ]);
     for (final item in additions) {

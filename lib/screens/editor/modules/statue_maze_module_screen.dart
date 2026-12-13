@@ -235,10 +235,14 @@ class _StatueMazeModuleScreenState extends State<StatueMazeModuleScreen>
                 label:
                     l10n?.statueMazeWaitDuration ??
                     'Total step duration (WaitDuration, seconds)',
-                builder: (context, decoration) => TextField(
+                builder: (context, decoration) => TextFormField(
+                  key: const ValueKey('statueMazeWaitDuration'),
                   controller: waitCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: decoration,
+                  decoration: decoration.copyWith(errorMaxLines: 3),
+                  autovalidateMode: AutovalidateMode.always,
+                  validator: (text) =>
+                      validateEditorNumber(context, text, min: 0),
                 ),
               ),
               const SizedBox(height: 12),
@@ -246,10 +250,18 @@ class _StatueMazeModuleScreenState extends State<StatueMazeModuleScreen>
                 label:
                     l10n?.statueMazeRotateTime ??
                     'Rotation duration (RotateTime, seconds)',
-                builder: (context, decoration) => TextField(
+                builder: (context, decoration) => TextFormField(
+                  key: const ValueKey('statueMazeRotateTime'),
                   controller: rotateCtrl,
                   keyboardType: TextInputType.number,
-                  decoration: decoration,
+                  decoration: decoration.copyWith(errorMaxLines: 3),
+                  autovalidateMode: AutovalidateMode.always,
+                  validator: (text) => validateEditorNumber(
+                    context,
+                    text,
+                    min: 0,
+                    minExclusive: true,
+                  ),
                 ),
               ),
             ],
@@ -264,8 +276,8 @@ class _StatueMazeModuleScreenState extends State<StatueMazeModuleScreen>
             onPressed: () {
               final wait = double.tryParse(waitCtrl.text);
               final rotate = double.tryParse(rotateCtrl.text);
-              if (wait != null && wait >= 0) info.waitDuration = wait;
-              if (rotate != null && rotate > 0) info.rotateTime = rotate;
+              if (wait != null && wait.isFinite) info.waitDuration = wait;
+              if (rotate != null && rotate.isFinite) info.rotateTime = rotate;
               Navigator.pop(ctx);
               setState(() {});
               _save();
@@ -290,7 +302,10 @@ class _StatueMazeModuleScreenState extends State<StatueMazeModuleScreen>
       final info = _currentSet.matrixInfos[i];
       setState(() => _animatingRotationIndex = i);
       await Future.delayed(
-        Duration(milliseconds: (info.waitDuration * 1000).round()),
+        Duration(
+          milliseconds: (info.waitDuration.clamp(0, double.maxFinite) * 1000)
+              .round(),
+        ),
       );
       if (!_isAnimating) break;
       final clockwise = info.type == 'c';
@@ -298,7 +313,10 @@ class _StatueMazeModuleScreenState extends State<StatueMazeModuleScreen>
       _animController?.dispose();
       _animController = AnimationController(
         vsync: this,
-        duration: Duration(milliseconds: (info.rotateTime * 1000).round()),
+        duration: Duration(
+          milliseconds: (info.rotateTime.clamp(0, double.maxFinite) * 1000)
+              .round(),
+        ),
       );
       _animController!.addListener(() {
         final t = Curves.easeInOut.transform(_animController!.value);
@@ -580,7 +598,7 @@ class _StatueMazeModuleScreenState extends State<StatueMazeModuleScreen>
             _currentSet.displayTime,
             (v) {
               final n = double.tryParse(v);
-              if (n != null && n > 0) {
+              if (n != null && n.isFinite) {
                 _currentSet.displayTime = n;
                 _save();
               }
@@ -595,7 +613,7 @@ class _StatueMazeModuleScreenState extends State<StatueMazeModuleScreen>
             _currentSet.targetNum,
             (v) {
               final n = int.tryParse(v);
-              if (n != null && n >= 0) {
+              if (n != null && n.isFinite) {
                 _currentSet.targetNum = n;
                 _save();
               }
@@ -610,7 +628,7 @@ class _StatueMazeModuleScreenState extends State<StatueMazeModuleScreen>
             _currentSet.bonusLife,
             (v) {
               final n = int.tryParse(v);
-              if (n != null && n >= 0) {
+              if (n != null && n.isFinite) {
                 _currentSet.bonusLife = n;
                 _save();
               }
@@ -636,10 +654,18 @@ class _StatueMazeModuleScreenState extends State<StatueMazeModuleScreen>
         keyboardType: TextInputType.numberWithOptions(decimal: value is double),
         decoration: decoration.copyWith(
           isDense: true,
+          errorMaxLines: 3,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 8,
             vertical: 8,
           ),
+        ),
+        validator: (text) => validateEditorNumber(
+          context,
+          text,
+          integer: field != 'DisplayTime',
+          min: 0,
+          minExclusive: field == 'DisplayTime',
         ),
         onChanged: onChanged,
       ),

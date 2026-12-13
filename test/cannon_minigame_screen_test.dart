@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:c_editor/data/cannon_minigame_data.dart';
 import 'package:c_editor/data/pvz_models.dart';
 import 'package:c_editor/l10n/app_localizations.dart';
@@ -469,6 +471,59 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  for (final text in ['345', '-1', '12.5']) {
+    testWidgets(
+      'invalid RGB number $text remains saved and visible after leaving and reopening',
+      (tester) async {
+        final data = _fixtureData();
+        data['ComboBrackets'][0]['MessageColor']['mAlpha'] = 128;
+        final level = _level(data);
+        await _pump(tester, level);
+        final red = _input('cannonCombo0mRed');
+        await _show(tester, red);
+        for (final update in text == '345' ? ['3', '34', '345'] : [text]) {
+          await tester.enterText(red, update);
+          await tester.pump();
+        }
+        final error = lookupAppLocalizations(
+          const Locale('en'),
+        ).cannonColorValueInvalid;
+        expect(find.text(error), findsOneWidget);
+        expect(tester.widget<TextFormField>(red).controller!.text, text);
+        expect(
+          level
+              .objects
+              .last
+              .objData['ComboBrackets'][0]['MessageColor']['mRed'],
+          num.parse(text),
+        );
+
+        // The editor owns a separate snapshot. Read the persisted level object
+        // through JSON after disposing that editor so a controller-only draft
+        // cannot satisfy the reopen assertion.
+        await tester.pumpWidget(const SizedBox.shrink());
+        final saved =
+            jsonDecode(jsonEncode(level.objects.last.objData))
+                as Map<String, dynamic>;
+        final reopenedLevel = _level(saved);
+        await _pump(tester, reopenedLevel);
+        await _show(tester, red);
+        expect(tester.widget<TextFormField>(red).controller!.text, text);
+        expect(find.text(error), findsOneWidget);
+        final savedColor =
+            reopenedLevel
+                    .objects
+                    .last
+                    .objData['ComboBrackets'][0]['MessageColor']
+                as Map;
+        expect(savedColor['mRed'], num.parse(text));
+        expect(savedColor['mAlpha'], 128);
+        expect(savedColor['FutureColor'], isTrue);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 
   testWidgets('tutorial toggle preserves resource groups and imported data', (
     tester,

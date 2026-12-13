@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:c_editor/data/level_escalation_point_analysis.dart';
 import 'package:c_editor/data/level_escalation_runtime.dart';
@@ -89,33 +90,31 @@ class _WaveManagerSettingsScreenState extends State<WaveManagerSettingsScreen> {
 
   void _updateFlagInterval(String v) {
     final n = int.tryParse(v);
-    if (n != null && n > 0) {
+    if (n != null && n.isFinite) {
       _wm.flagWaveInterval = n;
       _save();
       setState(() {});
     }
   }
 
-  void _updateTimeSettings() {
-    final first =
-        int.tryParse(_firstWaveController.text) ??
-        (widget.hasConveyor ? _defaultFirstWaveConveyor : _defaultFirstWave);
-    final huge = int.tryParse(_hugeWaveController.text) ?? _defaultHugeDelay;
-    if (widget.hasConveyor) {
+  void _updateTimeSettings({required bool hugeWave}) {
+    final value = int.tryParse(
+      hugeWave ? _hugeWaveController.text : _firstWaveController.text,
+    );
+    if (value == null) return;
+    if (hugeWave) {
+      _wm.zombieCountDownHugeWaveDelay = value == _defaultHugeDelay
+          ? null
+          : value;
+    } else if (widget.hasConveyor) {
       _wm.zombieCountDownFirstWaveSecs = null;
       _wm.zombieCountDownFirstWaveConveyorSecs =
-          first == _defaultFirstWaveConveyor ? null : first;
-      _wm.zombieCountDownHugeWaveDelay = huge == _defaultHugeDelay
-          ? null
-          : huge;
+          value == _defaultFirstWaveConveyor ? null : value;
     } else {
-      _wm.zombieCountDownFirstWaveSecs = first == _defaultFirstWave
+      _wm.zombieCountDownFirstWaveSecs = value == _defaultFirstWave
           ? null
-          : first;
+          : value;
       _wm.zombieCountDownFirstWaveConveyorSecs = null;
-      _wm.zombieCountDownHugeWaveDelay = huge == _defaultHugeDelay
-          ? null
-          : huge;
     }
     _save();
   }
@@ -267,10 +266,18 @@ class _WaveManagerSettingsScreenState extends State<WaveManagerSettingsScreen> {
                 const SizedBox(height: 12),
               EditorResponsiveInputField(
                 label: l10n?.flagInterval ?? 'Flag interval (FlagWaveInterval)',
-                builder: (context, decoration) => TextField(
+                builder: (context, decoration) => TextFormField(
+                  key: const ValueKey('waveManagerFlagInterval'),
                   controller: _flagIntervalController,
                   keyboardType: TextInputType.number,
-                  decoration: decoration,
+                  decoration: decoration.copyWith(errorMaxLines: 3),
+                  autovalidateMode: AutovalidateMode.always,
+                  validator: (text) => validateEditorNumber(
+                    context,
+                    text,
+                    integer: true,
+                    min: 1,
+                  ),
                   onChanged: _updateFlagInterval,
                 ),
               ),
@@ -293,7 +300,11 @@ class _WaveManagerSettingsScreenState extends State<WaveManagerSettingsScreen> {
                     label:
                         l10n?.waveManagerMaxHealthThreshold ??
                         'Max health threshold',
-                    builder: (context, decoration) => TextField(
+                    builder: (context, decoration) => TextFormField(
+                      autovalidateMode: AutovalidateMode.always,
+                      validator: (text) =>
+                          validateEditorNumber(context, text, min: 0, max: 1),
+
                       controller: _maxHealthController,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
@@ -301,7 +312,7 @@ class _WaveManagerSettingsScreenState extends State<WaveManagerSettingsScreen> {
                       decoration: decoration,
                       onChanged: (v) {
                         final n = double.tryParse(v);
-                        if (n != null && n >= 0 && n <= 1) {
+                        if (n != null && n.isFinite) {
                           _wm.maxNextWaveHealthPercentage = n;
                           _save();
                         }
@@ -312,7 +323,11 @@ class _WaveManagerSettingsScreenState extends State<WaveManagerSettingsScreen> {
                     label:
                         l10n?.waveManagerMinHealthThreshold ??
                         'Min health threshold',
-                    builder: (context, decoration) => TextField(
+                    builder: (context, decoration) => TextFormField(
+                      autovalidateMode: AutovalidateMode.always,
+                      validator: (text) =>
+                          validateEditorNumber(context, text, min: 0, max: 1),
+
                       controller: _minHealthController,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
@@ -320,7 +335,7 @@ class _WaveManagerSettingsScreenState extends State<WaveManagerSettingsScreen> {
                       decoration: decoration,
                       onChanged: (v) {
                         final n = double.tryParse(v);
-                        if (n != null && n >= 0 && n <= 1) {
+                        if (n != null && n.isFinite) {
                           _wm.minNextWaveHealthPercentage = n;
                           _save();
                         }
@@ -356,20 +371,36 @@ class _WaveManagerSettingsScreenState extends State<WaveManagerSettingsScreen> {
                               'First wave delay (conveyor)')
                         : (l10n?.waveManagerFirstWaveDelayNormal ??
                               'First wave delay (normal)'),
-                    builder: (context, decoration) => TextField(
+                    builder: (context, decoration) => TextFormField(
+                      key: const ValueKey('waveManagerFirstWaveDelay'),
                       controller: _firstWaveController,
                       keyboardType: TextInputType.number,
-                      decoration: decoration,
-                      onChanged: (_) => _updateTimeSettings(),
+                      decoration: decoration.copyWith(errorMaxLines: 3),
+                      autovalidateMode: AutovalidateMode.always,
+                      validator: (text) => validateEditorNumber(
+                        context,
+                        text,
+                        integer: true,
+                        min: 0,
+                      ),
+                      onChanged: (_) => _updateTimeSettings(hugeWave: false),
                     ),
                   ),
                   EditorResponsiveInputField(
                     label: l10n?.waveManagerFlagWaveDelay ?? 'Flag wave delay',
-                    builder: (context, decoration) => TextField(
+                    builder: (context, decoration) => TextFormField(
+                      key: const ValueKey('waveManagerHugeWaveDelay'),
                       controller: _hugeWaveController,
                       keyboardType: TextInputType.number,
-                      decoration: decoration,
-                      onChanged: (_) => _updateTimeSettings(),
+                      decoration: decoration.copyWith(errorMaxLines: 3),
+                      autovalidateMode: AutovalidateMode.always,
+                      validator: (text) => validateEditorNumber(
+                        context,
+                        text,
+                        integer: true,
+                        min: 0,
+                      ),
+                      onChanged: (_) => _updateTimeSettings(hugeWave: true),
                     ),
                   ),
                 ],

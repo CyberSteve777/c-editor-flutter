@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:c_editor/data/pvz_models.dart';
@@ -283,7 +284,11 @@ class _FinalStageTimeLimitedChallengePropertiesScreenState
                               label:
                                   l10n?.finalStageTimeLimitedChallengeTimeLimit ??
                                   'Zomboss time limit (ZombossTimeLimit, seconds)',
-                              builder: (context, decoration) => TextField(
+                              builder: (context, decoration) => TextFormField(
+                                autovalidateMode: AutovalidateMode.always,
+                                validator: (text) =>
+                                    validateEditorNumber(context, text, min: 0),
+
                                 controller: _timeLimitCtrl,
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
@@ -292,7 +297,7 @@ class _FinalStageTimeLimitedChallengePropertiesScreenState
                                 decoration: decoration,
                                 onChanged: (value) {
                                   final parsed = double.tryParse(value);
-                                  if (parsed != null && parsed >= 0) {
+                                  if (parsed != null && parsed.isFinite) {
                                     _data.zombossTimeLimit = parsed;
                                     _sync();
                                   }
