@@ -10957,7 +10957,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '「加农炮之战教程」应作为关卡中唯一的转场模块使用，与「转场动画」等其他转场模块同时使用可能导致关卡闪退。';
 
   @override
-  String get cannonColorValueInvalid => '请输入 0～255 的整数';
+  String get cannonColorValueInvalid => '请输入 0～255 之间的整数';
 
   @override
   String get numericInputInvalid => '请输入有效的数字';

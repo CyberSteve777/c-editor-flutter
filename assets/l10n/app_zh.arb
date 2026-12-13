@@ -3849,7 +3849,7 @@
   "cannonWaveGeneratorWarning": "「加农炮之战」与「波次生成器」不兼容，同时使用可能导致关卡提前结算，并因分数不足而失败。",
   "cannonTutorialIntroWarningTitle": "模块逻辑冲突",
   "cannonTutorialIntroWarning": "「加农炮之战教程」应作为关卡中唯一的转场模块使用，与「转场动画」等其他转场模块同时使用可能导致关卡闪退。",
-  "cannonColorValueInvalid": "请输入 0～255 的整数",
+  "cannonColorValueInvalid": "请输入 0～255 之间的整数",
   "numericInputInvalid": "请输入有效的数字",
   "numericInputIntegerInvalid": "请输入整数",
   "numericInputAbove": "请输入大于 {min} 的数值",
