@@ -58,10 +58,16 @@ void main() {
   for (final (id, zh, en) in [
     ('zombie_Camps', '坎卜斯僵尸', 'Krampus Zombie'),
     ('zombie_snow_maker', '造雪机僵尸', 'Snowmaker Zombie'),
+    ('snow_ball', '滚雪球僵尸的雪球', "Snowball Roller's Snowball"),
+    (
+      'fairy_tale_armed_gargantuar_Elite',
+      '圣诞节近卫巨人僵尸',
+      'Feastivus Guard-gantuar',
+    ),
   ]) {
     test(
       '$id retains its native codename and resolves reference properties',
-      () {
+      () async {
         final zombie = ZombieRepository().allZombies.singleWhere(
           (z) => z.id == id,
         );
@@ -79,6 +85,17 @@ void main() {
             id,
           )!.objData['TypeName'],
           id,
+        );
+        expect(zombie.tags, contains(ZombieTag.festival2));
+        if (id == 'fairy_tale_armed_gargantuar_Elite') {
+          expect(zombie.tags, contains(ZombieTag.gargantuar));
+          expect(zombie.tags, isNot(contains(ZombieTag.elite)));
+        }
+        expect(
+          (await rootBundle.load(
+            'assets/images/zombies/${zombie.icon}',
+          )).lengthInBytes,
+          greaterThan(0),
         );
       },
     );

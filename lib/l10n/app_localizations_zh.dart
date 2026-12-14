@@ -1245,7 +1245,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get levelBasicInfoHelpBasicInfoBody =>
-      '这里可以定义关卡名称、描述、初始阳光等基本信息。关卡描述字段是进入关卡播放转场动画时的白色字幕。初始阳光是指计算账号阳光强化前的可用阳光。';
+      '这里可以定义关卡名称、描述、初始阳光等基本信息。关卡描述字段是进入关卡播放转场动画时的白色字幕。初始阳光是指计算账号阳光强化前的可用阳光。\n僵尸初始阶级上限 (ZombieMaxLevel) 用于限制僵尸生成时的阶级。若僵尸生成时的阶级高于设定值，则会被降低至该阶级。此限制优先于其他僵尸阶级设定，如月球专家模块中的阶级限制、圣诞节蛋糕坦克生成僵尸时的阶级设定等，但不影响僵尸生成后的阶级及攻防属性变化。例如，进阶赛钱箱仍可使僵尸的阶级突破此上限。';
 
   @override
   String get levelBasicInfoHelpSceneBody =>
@@ -1479,7 +1479,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get zombieTagEightiesDino => '摇滚/恐龙';
 
   @override
-  String get zombieTagModernPvz1 => '现代/一代';
+  String get zombieTagModernPvz1 => '摩登/一代';
 
   @override
   String get zombieTagSteamRenai => '蒸汽/复兴';
@@ -2142,6 +2142,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get startingPlantfood => '初始能量豆';
+
+  @override
+  String get zombieMaxLevel => '僵尸初始阶级上限 (ZombieMaxLevel)';
+
+  @override
+  String get overviewZombieMaxLevel => '僵尸初始阶级上限';
+
+  @override
+  String get zombieMaxLevelUnlimited => '不限制';
 
   @override
   String get stageModule => '关卡地图';
@@ -3668,7 +3677,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speed => '移动速度 (Speed)';
 
   @override
-  String get speedVariance => '移速方差 (Variance)';
+  String get speedVariance => '移速方差 (SpeedVariance)';
 
   @override
   String get eatDPS => '啃食伤害 (EatDPS)';
@@ -3695,10 +3704,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get editArtCenter => '编辑贴图中心 (ArtCenter)';
 
   @override
-  String get shadowOffset => '阴影偏移 (ShadowOffSet)';
+  String get shadowOffset => '阴影偏移 (ShadowOffset)';
 
   @override
-  String get editShadowOffset => '编辑阴影偏移 (ShadowOffSet)';
+  String get editShadowOffset => '编辑阴影偏移 (ShadowOffset)';
 
   @override
   String get groundTrackName => '行进轨迹 (GroundTrackName)';
@@ -3800,20 +3809,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String get zombieArmorFlagNone => '无标签';
 
   @override
-  String get zombieArmorFlagVisibleOnDestroy => '摧毁时可见';
+  String get zombieArmorFlagVisibleOnDestroy => '摧毁后仍显示';
 
   @override
   String get zombieArmorLayers => '防具图层 (ArmorLayers)';
 
   @override
-  String get zombieArmorLayersHint => '每行填写一个僵尸动画中已有的图层名，需准确无误。';
+  String get zombieArmorLayersHint => '请按完整外观、轻度受损到重度受损的顺序排列图层。';
+
+  @override
+  String get zombieArmorImportLayers => '导入防具图层';
+
+  @override
+  String get zombieArmorImportLayersFromArmor => '从防具导入';
+
+  @override
+  String get zombieArmorImportLayersConfirmTitle => '从防具添加图层？';
+
+  @override
+  String zombieArmorImportLayersConfirmMessage(String armorName) {
+    return '将从「$armorName」添加以下图层。';
+  }
+
+  @override
+  String zombieArmorImportLayersConfirmSkipped(int count) {
+    return '当前列表已包含其中 $count 个图层，导入时会跳过。';
+  }
+
+  @override
+  String get zombieArmorImportLayerIndividually => '单独导入';
+
+  @override
+  String get zombieArmorNoLayers => '列表中没有图层';
+
+  @override
+  String get zombieArmorSearchLayers => '搜索图层';
+
+  @override
+  String get zombieArmorNoLayersFound => '未找到可导入的图层';
+
+  @override
+  String get zombieArmorManualLayer => '手动输入图层名';
+
+  @override
+  String get zombieArmorSearchLayerArmor => '搜索防具';
 
   @override
   String get zombieArmorLayerHealth => '防具损伤点 (ArmorLayerHealth)';
 
   @override
   String get zombieArmorLayerHealthHint =>
-      '每行填写一个血量阈值，防具在剩余血量**低于**阈值时会切换到下一档图层，如三个图层填两个阈值，只有一个图层时可留空。\n修改防具的基础血量不会自动更改阈值，损伤点仍会按原数值判断。';
+      '每行填写一个血量阈值，防具在剩余血量低于阈值时会切换到下一档图层，如三个图层填两个阈值，只有一个图层时可留空。\n修改防具的基础血量不会自动更改阈值，损伤点仍会按原数值判断。';
 
   @override
   String get zombieArmorSharedEdit => '修改会影响本关所有引用该防具的对象。';
@@ -3827,6 +3873,34 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get zombieArmorFlagLost => '受地图匹配规则影响，该僵尸添加路障或铁桶后无法正常显示旗帜贴图。';
+
+  @override
+  String get zombieArmorCosmicEnergyShieldWarning =>
+      '宇宙能量盾作为附加防具直接添加时，可以正常承受伤害，但不会显示护盾特效。该特效需由机械战斗巡洋舰5000型的赋盾动作触发。';
+
+  @override
+  String get zombieArmorMissingInitialLayerTitle => '缺少完整外观图层';
+
+  @override
+  String get zombieArmorMissingInitialLayer => '该僵尸的动画资源缺少以下图层，防具可能无法正常显示：';
+
+  @override
+  String get zombieArmorMissingDamageLayerTitle => '缺少受损外观图层';
+
+  @override
+  String get zombieArmorMissingDamageLayer =>
+      '该僵尸的动画资源缺少以下图层，防具受损后可能无法正常显示对应的外观：';
+
+  @override
+  String get zombieArmorAnimationUnverifiedTitle => '动画未收录或版本不匹配';
+
+  @override
+  String get zombieArmorAnimationUnverified =>
+      '暂无适用于该僵尸动画资源的图层数据，无法确认防具能否正常显示。';
+
+  @override
+  String get zombieArmorHelmetLayersUnverified =>
+      '暂无该头盔在当前僵尸动画中的图层规则，无法确认头盔能否正常显示。';
 
   @override
   String get sizeType => '体型大小 (SizeType)';
@@ -3847,13 +3921,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get zombieSizeLarge => '大型';
 
   @override
-  String get disableDropFractions => '关闭临界值 (headDropFraction)';
+  String get disableDropFractions => '关闭临界值 (HeadDropFraction)';
 
   @override
   String get immuneToKnockback => '免疫植物击退 (CanBeLaunchedByPlants)';
 
   @override
-  String get showHealthBarOnDamage => '受伤显示血条 (EnableShowHealthBar)';
+  String get showHealthBarOnDamage => '受伤显示血条 (EnableShowHealthBarByDamage)';
 
   @override
   String get drawHealthBarTime => '血条显示时长 (DrawHealthBarTime，单位：秒)';
@@ -4035,7 +4109,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get customZombieHelpArmorBody =>
-      '可以为僵尸设置头盔和附加防具，并分别调整其参数。头盔 (Helm) 用于设置路障、铁桶等基础防具，附加防具 (ZombieArmorProps) 则用于添加报纸、气球、弹跳杆等特殊装备，两者可以同时存在。\n普通伤害通常先由头盔承受，再由附加防具按照列表顺序依次承受，剩余伤害最终扣除僵尸的本体血量。部分装备虽然设有血量，但由于拥有“传递所受伤害 (passdamage)”的标签，并不会抵挡伤害，例如弹跳杆的基础血量为1000，但不会为僵尸额外抵挡1000点伤害。\n防具能否正常显示，取决于僵尸的动画资源中是否包含对应的图层，以及该僵尸是否支持显示该防具。例如，普通木乃伊僵尸与路障木乃伊僵尸、铁桶木乃伊僵尸共用同一套动画资源，因此为普通木乃伊僵尸添加路障或铁桶后，可以正常显示对应的头盔。\n僵尸的特殊动作和技能由其自身的行为机制决定，不会因添加防具而改变。例如，为普通僵尸添加弹跳杆，并不会使其获得蹦蹦僵尸的跳跃能力。';
+      '可以为僵尸设置头盔和附加防具，并分别调整其参数。头盔 (Helm) 用于设置路障、铁桶等基础防具，附加防具 (ZombieArmorProps) 则用于添加报纸、气球、弹跳杆等特殊装备，两者可以同时存在。\n普通伤害通常先由头盔承受，再由附加防具按照列表顺序依次承受，剩余伤害最终扣除僵尸的本体血量。带有“传递所受伤害 (passdamage)”标签的防具不会抵挡伤害。例如，弹跳杆虽然拥有1000点基础血量，但不会为僵尸额外抵挡1000点伤害。\n防具能否正常显示，取决于僵尸的动画资源中是否包含对应的图层，以及该僵尸是否支持显示该防具。例如，普通僵尸与路障僵尸、铁桶僵尸共用同一套动画资源，因此为普通僵尸添加路障或铁桶后，可以正常显示对应的头盔。\n防具会控制所选图层的显示与隐藏。若将僵尸原有的身体或装饰图层设为防具图层，可能导致对应部件在装备防具、受到伤害或防具被摧毁时消失。\n僵尸的特殊动作和技能由其自身的行为机制决定，单独添加防具不会使其获得其他僵尸的特殊能力。例如，为普通僵尸添加弹跳杆，并不会使其获得蹦蹦僵尸的跳跃能力。';
 
   @override
   String get customZombieHelpHit => '部分功能介绍';
@@ -4992,7 +5066,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get moduleHelpUnknownBody =>
-      '关卡文件是由根节点和多个模块构成的，这些可用模块称为PVZ2Object。每一个Object都有代号(Aliases)，类型(objclass)和数据(objdata)。根节点没有代号。';
+      '关卡文件是由根节点和多个模块构成的，这些可用模块称为PVZ2Object。每一个Object都有代号(aliases)，类型(objclass)和数据(objdata)。根节点没有代号。';
 
   @override
   String get moduleHelpUnknownEvents =>
@@ -5673,10 +5747,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get presetPlants => '预选植物 (PresetPlantList)';
 
   @override
-  String get whiteList => '白名单 (WhiteList)';
+  String get whiteList => '白名单 (PlantWhiteList)';
 
   @override
-  String get blackList => '黑名单 (BlackList)';
+  String get blackList => '黑名单 (PlantBlackList)';
 
   @override
   String get chooser => '自选 (Chooser)';
@@ -6669,7 +6743,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get maximumPlants => '植物数量上限 (Maximum Plants)';
 
   @override
-  String get targetScore => '目标分数 (targetScore)';
+  String get targetScore => '目标分数 (TargetScore)';
 
   @override
   String get plantBombRadius => '植物爆炸半径';
@@ -10821,7 +10895,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get cannonHelpKills =>
-      '可以设置单次击杀一定数量的僵尸造成的分数增幅效果、击杀音效、击杀字幕的颜色和内容。注意这里的分数跟积分模块下杀死僵尸获得的分数不是一种，是分开计算的，不会计入获取积分挑战。\n分数会在过关时折算为硬币，可以设置硬币奖励的最低金额和最高金额，不过在庭院模块下捡拾这些硬币不会生效。';
+      '可以设置单次击杀不同数量的僵尸时获得的分数加成、播放的击杀音效，以及显示的击杀字幕内容和颜色。注意这里的分数跟积分模块下杀死僵尸获得的分数不是一种，是分开计算的，不会计入获取积分挑战。\n分数会在关卡胜利时折算为硬币，可以设置硬币奖励的最低金额和最高金额，不过在庭院模块下捡拾这些硬币不会生效。\n击杀字幕颜色 (MessageColor) 可通过调整红、绿 、蓝三种原色的数值实现自定义，各项都只能填写0～255范围内的整数。该颜色仅影响击杀字幕中的数字和文本，不影响击杀单只僵尸时的分数飘字及总分显示。字幕的透明度 (mAlpha) 由游戏内的淡入淡出动画控制，手动修改其数值不会生效。';
 
   @override
   String get cannonHelpPlantsTitle => '植物行为';
@@ -10957,7 +11031,28 @@ class AppLocalizationsZh extends AppLocalizations {
       '「加农炮之战教程」应作为关卡中唯一的转场模块使用，与「转场动画」等其他转场模块同时使用可能导致关卡闪退。';
 
   @override
-  String get cannonColorAlpha => '不透明度';
+  String get cannonColorValueInvalid => '请输入 0～255 之间的整数';
+
+  @override
+  String get numericInputInvalid => '请输入有效的数字';
+
+  @override
+  String get numericInputIntegerInvalid => '请输入整数';
+
+  @override
+  String numericInputAbove(String min) {
+    return '请输入大于 $min 的数值';
+  }
+
+  @override
+  String numericInputAtLeast(String min) {
+    return '请输入大于或等于 $min 的数值';
+  }
+
+  @override
+  String numericInputAtMost(String max) {
+    return '请输入小于或等于 $max 的数值';
+  }
 
   @override
   String get cannonColorRed => '红色';

@@ -15,6 +15,8 @@ class AppLinks {
     this.releases = '',
     this.baiduDownload = '',
     this.updateBilibili = '',
+    this.patchedGameHuggingFace = '',
+    this.patchedGameBaidu = '',
   });
 
   static const assetPath = 'assets/meta/links.json';
@@ -29,6 +31,8 @@ class AppLinks {
   final String releases;
   final String baiduDownload;
   final String updateBilibili;
+  final String patchedGameHuggingFace;
+  final String patchedGameBaidu;
 
   static AppLinks? _cached;
 
@@ -48,6 +52,8 @@ class AppLinks {
       releases: raw['releases'] as String? ?? '',
       baiduDownload: raw['baiduDownload'] as String? ?? '',
       updateBilibili: raw['updateBilibili'] as String? ?? '',
+      patchedGameHuggingFace: raw['patchedGameHuggingFace'] as String? ?? '',
+      patchedGameBaidu: raw['patchedGameBaidu'] as String? ?? '',
     );
     return _cached!;
   }

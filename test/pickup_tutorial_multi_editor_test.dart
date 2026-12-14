@@ -106,6 +106,52 @@ void main() {
     await ZombieRepository().init();
     await ResourceNames.ensureLoaded();
   });
+  testWidgets('imported pickup loot stays visible and survives advice edits', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    const importedLoot = 'CustomLoot42';
+    final level = _level();
+    final module = level.objects[1];
+    module.objData['LootType'] = importedLoot;
+    final before = jsonEncode(level.toJson());
+    await _pump(tester, _editor(level), 'en', Brightness.light);
+    DropdownButton<String> dropdown() => tester.widget<DropdownButton<String>>(
+      find.byType(DropdownButton<String>),
+    );
+    expect(dropdown().value, importedLoot);
+    expect(
+      (dropdown().items!.singleWhere((item) => item.value == importedLoot).child
+              as Text)
+          .data,
+      importedLoot,
+    );
+    expect(find.text(importedLoot), findsOneWidget);
+    expect(jsonEncode(level.toJson()), before);
+
+    final advice = find.byKey(const ValueKey('pickupTutorialPickupAdvice'));
+    await tester.ensureVisible(advice);
+    await tester.enterText(advice, 'Updated advice');
+    await tester.pumpAndSettle();
+    final reopened = PvzLevelFile.fromJson(
+      jsonDecode(jsonEncode(level.toJson())) as Map<String, dynamic>,
+    );
+    await _pump(tester, _editor(reopened), 'en', Brightness.light);
+    expect(reopened.objects[1].objData['LootType'], importedLoot);
+    expect(reopened.objects[1].objData['PickupAdvice'], 'Updated advice');
+    expect(reopened.objects[1].objData['FutureOption'], {'owner': 'TutorialA'});
+    expect(dropdown().value, importedLoot);
+    expect(find.text(importedLoot), findsOneWidget);
+
+    dropdown().onChanged!('GoldCoin');
+    await tester.pumpAndSettle();
+    expect(reopened.objects[1].objData['LootType'], 'GoldCoin');
+    expect(reopened.objects[1].objData['PickupAdvice'], 'Updated advice');
+    expect(reopened.objects[1].objData['FutureOption'], {'owner': 'TutorialA'});
+    expect(dropdown().value, 'GoldCoin');
+    expect(tester.takeException(), isNull);
+  });
+
   for (final locale in ['zh', 'en', 'ru']) {
     for (final brightness in Brightness.values) {
       testWidgets(

@@ -123,7 +123,9 @@ class TimeEnergyTriggerData {
   }
 
   num get rangeMin => _number(_property('TriggerRange')['Min'], 0);
+  set rangeMin(num value) => _setPropertyField('TriggerRange', 'Min', value);
   num get rangeMax => _number(_property('TriggerRange')['Max'], 1);
+  set rangeMax(num value) => _setPropertyField('TriggerRange', 'Max', value);
 
   void setRange(num min, num max) {
     _json['TriggerRange'] = {
@@ -171,9 +173,10 @@ class TimeEnergyTriggerData {
     setPortalPositions(positions);
   }
 
-  int get dragColumns =>
-      _number(_property('BlackHoleProperty')['ColNumsPlantIsDrag'], 1).toInt();
-  set dragColumns(int value) =>
+  num get dragColumnsValue =>
+      _number(_property('BlackHoleProperty')['ColNumsPlantIsDrag'], 1);
+  int get dragColumns => dragColumnsValue.toInt();
+  set dragColumns(num value) =>
       _setPropertyField('BlackHoleProperty', 'ColNumsPlantIsDrag', value);
 
   String get _animationKey {

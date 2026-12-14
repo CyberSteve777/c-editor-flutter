@@ -303,7 +303,9 @@ void main() {
       await _pump(tester, reopened);
       expect(
         tester
-            .widget<TextField>(find.byKey(const ValueKey('timeEnergyValueMax')))
+            .widget<TextFormField>(
+              find.byKey(const ValueKey('timeEnergyValueMax')),
+            )
             .controller!
             .text,
         '360.01',
@@ -407,7 +409,9 @@ void main() {
       await _pump(tester, fixture);
       expect(
         tester
-            .widget<TextField>(find.byKey(const ValueKey('timeEnergyValueMax')))
+            .widget<TextFormField>(
+              find.byKey(const ValueKey('timeEnergyValueMax')),
+            )
             .controller!
             .text,
         '360.0',
@@ -415,13 +419,13 @@ void main() {
       await _enter(tester, 'timeEnergyValueMax', '360.01');
       expect(fixture.data['TimeEnergyValueMax'], 360.01);
       await _enter(tester, 'timeEnergy0_rangeMin', '1.2');
-      expect(fixture.triggers.first['TriggerRange']['Min'], 0.7);
+      expect(fixture.triggers.first['TriggerRange']['Min'], 1.2);
       final l10n = lookupAppLocalizations(const Locale('en'));
       expect(find.text(l10n.timeEnergyRangeError), findsOneWidget);
       await _enter(tester, 'timeEnergy0_rangeMin', '0.75');
       expect(fixture.triggers.first['TriggerRange']['Min'], 0.75);
       await _enter(tester, 'timeEnergy0_rangeMax', '0.70');
-      expect(fixture.triggers.first['TriggerRange']['Max'], 0.8);
+      expect(fixture.triggers.first['TriggerRange']['Max'], 0.70);
       await _enter(tester, 'timeEnergy0_rangeMin', '0.6');
       expect(fixture.triggers.first['TriggerRange'], {
         'Min': 0.6,
@@ -431,6 +435,66 @@ void main() {
       await _enter(tester, 'timeEnergy0_cooldown', '4.5');
       expect(fixture.triggers.first['Cooldown'], 4.5);
       expect(find.text(l10n.timeEnergyRangeError), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'invalid finite energy values and fractional drag counts survive JSON reopen',
+    (tester) async {
+      final data = _sampleData();
+      data['FutureModule'] = {'keep': true};
+      final fixture = _Fixture(
+        rtid: 'RTID(TimeEnergy@CurrentLevel)',
+        data: data,
+      );
+      await _pump(tester, fixture);
+      const inputs = {
+        'timeEnergyValueMax': '0',
+        'timeEnergy0_cooldown': '-3.25',
+        'timeEnergy0_rangeMin': '1.2',
+        'timeEnergy0_rangeMax': '-0.4',
+        'timeEnergy2_dragColumns': '2.5',
+      };
+      for (final entry in inputs.entries) {
+        await _enter(tester, entry.key, entry.value);
+        expect(
+          tester
+              .state<FormFieldState<String>>(find.byKey(ValueKey(entry.key)))
+              .errorText,
+          isNotNull,
+          reason: entry.key,
+        );
+      }
+      expect(fixture.data['TimeEnergyValueMax'], 0);
+      expect(fixture.triggers.first['Cooldown'], -3.25);
+      expect(fixture.triggers.first['TriggerRange'], {'Min': 1.2, 'Max': -0.4});
+      expect(
+        fixture.triggers.last['BlackHoleProperty']['ColNumsPlantIsDrag'],
+        2.5,
+      );
+      expect(fixture.data['FutureModule'], {'keep': true});
+
+      final reopened = _Fixture.reopen(fixture.level);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pump(tester, reopened);
+      for (final entry in inputs.entries) {
+        final field = find.byKey(ValueKey(entry.key));
+        await tester.ensureVisible(field);
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<TextFormField>(field).controller!.text,
+          entry.value,
+          reason: entry.key,
+        );
+        expect(
+          tester.state<FormFieldState<String>>(field).errorText,
+          isNotNull,
+          reason: entry.key,
+        );
+      }
+      expect(reopened.data, fixture.data);
+      expect(reopened.changes, 0);
       expect(tester.takeException(), isNull);
     },
   );

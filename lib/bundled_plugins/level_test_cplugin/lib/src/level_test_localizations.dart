@@ -80,6 +80,15 @@ class LevelTestLocalizations {
 
   String get exportDisclaimerBody => _message('exportDisclaimerBody');
 
+  String get exportPatchedGameDownload => _message('exportPatchedGameDownload');
+
+  String get exportPatchedGameBody => _message('exportPatchedGameBody');
+
+  String get exportPatchedGameHuggingFace =>
+      _message('exportPatchedGameHuggingFace');
+
+  String get exportPatchedGameBaidu => _message('exportPatchedGameBaidu');
+
   String get exportDisclaimerDoNotShowAgain =>
       _message('exportDisclaimerDoNotShowAgain');
 

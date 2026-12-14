@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:c_editor/data/level_parser.dart';
@@ -185,13 +186,21 @@ class _WarMistPropertiesScreenState extends State<WarMistPropertiesScreen> {
                       decoration: InputDecoration(
                         border: const OutlineInputBorder(),
                       ),
-                      builder: (context, decoration) => TextField(
+                      builder: (context, decoration) => TextFormField(
+                        autovalidateMode: AutovalidateMode.always,
+                        validator: (text) => validateEditorNumber(
+                          context,
+                          text,
+                          integer: true,
+                          min: 0,
+                        ),
+
                         controller: _initPosController,
                         keyboardType: TextInputType.number,
                         decoration: decoration,
                         onChanged: (v) {
                           final n = int.tryParse(v);
-                          if (n != null && n >= 0) {
+                          if (n != null && n.isFinite) {
                             _data.initMistPosX = n;
                             _sync();
                           }
@@ -201,13 +210,21 @@ class _WarMistPropertiesScreenState extends State<WarMistPropertiesScreen> {
                     const SizedBox(height: 16),
                     EditorResponsiveInputField(
                       label: l10n?.normalValueX ?? 'Normal value X',
-                      builder: (context, decoration) => TextField(
+                      builder: (context, decoration) => TextFormField(
+                        autovalidateMode: AutovalidateMode.always,
+                        validator: (text) => validateEditorNumber(
+                          context,
+                          text,
+                          integer: true,
+                          min: 0,
+                        ),
+
                         controller: _normValController,
                         keyboardType: TextInputType.number,
                         decoration: decoration,
                         onChanged: (v) {
                           final n = int.tryParse(v);
-                          if (n != null && n >= 0) {
+                          if (n != null && n.isFinite) {
                             _data.normValX = n;
                             _sync();
                           }
@@ -222,13 +239,21 @@ class _WarMistPropertiesScreenState extends State<WarMistPropertiesScreen> {
                       decoration: InputDecoration(
                         border: const OutlineInputBorder(),
                       ),
-                      builder: (context, decoration) => TextField(
+                      builder: (context, decoration) => TextFormField(
+                        autovalidateMode: AutovalidateMode.always,
+                        validator: (text) => validateEditorNumber(
+                          context,
+                          text,
+                          integer: true,
+                          min: 0,
+                        ),
+
                         controller: _bloverController,
                         keyboardType: TextInputType.number,
                         decoration: decoration,
                         onChanged: (v) {
                           final n = int.tryParse(v);
-                          if (n != null && n >= 0) {
+                          if (n != null && n.isFinite) {
                             _data.bloverEffectInterval = n;
                             _sync();
                           }

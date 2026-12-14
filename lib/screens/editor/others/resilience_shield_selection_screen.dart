@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 
 import 'package:flutter/material.dart';
+import 'package:c_editor/widgets/first_viewport_fab_clearance.dart';
 
 import 'package:c_editor/data/pvz_models.dart';
 
@@ -387,232 +388,228 @@ class _ResilienceShieldSelectionScreenState
         ),
       ),
 
-      body: Stack(
-        children: [
-          Column(
-            children: [
-              HorizontalTagScroller(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
+      body: FirstViewportFabClearance(
+        controller: _listScrollController,
+        itemCount: items.length,
+        actionVisible: _listScrollAtTop,
+        visibilityResetToken: (_axis, _sourceChoice, _typeChoice, _query),
+        listPadding: MediaQuery.paddingOf(context).copyWith(left: 0, right: 0),
+        builder: (context, listPadding, lastItemKey) => Column(
+          children: [
+            HorizontalTagScroller(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
 
-                    child: ChoiceChip(
-                      label: Text(l10n?.selectionFilterBySource ?? 'By source'),
+                  child: ChoiceChip(
+                    label: Text(l10n?.selectionFilterBySource ?? 'By source'),
 
-                      selected: _axis == _FilterAxis.bySource,
+                    selected: _axis == _FilterAxis.bySource,
 
-                      onSelected: (_) => _setAxis(_FilterAxis.bySource),
-                    ),
+                    onSelected: (_) => _setAxis(_FilterAxis.bySource),
                   ),
-
-                  Padding(
-                    padding: const EdgeInsets.only(right: 8),
-
-                    child: ChoiceChip(
-                      label: Text(l10n?.selectionFilterByType ?? 'By type'),
-
-                      selected: _axis == _FilterAxis.byType,
-
-                      onSelected: (_) => _setAxis(_FilterAxis.byType),
-                    ),
-                  ),
-                ],
-              ),
-
-              HorizontalTagScroller(
-                key: ValueKey(_axis),
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
-                children: [
-                  if (_axis == _FilterAxis.bySource) ...[
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-
-                      child: ChoiceChip(
-                        label: Text(l10n?.selectionPreMade ?? 'Pre-made'),
-
-                        selected:
-                            _sourceChoice ==
-                            ResilienceShieldUtils.catalogSource,
-
-                        onSelected: (_) => _setSourceChoice(
-                          ResilienceShieldUtils.catalogSource,
-                        ),
-                      ),
-                    ),
-
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-
-                      child: ChoiceChip(
-                        label: Text(
-                          l10n?.selectionDefinedByUser ?? 'Defined by user',
-                        ),
-
-                        selected:
-                            _sourceChoice == ResilienceShieldUtils.customSource,
-
-                        onSelected: (_) => _setSourceChoice(
-                          ResilienceShieldUtils.customSource,
-                        ),
-                      ),
-                    ),
-                  ] else ...[
-                    Padding(
-                      padding: const EdgeInsets.only(right: 8),
-
-                      child: ChoiceChip(
-                        label: Text(l10n?.resilienceTypeAll ?? 'All types'),
-
-                        selected: _typeChoice == _typeAll,
-
-                        onSelected: (_) => _setTypeChoice(_typeAll),
-                      ),
-                    ),
-
-                    for (final wt in resilienceWeakTypeJsonValues)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-
-                        child: ChoiceChip(
-                          label: ResilienceWeakTypeLabelRow(
-                            weakType: wt,
-                            label: resilienceWeakTypeLabel(l10n, wt),
-                            iconSize: 18,
-                            compact: true,
-                          ),
-
-                          selected: _typeChoice == wt,
-
-                          onSelected: (_) => _setTypeChoice(wt),
-                        ),
-                      ),
-                  ],
-                ],
-              ),
-
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-
-                child: SelectionSearchField(
-                  hintText: l10n?.search ?? 'Search',
-
-                  query: _query,
-
-                  useOutlineBorder: true,
-
-                  onChanged: _setQuery,
-
-                  onClear: () => _setQuery(''),
                 ),
-              ),
 
-              Expanded(
-                child: items.isEmpty
-                    ? Center(
-                        child: Text(
-                          l10n?.resilienceNoShieldsFound ??
-                              'No resilience shields found',
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
 
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      )
-                    : ListView.builder(
-                        controller: _listScrollController,
+                  child: ChoiceChip(
+                    label: Text(l10n?.selectionFilterByType ?? 'By type'),
 
-                        itemCount: items.length,
+                    selected: _axis == _FilterAxis.byType,
 
-                        itemBuilder: (context, index) {
-                          final item = items[index];
+                    onSelected: (_) => _setAxis(_FilterAxis.byType),
+                  ),
+                ),
+              ],
+            ),
 
-                          final selected = item.rtid == widget.currentRtid;
+            HorizontalTagScroller(
+              key: ValueKey(_axis),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+              children: [
+                if (_axis == _FilterAxis.bySource) ...[
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
 
-                          return ListTile(
-                            selected: selected,
+                    child: ChoiceChip(
+                      label: Text(l10n?.selectionPreMade ?? 'Pre-made'),
 
-                            leading: ResilienceWeakTypeIcon(
-                              weakType: item.weakType,
+                      selected:
+                          _sourceChoice == ResilienceShieldUtils.catalogSource,
 
-                              size: 28,
-                            ),
+                      onSelected: (_) =>
+                          _setSourceChoice(ResilienceShieldUtils.catalogSource),
+                    ),
+                  ),
 
-                            title: Row(
-                              children: [
-                                if (item.isCustom) ...[
-                                  CustomResourceBadge(
-                                    color: userCustomResourceBadgeColor(
-                                      context,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                ],
-                                Expanded(
-                                  child: Text(
-                                    item.alias,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
-                            ),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
 
-                            subtitle: Text(
-                              item.displayRtid,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-
-                            trailing: item.isCustom
-                                ? Row(
-                                    mainAxisSize: MainAxisSize.min,
-
-                                    children: [
-                                      IconButton(
-                                        icon: const Icon(Icons.edit_outlined),
-
-                                        tooltip: l10n?.edit ?? 'Edit',
-
-                                        onPressed: () => _openEditCustom(item),
-                                      ),
-
-                                      IconButton(
-                                        icon: Icon(
-                                          Icons.delete_outline,
-
-                                          color: theme.colorScheme.error,
-                                        ),
-
-                                        tooltip: l10n?.delete ?? 'Delete',
-
-                                        onPressed: () =>
-                                            _confirmDeleteCustom(item),
-                                      ),
-                                    ],
-                                  )
-                                : null,
-
-                            onTap: () => Navigator.pop(context, item.rtid),
-                          );
-                        },
+                    child: ChoiceChip(
+                      label: Text(
+                        l10n?.selectionDefinedByUser ?? 'Defined by user',
                       ),
+
+                      selected:
+                          _sourceChoice == ResilienceShieldUtils.customSource,
+
+                      onSelected: (_) =>
+                          _setSourceChoice(ResilienceShieldUtils.customSource),
+                    ),
+                  ),
+                ] else ...[
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+
+                    child: ChoiceChip(
+                      label: Text(l10n?.resilienceTypeAll ?? 'All types'),
+
+                      selected: _typeChoice == _typeAll,
+
+                      onSelected: (_) => _setTypeChoice(_typeAll),
+                    ),
+                  ),
+
+                  for (final wt in resilienceWeakTypeJsonValues)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+
+                      child: ChoiceChip(
+                        label: ResilienceWeakTypeLabelRow(
+                          weakType: wt,
+                          label: resilienceWeakTypeLabel(l10n, wt),
+                          iconSize: 18,
+                          compact: true,
+                        ),
+
+                        selected: _typeChoice == wt,
+
+                        onSelected: (_) => _setTypeChoice(wt),
+                      ),
+                    ),
+                ],
+              ],
+            ),
+
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+
+              child: SelectionSearchField(
+                hintText: l10n?.search ?? 'Search',
+
+                query: _query,
+
+                useOutlineBorder: true,
+
+                onChanged: _setQuery,
+
+                onClear: () => _setQuery(''),
               ),
-            ],
-          ),
+            ),
 
-          if (_showCreateFab)
-            Positioned(
-              right: 16,
+            Expanded(
+              child: items.isEmpty
+                  ? Center(
+                      child: Text(
+                        l10n?.resilienceNoShieldsFound ??
+                            'No resilience shields found',
 
-              bottom: 16,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    )
+                  : ListView.builder(
+                      controller: _listScrollController,
+                      padding: listPadding,
 
-              child: AnimatedExtendedFab(
-                visible: _listScrollAtTop,
+                      itemCount: items.length,
+
+                      itemBuilder: (context, index) {
+                        final item = items[index];
+
+                        final selected = item.rtid == widget.currentRtid;
+
+                        return ListTile(
+                          key: index == items.length - 1 ? lastItemKey : null,
+                          selected: selected,
+
+                          leading: ResilienceWeakTypeIcon(
+                            weakType: item.weakType,
+
+                            size: 28,
+                          ),
+
+                          title: Row(
+                            children: [
+                              if (item.isCustom) ...[
+                                CustomResourceBadge(
+                                  color: userCustomResourceBadgeColor(context),
+                                ),
+                                const SizedBox(width: 8),
+                              ],
+                              Expanded(
+                                child: Text(
+                                  item.alias,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          subtitle: Text(
+                            item.displayRtid,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+
+                          trailing: item.isCustom
+                              ? Row(
+                                  mainAxisSize: MainAxisSize.min,
+
+                                  children: [
+                                    IconButton(
+                                      icon: const Icon(Icons.edit_outlined),
+
+                                      tooltip: l10n?.edit ?? 'Edit',
+
+                                      onPressed: () => _openEditCustom(item),
+                                    ),
+
+                                    IconButton(
+                                      icon: Icon(
+                                        Icons.delete_outline,
+
+                                        color: theme.colorScheme.error,
+                                      ),
+
+                                      tooltip: l10n?.delete ?? 'Delete',
+
+                                      onPressed: () =>
+                                          _confirmDeleteCustom(item),
+                                    ),
+                                  ],
+                                )
+                              : null,
+
+                          onTap: () => Navigator.pop(context, item.rtid),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+
+        floatingActionBuilder: _showCreateFab
+            ? (visible) => AnimatedExtendedFab(
+                visible: visible,
 
                 heroTag: 'resilienceCreateCustomShield',
 
@@ -621,9 +618,8 @@ class _ResilienceShieldSelectionScreenState
                 icon: Icons.add,
 
                 label: l10n?.resilienceCreateCustom ?? 'New custom shield',
-              ),
-            ),
-        ],
+              )
+            : null,
       ),
     );
   }

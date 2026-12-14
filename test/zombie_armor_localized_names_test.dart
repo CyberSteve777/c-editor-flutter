@@ -5,21 +5,25 @@ import 'package:c_editor/data/zombie_armor_catalog.dart';
 import 'package:c_editor/screens/editor/others/zombie_armor_settings.dart';
 import 'package:c_editor/widgets/asset_image.dart';
 import 'package:c_editor/widgets/custom_stage_editor_widgets.dart';
+import 'package:c_editor/widgets/editor_components.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 const _catalogPath = 'assets/reference/ArmorTypes.json';
+const _layerIndexPath = 'assets/resources/ZombiePopAnimLayers.json';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late List<ZombieArmorOption> options;
   late String catalog;
+  late String layerIndex;
 
   setUpAll(() async {
     await ResourceNames.ensureLoaded();
     catalog = await rootBundle.loadString(_catalogPath);
+    layerIndex = await rootBundle.loadString(_layerIndexPath);
     options = await ZombieArmorOption.loadGameOptions(rootBundle);
   });
 
@@ -253,6 +257,50 @@ void main() {
       expect(props.objData, originalData);
     });
   }
+
+  testWidgets('uses the configured damage stage count for a stock helmet', (
+    tester,
+  ) async {
+    for (final stages in [1, null]) {
+      final props = PvzObject(
+        objClass: 'ZombiePropertySheet',
+        objData: {
+          'Helm': 'cone',
+          'HelmHitpoints': 370,
+          'HelmDamageLayerIndices': ?stages,
+        },
+      );
+      await _mountArmorSettings(
+        tester,
+        catalog: catalog,
+        level: PvzLevelFile(objects: [props]),
+        props: props,
+        zombieAnimation: 'POPANIM_ZOMBIE_UNIVERSE_UNCHARTED_BASIC_ARMOR1',
+        zombieAnimationRig: 'ZombieAnimRig_Tutorial',
+        layerIndex: layerIndex,
+        onChanged: () {},
+      );
+
+      final damageWarning = find.widgetWithText(
+        EditorWarningBanner,
+        '缺少受损外观图层',
+      );
+      if (stages == 1) {
+        expect(find.byType(EditorWarningBanner), findsNothing);
+      } else {
+        expect(damageWarning, findsOneWidget);
+        for (final layer in [
+          'zombie_armor_cone_damage_01',
+          'zombie_armor_cone_damage_02',
+        ]) {
+          expect(
+            find.descendant(of: damageWarning, matching: find.text(layer)),
+            findsOneWidget,
+          );
+        }
+      }
+    }
+  });
 
   testWidgets('edits helmet health inline and rejects invalid values', (
     tester,
@@ -535,6 +583,184 @@ void main() {
     }
   });
 
+  testWidgets('warns about the effect on renamed cosmic energy shields', (
+    tester,
+  ) async {
+    const shieldAlias = 'RenamedArmor';
+    const warning =
+        '宇宙能量盾作为附加防具直接添加时，可以正常承受伤害，但不会显示护盾特效。'
+        '该特效需由机械战斗巡洋舰5000型的赋盾动作触发。';
+    final shield = PvzObject(
+      aliases: [shieldAlias],
+      objClass: 'ZombieEnergyShieldArmorProps',
+      objData: {
+        'ArmorType': 'CosmicEnergyShield',
+        'ClassName': 'ZombieEnergyShieldArmor',
+        'BaseHealth': 1000,
+        'ArmorLayers': [],
+      },
+    );
+    final ordinaryArmor = PvzObject(
+      aliases: ['OrdinaryArmor'],
+      objClass: 'ArmorPropertySheet',
+      objData: {'ArmorType': 'Cone', 'BaseHealth': 100, 'ArmorLayers': []},
+    );
+    final props = PvzObject(
+      objClass: 'ZombiePropertySheet',
+      objData: {
+        'ZombieArmorProps': [
+          'RTID($shieldAlias@CurrentLevel)',
+          'RTID(OrdinaryArmor@CurrentLevel)',
+        ],
+      },
+    );
+    await _mountArmorSettings(
+      tester,
+      catalog: catalog,
+      level: PvzLevelFile(objects: [props, shield, ordinaryArmor]),
+      props: props,
+      onChanged: () {},
+      zombieAnimation: 'POPANIM_TEST',
+    );
+
+    final banner = find.widgetWithText(EditorWarningBanner, warning);
+    expect(find.byKey(const ValueKey('zombie-armor-item-1')), findsOneWidget);
+    expect(find.byType(EditorWarningBanner), findsOneWidget);
+    expect(banner, findsOneWidget);
+
+    await _openAttachedArmor(tester, const Locale('zh'));
+    expect(
+      find.descendant(of: find.byType(AlertDialog), matching: banner),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('imports armor layers and updates the compatibility warning', (
+    tester,
+  ) async {
+    const alias = 'CustomNewspaper';
+    final armor = PvzObject(
+      objClass: 'NewspaperArmorPropertySheet',
+      aliases: [alias],
+      objData: {
+        'ArmorType': 'Newspaper',
+        'BaseHealth': 800,
+        'ArmorFlags': ['damageable'],
+        'ArmorLayers': ['_zombie_newspaper', '_zombie_newspaper_typo'],
+        'ArmorLayerHealth': [466, 233],
+      },
+    );
+    final props = PvzObject(
+      objClass: 'ZombiePropertySheet',
+      objData: {
+        'ZombieArmorProps': ['RTID($alias@CurrentLevel)'],
+      },
+    );
+    await _mountArmorSettings(
+      tester,
+      catalog: catalog,
+      level: PvzLevelFile(objects: [props, armor]),
+      props: props,
+      onChanged: () {},
+      zombieAnimation: 'POPANIM_ZOMBIE_ZOMBIE_MODERN_NEWSPAPER',
+      zombieAnimationRig: 'ZombieAnimRig_Newspaper',
+      layerIndex: layerIndex,
+    );
+
+    Future<void> press(Finder finder) async {
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
+
+    Finder key(String label) => find.byKey(ValueKey(label));
+    final warning = find.widgetWithText(EditorWarningBanner, '缺少受损外观图层');
+    expect(warning, findsOneWidget);
+    expect(
+      find.descendant(of: warning, matching: find.text('• ')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: warning,
+        matching: find.text('_zombie_newspaper_typo'),
+      ),
+      findsOneWidget,
+    );
+    await press(key('zombie-armor-menu-0'));
+    await press(find.text('编辑'));
+    final dialog = find.byType(AlertDialog);
+    Finder dialogText(String label) =>
+        find.descendant(of: dialog, matching: find.text(label));
+    expect(dialogText('缺少受损外观图层'), findsOneWidget);
+    await press(key('zombie-armor-layer-remove-1'));
+    expect(dialogText('缺少受损外观图层'), findsNothing);
+
+    await press(key('zombie-armor-layers-import'));
+    await press(key('zombie-armor-layers-import-individual'));
+    await tester.enterText(
+      key('zombie-armor-layer-search'),
+      '_zombie_newspaper_dmg1',
+    );
+    await tester.pumpAndSettle();
+    await press(key('zombie-armor-layer-option-_zombie_newspaper_dmg1'));
+    expect(key('zombie-armor-layer-row-1'), findsOneWidget);
+
+    await press(key('zombie-armor-layers-import'));
+    await press(key('zombie-armor-layers-import-from-armor'));
+    await tester.enterText(
+      key('zombie-armor-layer-search'),
+      'NewspaperDefault',
+    );
+    await tester.pumpAndSettle();
+    final source = key(
+      'zombie-armor-layer-source-RTID(NewspaperDefault@ArmorTypes)',
+    );
+    final confirmation = key('zombie-armor-layer-import-confirmation');
+    Finder confirmationText(String label) =>
+        find.descendant(of: confirmation, matching: find.text(label));
+    final newLayerRow = find.byKey(
+      const ValueKey('zombie-armor-layer-row-2'),
+      skipOffstage: false,
+    );
+
+    await press(source);
+    expect(confirmationText('从防具添加图层？'), findsOneWidget);
+    expect(confirmationText('将从「报纸」添加以下图层。'), findsOneWidget);
+    expect(confirmationText('当前列表已包含其中 2 个图层，导入时会跳过。'), findsOneWidget);
+    expect(confirmationText('_zombie_newspaper_dmg2'), findsOneWidget);
+    expect(confirmationText('_zombie_newspaper'), findsNothing);
+    expect(confirmationText('_zombie_newspaper_dmg1'), findsNothing);
+    expect(newLayerRow, findsNothing);
+
+    await press(confirmationText('取消'));
+    expect(confirmation, findsNothing);
+    expect(
+      find.descendant(
+        of: key('zombie-armor-layer-search'),
+        matching: find.text('NewspaperDefault'),
+      ),
+      findsOneWidget,
+    );
+    expect(newLayerRow, findsNothing);
+
+    await press(source);
+    await press(confirmationText('确定'));
+    expect(confirmation, findsNothing);
+    expect(key('zombie-armor-layer-search'), findsNothing);
+    expect(newLayerRow, findsOneWidget);
+
+    await press(find.text('保存'));
+    expect(armor.objData['ArmorLayers'], [
+      '_zombie_newspaper',
+      '_zombie_newspaper_dmg1',
+      '_zombie_newspaper_dmg2',
+    ]);
+    expect(armor.objData['ArmorLayerHealth'], [466, 233]);
+    expect(warning, findsNothing);
+  });
+
   testWidgets('edits localized flags while preserving imported armor data', (
     tester,
   ) async {
@@ -580,10 +806,12 @@ void main() {
     TextField editor(String key) => tester.widget<TextField>(input(key));
     const healthKey = 'zombie-armor-health-input';
     expect(editor(healthKey).decoration?.labelText, '基础血量 (BaseHealth)');
-    const layersKey = 'zombie-armor-ArmorLayers';
-    expect(editor(layersKey).decoration?.labelText, '防具图层 (ArmorLayers)');
+    expect(find.text('防具图层 (ArmorLayers)'), findsOneWidget);
+    expect(find.text('undamaged'), findsOneWidget);
+    expect(find.text('damaged'), findsOneWidget);
+    final l10n = lookupAppLocalizations(const Locale('zh'));
     final layersHint = find.text(
-      '每行填写一个僵尸动画中已有的图层名，需准确无误。',
+      l10n.zombieArmorLayersHint,
       findRichText: true,
     );
     const thresholdsKey = 'zombie-armor-ArmorLayerHealth';
@@ -592,33 +820,19 @@ void main() {
       '防具损伤点 (ArmorLayerHealth)',
     );
     final thresholdsHint = find.text(
-      '每行填写一个血量阈值，防具在剩余血量低于阈值时会切换到下一档图层，如三个图层填两个阈值，只有一个图层时可留空。\n'
-      '修改防具的基础血量不会自动更改阈值，损伤点仍会按原数值判断。',
+      l10n.zombieArmorLayerHealthHint.replaceAll('**', ''),
       findRichText: true,
     );
-    for (final (key, hint) in [
-      (layersKey, layersHint),
-      (thresholdsKey, thresholdsHint),
-    ]) {
-      expect(hint, findsOneWidget);
-      expect(
-        tester.getTopLeft(hint).dy,
-        greaterThan(tester.getBottomLeft(input(key)).dy),
-      );
-    }
+    expect(layersHint, findsOneWidget);
+    expect(thresholdsHint, findsOneWidget);
     expect(
-      tester.getTopLeft(layersHint).dx,
-      closeTo(tester.getTopLeft(thresholdsHint).dx, 0.01),
+      tester.getTopLeft(thresholdsHint).dy,
+      greaterThan(tester.getBottomLeft(input(thresholdsKey)).dy),
     );
-    final thresholdSpans = tester.widget<RichText>(thresholdsHint).text;
-    final hasBoldThresholdComparison = !thresholdSpans.visitChildren(
-      (span) =>
-          span is! TextSpan ||
-          span.text != '低于' ||
-          span.style?.fontWeight != FontWeight.bold,
+    expect(
+      tester.getTopLeft(thresholdsHint).dx,
+      closeTo(tester.getTopLeft(input(thresholdsKey)).dx, 0.01),
     );
-    expect(hasBoldThresholdComparison, isTrue);
-
     expect(find.text('防具标签 (ArmorFlags)'), findsOneWidget);
     Finder flag(String code) => find.byKey(ValueKey('zombie-armor-flag-$code'));
     const labels = {
@@ -1074,8 +1288,9 @@ Widget _app(
   builder: textScale == 1
       ? null
       : (context, child) => MediaQuery(
-          data: MediaQuery.of(context)
-              .copyWith(textScaler: TextScaler.linear(textScale)),
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(textScale)),
           child: child!,
         ),
   home: home,
@@ -1113,6 +1328,8 @@ Future<void> _mountArmorSettings(
   required VoidCallback onChanged,
   ZombieTypeData? zombieType,
   String? zombieAnimation,
+  String? zombieAnimationRig,
+  String layerIndex = '{}',
   Locale locale = const Locale('zh'),
   Brightness? brightness,
   double textScale = 1,
@@ -1125,12 +1342,13 @@ Future<void> _mountArmorSettings(
     onChanged: onChanged,
     zombieType: zombieType,
     zombieAnimation: zombieAnimation,
+    zombieAnimationRig: zombieAnimationRig,
   );
   await tester.pumpWidget(
     _app(
       locale,
       DefaultAssetBundle(
-        bundle: _ArmorCatalogBundle(catalog),
+        bundle: _ArmorCatalogBundle(catalog, layerIndex),
         child: Scaffold(
           body: scrollable ? SingleChildScrollView(child: settings) : settings,
         ),
@@ -1143,14 +1361,19 @@ Future<void> _mountArmorSettings(
 }
 
 class _ArmorCatalogBundle extends CachingAssetBundle {
-  _ArmorCatalogBundle(this.catalog);
+  _ArmorCatalogBundle(this.catalog, this.layerIndex);
 
   final String catalog;
+  final String layerIndex;
 
   @override
   Future<ByteData> load(String key) => rootBundle.load(key);
 
   @override
   Future<String> loadString(String key, {bool cache = true}) async =>
-      key == _catalogPath ? catalog : rootBundle.loadString(key, cache: cache);
+      switch (key) {
+        _catalogPath => catalog,
+        _layerIndexPath => layerIndex,
+        _ => rootBundle.loadString(key, cache: cache),
+      };
 }

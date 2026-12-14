@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:c_editor/data/armrack_type_catalog.dart';
 import 'package:c_editor/data/grid_override_module_utils.dart';
@@ -337,12 +338,20 @@ class _ArmrackModuleScreenState extends State<ArmrackModuleScreen> {
                               border: const OutlineInputBorder(),
                             ),
                             builder: (context, decoration) => TextFormField(
+                              autovalidateMode: AutovalidateMode.always,
+                              validator: (text) => validateEditorNumber(
+                                context,
+                                text,
+                                integer: true,
+                                min: 1,
+                              ),
+
                               initialValue: '${selected.wave}',
                               decoration: decoration,
                               keyboardType: TextInputType.number,
                               onChanged: (v) {
                                 final n = int.tryParse(v);
-                                if (n != null && n >= 1) {
+                                if (n != null && n.isFinite) {
                                   _updateSelectedOverride(
                                     ArmrackOverrideWaveData(
                                       wave: n,

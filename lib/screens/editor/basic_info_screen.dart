@@ -30,7 +30,9 @@ const _victoryOptions = [
 String _lootOptionLabel(AppLocalizations? l10n, String value) =>
     switch (value) {
       'RTID(NoLoot@LevelModules)' => l10n?.lootOptionNone ?? 'No Loot (NoLoot)',
-      _ => l10n?.lootOptionDefault ?? 'Default Loot (DefaultLoot)',
+      'RTID(DefaultLoot@LevelModules)' =>
+        l10n?.lootOptionDefault ?? 'Default Loot (DefaultLoot)',
+      _ => value,
     };
 
 String _victoryOptionLabel(AppLocalizations? l10n, String value) =>
@@ -38,7 +40,9 @@ String _victoryOptionLabel(AppLocalizations? l10n, String value) =>
       'RTID(ZombossVictoryOutro@LevelModules)' =>
         l10n?.victoryOptionZomboss ??
             'Zomboss Battle Victory (ZombossVictoryOutro)',
-      _ => l10n?.victoryOptionDefault ?? 'Default Victory (VictoryOutro)',
+      'RTID(VictoryOutro@LevelModules)' =>
+        l10n?.victoryOptionDefault ?? 'Default Victory (VictoryOutro)',
+      _ => value,
     };
 
 class _BasicInfoEscapeIntent extends Intent {
@@ -113,6 +117,7 @@ class _BasicInfoScreenState extends State<BasicInfoScreen> {
     BuildContext context, {
     required TextEditingController controller,
     required String label,
+    Key? fieldKey,
     TextInputType? keyboardType,
     int maxLines = 1,
     required VoidCallback onChanged,
@@ -122,6 +127,7 @@ class _BasicInfoScreenState extends State<BasicInfoScreen> {
       label: label,
       decoration: editorInputDecoration(context, focusColor: focusColor),
       builder: (context, decoration) => TextField(
+        key: fieldKey,
         controller: controller,
         keyboardType: keyboardType,
         maxLines: maxLines,
@@ -130,6 +136,51 @@ class _BasicInfoScreenState extends State<BasicInfoScreen> {
         decoration: decoration,
         onChanged: (_) => onChanged(),
       ),
+    );
+  }
+
+  Widget _zombieMaxLevelSetting(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final rawValue = widget.levelDef.extraFields['ZombieMaxLevel'];
+    final unlimitedLabel = l10n?.zombieMaxLevelUnlimited ?? 'Unlimited';
+    final isUnlimited = rawValue == null || rawValue == -1;
+    final valueLabel = isUnlimited ? unlimitedLabel : rawValue.toString();
+    // Project imported values onto the slider without changing the JSON value.
+    // The first stop represents the game's -1 (unlimited) setting.
+    final sliderValue = !isUnlimited && rawValue is num && rawValue.isFinite
+        ? rawValue.toDouble().clamp(0.0, 10.0)
+        : 0.0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '${l10n?.zombieMaxLevel ?? 'Initial zombie level cap (ZombieMaxLevel)'}: '
+          '$valueLabel',
+          key: const ValueKey('basicInfoZombieMaxLevelValue'),
+        ),
+        Slider(
+          key: const ValueKey('basicInfoZombieMaxLevelSlider'),
+          value: sliderValue,
+          min: 0,
+          max: 10,
+          divisions: 10,
+          label: valueLabel,
+          semanticFormatterCallback: (value) {
+            if (value == sliderValue) return valueLabel;
+            return value.round() == 0 ? unlimitedLabel : '${value.round()}';
+          },
+          onChanged: (value) {
+            setState(() {
+              final selectedLevel = value.round();
+              widget.levelDef.extraFields['ZombieMaxLevel'] = selectedLevel == 0
+                  ? -1
+                  : selectedLevel;
+              _sync();
+            });
+          },
+        ),
+      ],
     );
   }
 
@@ -466,7 +517,17 @@ class _BasicInfoScreenState extends State<BasicInfoScreen> {
                             'name, description, and starting sun. The level '
                             'description appears as white subtitle text during the '
                             'transition into the level. Starting sun is the amount '
-                            "available before the account's sun upgrade is applied.",
+                            "available before the account's sun upgrade is applied.\n"
+                            'The initial zombie level cap (ZombieMaxLevel) limits '
+                            "zombies' levels when they spawn. Zombies that spawn "
+                            'above the specified level are lowered to that level. '
+                            'This cap takes precedence over other zombie level '
+                            'settings, such as the level limit in the Moon Expert '
+                            'module and the levels assigned to zombies spawned by '
+                            '#feastivuscaketank, but does not affect changes '
+                            "to zombies' levels or attack and defense stats after "
+                            'they spawn. For example, the Upgrade Saisen Box can '
+                            "still raise zombies' levels above this cap.",
                   ),
                   HelpSectionData(
                     title: l10n?.sceneSettingsSection ?? 'Scene settings',
@@ -550,11 +611,14 @@ class _BasicInfoScreenState extends State<BasicInfoScreen> {
                     _rectangularTextField(
                       context,
                       controller: _descCtrl,
+                      fieldKey: const ValueKey('basicInfoDescription'),
                       label:
                           '${l10n?.description ?? 'Description'} (Description)',
                       maxLines: 2,
                       onChanged: _sync,
                     ),
+                    const SizedBox(height: 16),
+                    _zombieMaxLevelSetting(context),
                   ],
                 ),
               ),
@@ -735,18 +799,18 @@ class _BasicInfoScreenState extends State<BasicInfoScreen> {
                   builder: (context, decoration) =>
                       DropdownButtonFormField<String>(
                         isExpanded: true,
-                        initialValue: _lootOptions.contains(def.loot)
-                            ? def.loot
-                            : _lootOptions.first,
+                        initialValue: def.loot,
                         decoration: decoration,
-                        items: _lootOptions
-                            .map(
-                              (e) => DropdownMenuItem(
-                                value: e,
-                                child: Text(_lootOptionLabel(l10n, e)),
-                              ),
-                            )
-                            .toList(),
+                        items: [
+                          for (final code in [
+                            ..._lootOptions,
+                            if (!_lootOptions.contains(def.loot)) def.loot,
+                          ])
+                            DropdownMenuItem(
+                              value: code,
+                              child: Text(_lootOptionLabel(l10n, code)),
+                            ),
+                        ],
                         onChanged: (v) {
                           if (v != null) {
                             setState(() {
@@ -773,19 +837,19 @@ class _BasicInfoScreenState extends State<BasicInfoScreen> {
                   builder: (context, decoration) =>
                       DropdownButtonFormField<String>(
                         isExpanded: true,
-                        initialValue:
-                            _victoryOptions.contains(def.victoryModule)
-                            ? def.victoryModule
-                            : _victoryOptions.first,
+                        initialValue: def.victoryModule,
                         decoration: decoration,
-                        items: _victoryOptions
-                            .map(
-                              (e) => DropdownMenuItem(
-                                value: e,
-                                child: Text(_victoryOptionLabel(l10n, e)),
-                              ),
-                            )
-                            .toList(),
+                        items: [
+                          for (final code in [
+                            ..._victoryOptions,
+                            if (!_victoryOptions.contains(def.victoryModule))
+                              def.victoryModule,
+                          ])
+                            DropdownMenuItem(
+                              value: code,
+                              child: Text(_victoryOptionLabel(l10n, code)),
+                            ),
+                        ],
                         onChanged: (v) {
                           if (v != null) {
                             setState(() {

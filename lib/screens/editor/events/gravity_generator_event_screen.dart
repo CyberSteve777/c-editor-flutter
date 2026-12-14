@@ -10,6 +10,7 @@ import 'package:c_editor/screens/select/plant_selection_screen.dart';
 import 'package:c_editor/screens/select/zombie_selection_screen.dart';
 import 'package:c_editor/widgets/asset_image.dart';
 import 'package:c_editor/widgets/editor_components.dart';
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:c_editor/widgets/editor_object_alias.dart';
 import 'package:c_editor/widgets/gravity_range_preview.dart';
 
@@ -38,6 +39,8 @@ class _GravityGeneratorEventScreenState
   late String _alias;
   late PvzObject _object;
   late GravityGeneratorWaveActionPropsData _data;
+  late Map<String, dynamic> _rangeValues;
+  late Map<String, dynamic> _targetValues;
   final _controllers = <String, TextEditingController>{};
   final _fieldKeys = <String, GlobalKey>{};
 
@@ -57,9 +60,30 @@ class _GravityGeneratorEventScreenState
     if (!widget.levelFile.objects.contains(_object)) {
       widget.levelFile.objects.add(_object);
     }
-    _data = GravityGeneratorWaveActionPropsData.fromJson(
-      Map<String, dynamic>.from(_object.objData as Map),
-    );
+    final original = Map<String, dynamic>.from(_object.objData as Map);
+    final range = original['Range'];
+    final target = original['TargetGrid'];
+    Map<String, dynamic> previewCoordinates(Map values) => {
+      for (final entry in values.entries)
+        entry.key.toString(): entry.value is num
+            ? (entry.value as num).toInt()
+            : entry.value,
+    };
+    // Coordinates use integer models for drawing. Keep the actual edited JSON
+    // separate so fractional inputs and unknown coordinate fields survive.
+    _data = GravityGeneratorWaveActionPropsData.fromJson({
+      ...original,
+      if (range is Map) 'Range': previewCoordinates(range),
+      if (target is Map) 'TargetGrid': previewCoordinates(target),
+    });
+    _rangeValues = {
+      ..._data.range.toJson(),
+      if (range is Map) ...Map<String, dynamic>.from(range),
+    };
+    _targetValues = {
+      ...?_data.targetGrid?.toJson(),
+      if (target is Map) ...Map<String, dynamic>.from(target),
+    };
   }
 
   @override
@@ -71,7 +95,12 @@ class _GravityGeneratorEventScreenState
   }
 
   void _sync() {
-    _object.objData = _data.toJson();
+    _object.objData = {
+      ..._data.toJson(),
+      'Range': Map<String, dynamic>.from(_rangeValues),
+      if (_data.targetGrid != null)
+        'TargetGrid': Map<String, dynamic>.from(_targetValues),
+    };
     widget.onChanged();
     setState(() {});
   }
@@ -127,16 +156,23 @@ class _GravityGeneratorEventScreenState
       builder: (context, decoration) => TextField(
         key: ValueKey('gravity-$key'),
         controller: controller,
-        decoration: decoration,
+        decoration: decoration.copyWith(
+          errorText: validateEditorNumber(
+            context,
+            controller.text,
+            integer: integer,
+            min: signed ? null : minimum,
+          ),
+          errorMaxLines: 3,
+        ),
         keyboardType: TextInputType.numberWithOptions(
           decimal: !integer,
           signed: signed,
         ),
         onChanged: (text) {
-          final parsed = integer ? int.tryParse(text) : num.tryParse(text);
-          if (parsed == null ||
-              !parsed.isFinite ||
-              (!signed && parsed < minimum)) {
+          final parsed = parseEditorNumber(text);
+          if (parsed == null) {
+            setState(() {});
             return;
           }
           change(parsed);
@@ -373,7 +409,11 @@ class _GravityGeneratorEventScreenState
                 },
                 (v) {
                   _data.targetType = v;
-                  if (v == 'grid') _data.targetGrid ??= TileLocationData();
+                  if (v == 'grid') {
+                    _data.targetGrid ??= TileLocationData();
+                    _targetValues.putIfAbsent('mX', () => _data.targetGrid!.mx);
+                    _targetValues.putIfAbsent('mY', () => _data.targetGrid!.my);
+                  }
                 },
               ),
               _fieldRows([parameter('ActivationDelay'), parameter('Duration')]),
@@ -394,6 +434,7 @@ class _GravityGeneratorEventScreenState
                 cols: cols,
                 onTargetChanged: (col, row) {
                   _data.targetGrid = TileLocationData(mx: col, my: row);
+                  _targetValues.addAll({'mX': col, 'mY': row});
                   _controllers['TargetX']?.text = '$col';
                   _controllers['TargetY']?.text = '$row';
                   _sync();
@@ -408,18 +449,22 @@ class _GravityGeneratorEventScreenState
                   _number(
                     'TargetX',
                     l10n.gravityTargetX,
-                    _data.targetGrid?.mx ?? 0,
-                    (n) => (_data.targetGrid ??= TileLocationData()).mx = n
-                        .toInt(),
+                    _targetValues['mX'] as num? ?? 0,
+                    (n) {
+                      _targetValues['mX'] = n;
+                      (_data.targetGrid ??= TileLocationData()).mx = n.toInt();
+                    },
                     integer: true,
                     signed: true,
                   ),
                   _number(
                     'TargetY',
                     l10n.gravityTargetY,
-                    _data.targetGrid?.my ?? 0,
-                    (n) => (_data.targetGrid ??= TileLocationData()).my = n
-                        .toInt(),
+                    _targetValues['mY'] as num? ?? 0,
+                    (n) {
+                      _targetValues['mY'] = n;
+                      (_data.targetGrid ??= TileLocationData()).my = n.toInt();
+                    },
                     integer: true,
                     signed: true,
                   ),
@@ -428,32 +473,44 @@ class _GravityGeneratorEventScreenState
                 _number(
                   'RangeX',
                   l10n.gravityRangeX,
-                  _data.range.mX,
-                  (n) => _data.range.mX = n.toInt(),
+                  _rangeValues['mX'] as num? ?? _data.range.mX,
+                  (n) {
+                    _rangeValues['mX'] = n;
+                    _data.range.mX = n.toInt();
+                  },
                   integer: true,
                   signed: true,
                 ),
                 _number(
                   'RangeY',
                   l10n.gravityRangeY,
-                  _data.range.mY,
-                  (n) => _data.range.mY = n.toInt(),
+                  _rangeValues['mY'] as num? ?? _data.range.mY,
+                  (n) {
+                    _rangeValues['mY'] = n;
+                    _data.range.mY = n.toInt();
+                  },
                   integer: true,
                   signed: true,
                 ),
                 _number(
                   'RangeWidth',
                   l10n.gravityRangeWidth,
-                  _data.range.mWidth,
-                  (n) => _data.range.mWidth = n.toInt(),
+                  _rangeValues['mWidth'] as num? ?? _data.range.mWidth,
+                  (n) {
+                    _rangeValues['mWidth'] = n;
+                    _data.range.mWidth = n.toInt();
+                  },
                   integer: true,
                   minimum: 1,
                 ),
                 _number(
                   'RangeHeight',
                   l10n.gravityRangeHeight,
-                  _data.range.mHeight,
-                  (n) => _data.range.mHeight = n.toInt(),
+                  _rangeValues['mHeight'] as num? ?? _data.range.mHeight,
+                  (n) {
+                    _rangeValues['mHeight'] = n;
+                    _data.range.mHeight = n.toInt();
+                  },
                   integer: true,
                   minimum: 1,
                 ),

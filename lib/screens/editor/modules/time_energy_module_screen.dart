@@ -8,10 +8,10 @@ import 'package:c_editor/l10n/app_localizations.dart';
 import 'package:c_editor/screens/editor/modules/time_energy_trajectory_screen.dart';
 import 'package:c_editor/widgets/asset_image.dart';
 import 'package:c_editor/widgets/editor_components.dart';
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:c_editor/widgets/editor_object_alias.dart';
 import 'package:c_editor/widgets/portal_type_selector.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 class TimeEnergyModuleScreen extends StatefulWidget {
   const TimeEnergyModuleScreen({
@@ -257,17 +257,28 @@ class _TimeEnergyModuleScreenState extends State<TimeEnergyModuleScreen> {
               padding: const EdgeInsets.all(16),
               child: EditorResponsiveInputField(
                 label: l10n.timeEnergyValueMax,
-                decoration: const InputDecoration(border: OutlineInputBorder()),
-                builder: (context, decoration) => TextField(
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  errorMaxLines: 3,
+                ),
+                builder: (context, decoration) => TextFormField(
                   key: const ValueKey('timeEnergyValueMax'),
                   controller: _maxController,
                   decoration: decoration,
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
+                    signed: true,
+                  ),
+                  autovalidateMode: AutovalidateMode.always,
+                  validator: (text) => validateEditorNumber(
+                    context,
+                    text,
+                    min: 0,
+                    minExclusive: true,
                   ),
                   onChanged: (text) {
-                    final value = num.tryParse(text);
-                    if (value == null || !value.isFinite || value <= 0) return;
+                    final value = parseEditorNumber(text);
+                    if (value == null) return;
                     _data.maxValue = value;
                     _sync();
                   },
@@ -455,7 +466,7 @@ class _TimeEnergyTriggerCardState extends State<_TimeEnergyTriggerCard> {
   late final _min = TextEditingController(text: '${widget.trigger.rangeMin}');
   late final _max = TextEditingController(text: '${widget.trigger.rangeMax}');
   late final _dragColumns = TextEditingController(
-    text: '${widget.trigger.dragColumns}',
+    text: '${widget.trigger.dragColumnsValue}',
   );
   bool _rangeError = false;
 
@@ -468,21 +479,19 @@ class _TimeEnergyTriggerCardState extends State<_TimeEnergyTriggerCard> {
     super.dispose();
   }
 
-  void _updateRange(String _) {
-    final min = num.tryParse(_min.text);
-    final max = num.tryParse(_max.text);
-    if (min == null ||
-        max == null ||
-        !min.isFinite ||
-        !max.isFinite ||
-        min < 0 ||
-        max > 1 ||
-        min > max) {
-      setState(() => _rangeError = true);
-      return;
+  void _updateRange(String text, {required bool minimum}) {
+    final min = parseEditorNumber(_min.text);
+    final max = parseEditorNumber(_max.text);
+    final invalid =
+        min == null || max == null || min < 0 || max > 1 || min > max;
+    setState(() => _rangeError = invalid);
+    final value = parseEditorNumber(text);
+    if (value == null) return;
+    if (minimum) {
+      widget.trigger.rangeMin = value;
+    } else {
+      widget.trigger.rangeMax = value;
     }
-    setState(() => _rangeError = false);
-    widget.trigger.setRange(min, max);
     widget.onChanged();
   }
 
@@ -492,20 +501,30 @@ class _TimeEnergyTriggerCardState extends State<_TimeEnergyTriggerCard> {
     required TextEditingController controller,
     required ValueChanged<String> onChanged,
     bool integer = false,
+    num? max,
   }) => EditorResponsiveInputField(
     label: label,
     decoration: const InputDecoration(
       border: OutlineInputBorder(),
       isDense: true,
+      errorMaxLines: 3,
     ),
-    builder: (context, decoration) => TextField(
+    builder: (context, decoration) => TextFormField(
       key: ValueKey('timeEnergy${widget.index}_$key'),
       controller: controller,
       decoration: decoration,
-      keyboardType: TextInputType.numberWithOptions(decimal: !integer),
-      inputFormatters: integer
-          ? [FilteringTextInputFormatter.digitsOnly]
-          : null,
+      keyboardType: TextInputType.numberWithOptions(
+        decimal: !integer,
+        signed: true,
+      ),
+      autovalidateMode: AutovalidateMode.always,
+      validator: (text) => validateEditorNumber(
+        context,
+        text,
+        integer: integer,
+        min: 0,
+        max: max,
+      ),
       onChanged: onChanged,
     ),
   );
@@ -718,8 +737,8 @@ class _TimeEnergyTriggerCardState extends State<_TimeEnergyTriggerCard> {
               label: l10n.timeEnergyTriggerCooldown,
               controller: _cooldown,
               onChanged: (text) {
-                final value = num.tryParse(text);
-                if (value == null || !value.isFinite || value < 0) return;
+                final value = parseEditorNumber(text);
+                if (value == null) return;
                 trigger.cooldown = value;
                 widget.onChanged();
               },
@@ -731,13 +750,15 @@ class _TimeEnergyTriggerCardState extends State<_TimeEnergyTriggerCard> {
                   key: 'rangeMin',
                   label: l10n.timeEnergyTriggerRangeMin,
                   controller: _min,
-                  onChanged: _updateRange,
+                  max: 1,
+                  onChanged: (text) => _updateRange(text, minimum: true),
                 ),
                 _field(
                   key: 'rangeMax',
                   label: l10n.timeEnergyTriggerRangeMax,
                   controller: _max,
-                  onChanged: _updateRange,
+                  max: 1,
+                  onChanged: (text) => _updateRange(text, minimum: false),
                 ),
               ],
             ),
@@ -766,8 +787,8 @@ class _TimeEnergyTriggerCardState extends State<_TimeEnergyTriggerCard> {
                 controller: _dragColumns,
                 integer: true,
                 onChanged: (text) {
-                  final value = int.tryParse(text);
-                  if (value == null || value < 0) return;
+                  final value = parseEditorNumber(text);
+                  if (value == null) return;
                   trigger.dragColumns = value;
                   widget.onChanged();
                 },

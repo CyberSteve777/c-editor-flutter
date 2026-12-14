@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:c_editor/data/pvz_models.dart';
@@ -92,12 +93,16 @@ class _AirbubbleWaveEventScreenState extends State<AirbubbleWaveEventScreen> {
         hintText: hintText,
       ),
       builder: (context, decoration) => TextFormField(
+        autovalidateMode: AutovalidateMode.always,
+        validator: (text) =>
+            validateEditorNumber(context, text, integer: true, min: 0),
+
         initialValue: value.toString(),
         decoration: decoration,
         keyboardType: TextInputType.number,
         onChanged: (v) {
           final n = int.tryParse(v);
-          if (n != null && n >= 0) {
+          if (n != null && n.isFinite) {
             onParsed(n);
           }
         },
@@ -118,12 +123,15 @@ class _AirbubbleWaveEventScreenState extends State<AirbubbleWaveEventScreen> {
         hintText: hintText,
       ),
       builder: (context, decoration) => TextFormField(
+        autovalidateMode: AutovalidateMode.always,
+        validator: (text) => validateEditorNumber(context, text, min: 0),
+
         initialValue: value.toString(),
         decoration: decoration,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         onChanged: (v) {
           final n = double.tryParse(v);
-          if (n != null && n >= 0) {
+          if (n != null && n.isFinite) {
             onParsed(n);
           }
         },

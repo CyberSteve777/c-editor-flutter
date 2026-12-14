@@ -4,6 +4,7 @@ import 'package:c_editor/l10n/app_localizations.dart';
 import 'package:c_editor/theme/app_theme.dart' show pvzCyanDark, pvzCyanLight;
 import 'package:c_editor/widgets/editor_components.dart';
 import 'package:c_editor/widgets/editor_object_alias.dart';
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 
 class StartingPlantfoodModuleScreen extends StatefulWidget {
   const StartingPlantfoodModuleScreen({
@@ -72,7 +73,6 @@ class _StartingPlantfoodModuleScreenState
     super.dispose();
   }
 
-
   void _handleAliasChanged(String newAlias) {
     renameLevelObjectAlias(
       levelFile: widget.levelFile,
@@ -135,7 +135,7 @@ class _StartingPlantfoodModuleScreenState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-ModuleAliasInputField(
+            ModuleAliasInputField(
               rtid: widget.rtid,
               alias: _alias,
               levelFile: widget.levelFile,
@@ -149,7 +149,8 @@ ModuleAliasInputField(
               style: const TextStyle(fontSize: 16),
             ),
             const SizedBox(height: 8),
-            TextField(
+            TextFormField(
+              key: const ValueKey('startingPlantfoodOverride'),
               controller: _pfController,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
@@ -158,11 +159,19 @@ ModuleAliasInputField(
                     l10n?.enterStartingPlantfoodHint ??
                     'Enter starting plantfood (0+)',
               ),
+              autovalidateMode: AutovalidateMode.always,
+              validator: (text) => validateEditorNumber(
+                context,
+                text,
+                integer: true,
+                min: 0,
+                max: 999,
+              ),
               onChanged: (value) {
-                final parsed =
-                    int.tryParse(value) ?? _data.startingPlantfoodOverride;
+                final parsed = int.tryParse(value);
+                if (parsed == null) return;
                 setState(() {
-                  _data.startingPlantfoodOverride = parsed.clamp(0, 999);
+                  _data.startingPlantfoodOverride = parsed;
                   _save();
                 });
               },

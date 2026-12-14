@@ -343,6 +343,7 @@ class _InitialZombieEntryScreenState extends State<InitialZombieEntryScreen> {
                             gridCols: _gridCols,
                             showCoordinates: false,
                             onCopy: () => _copyPlacement(p),
+                            onDelete: () => _deletePlacement(p),
                             onTap: () {
                               setState(() {
                                 _selectedX = p.gridX;
@@ -380,6 +381,7 @@ class _InitialZombieEntryScreenState extends State<InitialZombieEntryScreen> {
                                 gridCols: _gridCols,
                                 showCoordinates: true,
                                 onCopy: () => _copyPlacement(p),
+                                onDelete: () => _deletePlacement(p),
                                 onTap: () {
                                   setState(() {
                                     _selectedX = p.gridX;
@@ -509,10 +511,6 @@ class _InitialZombieEntryScreenState extends State<InitialZombieEntryScreen> {
         _updatePlacement(placement, updated);
         setState(() => _editingPlacement = null);
       },
-      onDelete: () {
-        _deletePlacement(placement);
-        setState(() => _editingPlacement = null);
-      },
       onCancel: () => setState(() => _editingPlacement = null),
     );
   }
@@ -553,6 +551,7 @@ class _InitialZombieCard extends StatelessWidget {
     required this.showCoordinates,
     required this.onTap,
     required this.onCopy,
+    required this.onDelete,
   });
 
   final InitialZombieData item;
@@ -561,6 +560,7 @@ class _InitialZombieCard extends StatelessWidget {
   final bool showCoordinates;
   final VoidCallback onTap;
   final VoidCallback onCopy;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -583,6 +583,7 @@ class _InitialZombieCard extends StatelessWidget {
           width: EditorItemCardLayout.cardWidth(context),
           child: EditorItemCardBody(
             onCopy: onCopy,
+            onDelete: onDelete,
             icon: ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: AssetImageWidget(
@@ -661,13 +662,11 @@ class _InitialZombieEditDialog extends StatefulWidget {
   const _InitialZombieEditDialog({
     required this.placement,
     required this.onSave,
-    required this.onDelete,
     required this.onCancel,
   });
 
   final InitialZombieData placement;
   final void Function(InitialZombieData) onSave;
-  final VoidCallback onDelete;
   final VoidCallback onCancel;
 
   @override
@@ -764,13 +763,7 @@ class _InitialZombieEditDialogState extends State<_InitialZombieEditDialog> {
                         DropdownButtonFormField<String>(
                           itemHeight: null,
                           isExpanded: true,
-                          initialValue:
-                              InitialZombieEntryScreen.presetConditionIds
-                                  .contains(_condition)
-                              ? _condition
-                              : InitialZombieEntryScreen
-                                    .presetConditionIds
-                                    .first,
+                          initialValue: _condition,
                           decoration: decoration,
                           items: [
                             for (final id
@@ -779,6 +772,17 @@ class _InitialZombieEditDialogState extends State<_InitialZombieEditDialog> {
                                 value: id,
                                 child: Text(
                                   ConditionL10n.zombieLabel(context, id),
+                                ),
+                              ),
+                            if (!InitialZombieEntryScreen.presetConditionIds
+                                .contains(_condition))
+                              DropdownMenuItem(
+                                value: _condition,
+                                child: Text(
+                                  ConditionL10n.zombieLabel(
+                                    context,
+                                    _condition,
+                                  ),
                                 ),
                               ),
                           ],
@@ -802,15 +806,6 @@ class _InitialZombieEditDialogState extends State<_InitialZombieEditDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () {
-            widget.onDelete();
-          },
-          style: TextButton.styleFrom(
-            foregroundColor: Theme.of(context).colorScheme.error,
-          ),
-          child: Text(AppLocalizations.of(context)?.delete ?? 'Delete'),
-        ),
         TextButton(
           onPressed: widget.onCancel,
           child: Text(AppLocalizations.of(context)?.cancel ?? 'Cancel'),

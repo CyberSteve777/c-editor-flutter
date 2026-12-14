@@ -1291,7 +1291,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get levelBasicInfoHelpBasicInfoBody =>
-      'Here you can define basic information such as the level name, description, and starting sun. The level description appears as white subtitle text during the transition into the level. Starting sun is the amount available before the account\'s sun upgrade is applied.';
+      'Here you can define basic information such as the level name, description, and starting sun. The level description appears as white subtitle text during the transition into the level. Starting sun is the amount available before the account\'s sun upgrade is applied.\nThe initial zombie level cap (ZombieMaxLevel) limits zombies\' levels when they spawn. Zombies that spawn above the specified level are lowered to that level. This cap takes precedence over other zombie level settings, such as the level limit in the Moon Expert module and the levels assigned to zombies spawned by #feastivuscaketank, but does not affect changes to zombies\' levels or attack and defense stats after they spawn. For example, the Upgrade Saisen Box can still raise zombies\' levels above this cap.';
 
   @override
   String get levelBasicInfoHelpSceneBody =>
@@ -2214,6 +2214,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startingPlantfood => 'Starting Plant Food';
+
+  @override
+  String get zombieMaxLevel => 'Initial zombie level cap (ZombieMaxLevel)';
+
+  @override
+  String get overviewZombieMaxLevel => 'Initial zombie level cap';
+
+  @override
+  String get zombieMaxLevelUnlimited => 'Unlimited';
 
   @override
   String get stageModule => 'Lawn module';
@@ -3893,7 +3902,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speed => 'Movement speed (Speed)';
 
   @override
-  String get speedVariance => 'Speed variance (Variance)';
+  String get speedVariance => 'Speed variance (SpeedVariance)';
 
   @override
   String get eatDPS => 'Bite damage per second (EatDPS)';
@@ -4028,14 +4037,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get zombieArmorFlagNone => 'No flags';
 
   @override
-  String get zombieArmorFlagVisibleOnDestroy => 'Visible when destroyed';
+  String get zombieArmorFlagVisibleOnDestroy =>
+      'Remains visible after destruction';
 
   @override
   String get zombieArmorLayers => 'Armor layers (ArmorLayers)';
 
   @override
   String get zombieArmorLayersHint =>
-      'Enter one existing layer name from the zombie’s animation per line. Names must match exactly.';
+      'Order the layers from intact appearance to light damage and then heavy damage.';
+
+  @override
+  String get zombieArmorImportLayers => 'Import armor layers';
+
+  @override
+  String get zombieArmorImportLayersFromArmor => 'Import from armor';
+
+  @override
+  String get zombieArmorImportLayersConfirmTitle => 'Add layers from armor?';
+
+  @override
+  String zombieArmorImportLayersConfirmMessage(String armorName) {
+    return 'The following layers will be added from “$armorName”.';
+  }
+
+  @override
+  String zombieArmorImportLayersConfirmSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count layers are already in the list and will be skipped.',
+      one: '1 layer is already in the list and will be skipped.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get zombieArmorImportLayerIndividually => 'Import individual layers';
+
+  @override
+  String get zombieArmorNoLayers => 'No layers in the list';
+
+  @override
+  String get zombieArmorSearchLayers => 'Search layers';
+
+  @override
+  String get zombieArmorNoLayersFound => 'No layers found to import';
+
+  @override
+  String get zombieArmorManualLayer => 'Enter a layer name manually';
+
+  @override
+  String get zombieArmorSearchLayerArmor => 'Search armor';
 
   @override
   String get zombieArmorLayerHealth =>
@@ -4043,7 +4096,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get zombieArmorLayerHealthHint =>
-      'Enter one health threshold per line. When the armor’s remaining health falls **below** a threshold, it switches to the next layer. For example, enter two thresholds for three layers, or leave the field empty if there is only one layer.\nChanging the armor’s base health does not update its thresholds automatically. Damage stages still use the original values.';
+      'Enter one health threshold per line. When the armor’s remaining health falls below a threshold, it switches to the next layer. For example, enter two thresholds for three layers, or leave the field empty if there is only one layer.\nChanging the armor’s base health does not update its thresholds automatically. Damage stages still use the original values.';
 
   @override
   String get zombieArmorSharedEdit =>
@@ -4059,6 +4112,38 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get zombieArmorFlagLost =>
       'Map matching rules prevent this zombie’s flag texture from displaying correctly after a cone or bucket is added.';
+
+  @override
+  String get zombieArmorCosmicEnergyShieldWarning =>
+      'Cosmic energy shield absorbs damage when added directly as extra armor, but its shield effect stays hidden. Zombot Battlecruiser 5000’s shield-granting action triggers the effect.';
+
+  @override
+  String get zombieArmorMissingInitialLayerTitle =>
+      'Missing intact appearance layers';
+
+  @override
+  String get zombieArmorMissingInitialLayer =>
+      'This zombie’s animation assets lack the layers listed below. The armor may display incorrectly.';
+
+  @override
+  String get zombieArmorMissingDamageLayerTitle =>
+      'Missing damaged appearance layers';
+
+  @override
+  String get zombieArmorMissingDamageLayer =>
+      'This zombie’s animation assets lack the layers listed below. The armor may display incorrectly after taking damage.';
+
+  @override
+  String get zombieArmorAnimationUnverifiedTitle =>
+      'Animation absent from catalog or version mismatch';
+
+  @override
+  String get zombieArmorAnimationUnverified =>
+      'The catalog has no layer data for this zombie’s animation assets, so armor display could not be verified.';
+
+  @override
+  String get zombieArmorHelmetLayersUnverified =>
+      'Layer rules for this helmet are unavailable for the current zombie’s animation, so its appearance cannot be verified.';
 
   @override
   String get sizeType => 'Zombie Size (SizeType)';
@@ -4079,14 +4164,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get zombieSizeLarge => 'Large';
 
   @override
-  String get disableDropFractions => 'Disable corpse HP (headDropFraction)';
+  String get disableDropFractions => 'Disable corpse HP (HeadDropFraction)';
 
   @override
   String get immuneToKnockback => 'Immune to knockback (CanBeLaunchedByPlants)';
 
   @override
   String get showHealthBarOnDamage =>
-      'Show health bar on damage (EnableShowHealthBar)';
+      'Show health bar on damage (EnableShowHealthBarByDamage)';
 
   @override
   String get drawHealthBarTime =>
@@ -4277,7 +4362,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get customZombieHelpArmorBody =>
-      'You can equip a zombie with a helmet and additional armor and adjust their settings separately. Helmet (Helm) controls basic armor such as cones and buckets. Additional armor (ZombieArmorProps) adds special equipment such as newspapers, balloons, and pogo sticks. A zombie can wear both at once.\nThe helmet usually takes normal damage first, followed by additional armor in list order. Any remaining damage reduces the zombie’s own health. Equipment with the “Pass incoming damage through (passdamage)” flag passes incoming damage onward even when it has a health value. For example, a pogo stick has 1000 base health and passes incoming damage through in full.\nFor armor to display correctly, the zombie’s animation assets must contain the matching layers, and the zombie must support displaying that armor. For example, Mummy Zombie, Conehead Mummy, and Buckethead Mummy share the same animation assets, so a Mummy Zombie can display a cone or a bucket when equipped with one.\nA zombie’s own behavior determines its special actions and abilities. For example, Pogo Zombie jumps because of its behavior. A regular zombie equipped with a pogo stick keeps its usual movement.';
+      'You can equip a zombie with a helmet and additional armor and adjust their settings separately. Helmet (Helm) controls basic armor such as cones and buckets. Additional armor (ZombieArmorProps) adds special equipment such as newspapers, balloons, and pogo sticks. A zombie can wear both at once.\nThe helmet usually takes normal damage first, followed by additional armor in list order. Any remaining damage reduces the zombie’s own health. Armor with the “Pass incoming damage through (passdamage)” flag does not block damage. For example, a pogo stick has 1000 base health but does not absorb an additional 1000 damage for the zombie.\nFor armor to display correctly, the zombie’s animation assets must contain the matching layers, and the zombie must support displaying that armor. For example, Basic Zombie, Conehead Zombie, and Buckethead Zombie share the same animation assets, so Basic Zombie can display a cone or a bucket when equipped with one.\nArmor shows or hides the selected animation layers. If you use a layer from the zombie’s body or accessories as an armor layer, that body part or accessory may disappear when the armor is equipped, takes damage, or is destroyed.\nA zombie’s own behavior determines its special actions and abilities. Equipping armor alone does not grant it another zombie’s special abilities. For example, adding a pogo stick to a regular zombie does not give it Pogo Zombie’s jumping ability.';
 
   @override
   String get customZombieHelpHit => 'Hit/position';
@@ -4764,7 +4849,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fishPropHitpoints => 'Health (Hitpoints)';
 
   @override
-  String get fishPropHitPoints => 'Health (Hitpoints)';
+  String get fishPropHitPoints => 'Health (HitPoints)';
 
   @override
   String get fishPropHitRect => 'Hitbox (HitRect)';
@@ -4776,7 +4861,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fishPropScareRect => 'Scare area (ScareRect)';
 
   @override
-  String get fishPropScarerect => 'Scare area (Sacrerect)';
+  String get fishPropScarerect => 'Scare area (Scarerect)';
 
   @override
   String get fishPropArtCenter => 'Sprite Center (ArtCenter)';
@@ -5969,10 +6054,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get presetPlants => 'Preset plants (PresetPlantList)';
 
   @override
-  String get whiteList => 'White list (WhiteList)';
+  String get whiteList => 'White list (PlantWhiteList)';
 
   @override
-  String get blackList => 'Black list (BlackList)';
+  String get blackList => 'Black list (PlantBlackList)';
 
   @override
   String get chooser => 'Choose Your Seeds (Chooser)';
@@ -9232,7 +9317,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mechanismPlankStartColumn => 'Starting column (mx)';
+  String get mechanismPlankStartColumn => 'Starting column (mX)';
 
   @override
   String get mechanismPlankTrackLength => 'Track length (mWidth)';
@@ -11443,7 +11528,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cannonHelpKills =>
-      'Configure the score multiplier, sound, and caption color and text for defeating a specified number of zombies in one shot. These points are calculated separately from points earned through the Scoring Module and do not count toward score challenges.\nPoints are converted into coins when the level ends. The minimum and maximum coin rewards are configurable, but collecting these coins has no effect when using the Creative Courtyard Module.';
+      'You can configure the score bonus, kill sound, and caption text and color for defeating different numbers of zombies in a single shot. These points are calculated separately from points earned through the Scoring Module and do not count toward score challenges.\nPoints are converted into coins when the level is won. The minimum and maximum coin rewards are configurable, but collecting these coins has no effect when using the Creative Courtyard Module.\nCaption color (MessageColor) can be customized by adjusting the red, green, and blue components. Each value must be an integer from 0 to 255. This color only affects the numbers and text in kill captions, not the floating score for an individual zombie or the total score display. Caption opacity (mAlpha) is controlled by the game\'s fade animations, so changing its value manually has no effect.';
 
   @override
   String get cannonHelpPlantsTitle => 'Plant behavior';
@@ -11579,7 +11664,28 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use Cannons Away Tutorial as the only intro module in the level. Combining it with other intro modules, such as Intro Animation, may crash the level.';
 
   @override
-  String get cannonColorAlpha => 'Alpha';
+  String get cannonColorValueInvalid => 'Enter an integer from 0 to 255';
+
+  @override
+  String get numericInputInvalid => 'Enter a valid number';
+
+  @override
+  String get numericInputIntegerInvalid => 'Enter an integer';
+
+  @override
+  String numericInputAbove(String min) {
+    return 'Enter a value greater than $min';
+  }
+
+  @override
+  String numericInputAtLeast(String min) {
+    return 'Enter a value greater than or equal to $min';
+  }
+
+  @override
+  String numericInputAtMost(String max) {
+    return 'Enter a value less than or equal to $max';
+  }
 
   @override
   String get cannonColorRed => 'Red';

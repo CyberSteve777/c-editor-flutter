@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:c_editor/data/level_parser.dart';
@@ -387,7 +388,15 @@ class _RenaiModuleScreenState extends State<RenaiModuleScreen> {
                                     : EditorFieldHint(
                                         l10n.moduleWaveIndexZeroBasedHint,
                                       ),
-                                builder: (context, decoration) => TextField(
+                                builder: (context, decoration) => TextFormField(
+                                  autovalidateMode: AutovalidateMode.always,
+                                  validator: (text) => validateEditorNumber(
+                                    context,
+                                    text,
+                                    integer: true,
+                                    min: 0,
+                                  ),
+
                                   key: const ValueKey(
                                     'renaiNightStartWaveField',
                                   ),
@@ -396,7 +405,7 @@ class _RenaiModuleScreenState extends State<RenaiModuleScreen> {
                                   decoration: decoration,
                                   onChanged: (v) {
                                     final n = int.tryParse(v);
-                                    if (n != null && n >= 0) {
+                                    if (n != null && n.isFinite) {
                                       _data = RenaiModulePropertiesData(
                                         nightEnabled: _data.nightEnabled,
                                         nightStartWaveNum: n,
@@ -881,14 +890,22 @@ class _StatueCardState extends State<_StatueCard> {
                       helper: l10n == null
                           ? null
                           : EditorFieldHint(l10n.moduleWaveIndexZeroBasedHint),
-                      builder: (context, decoration) => TextField(
+                      builder: (context, decoration) => TextFormField(
+                        autovalidateMode: AutovalidateMode.always,
+                        validator: (text) => validateEditorNumber(
+                          context,
+                          text,
+                          integer: true,
+                          min: 0,
+                        ),
+
                         key: const ValueKey('renaiStatueWaveField'),
                         controller: _waveCtrl,
                         keyboardType: TextInputType.number,
                         decoration: decoration,
                         onChanged: (v) {
                           final n = int.tryParse(v);
-                          if (n != null && n >= 0) {
+                          if (n != null && n.isFinite) {
                             widget.onWaveChanged(n);
                           }
                         },

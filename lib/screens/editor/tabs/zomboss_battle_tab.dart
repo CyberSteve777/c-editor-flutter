@@ -1,5 +1,5 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:c_editor/data/level_parser.dart';
 import 'package:c_editor/data/module_instance_utils.dart';
 import 'package:c_editor/data/pvz_models.dart';
@@ -336,15 +336,23 @@ class _ZombossBattleTabState extends State<ZombossBattleTab> {
 
               isFocused: _startingSunFocus.hasFocus,
             ),
-            builder: (context, decoration) => TextField(
+            builder: (context, decoration) => TextFormField(
+              autovalidateMode: AutovalidateMode.always,
+              validator: (text) => validateEditorNumber(
+                context,
+                text,
+                integer: true,
+                min: 0,
+                max: 9990,
+              ),
+
               controller: _startingSunController,
               focusNode: _startingSunFocus,
               keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
               decoration: decoration,
               onChanged: (text) {
                 final value = int.tryParse(text.trim());
-                if (value != null && value >= 0 && value <= 9990) {
+                if (value != null && value.isFinite) {
                   _data.startingSun = value;
                   _saveData();
                 }

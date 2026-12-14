@@ -319,7 +319,7 @@ void main() {
       final presetRow = find.byKey(
         const ValueKey('preset-resource-0-$longPlantId'),
       );
-      final whiteListHeading = find.text('White list (WhiteList)');
+      final whiteListHeading = find.text('White list (PlantWhiteList)');
       expect(presetRow, findsOneWidget);
       expect(whiteListHeading, findsOneWidget);
       expect(
@@ -1002,7 +1002,10 @@ void main() {
       find.byKey(const ValueKey('tunnelTileStylePresetField')),
     );
     final interval = tester.widget<TextField>(
-      find.byKey(const ValueKey('tunnelSequenceIntervalField')),
+      find.descendant(
+        of: find.byKey(const ValueKey('tunnelSequenceIntervalField')),
+        matching: find.byType(TextField),
+      ),
     );
     expect(preset.decoration.filled, isFalse);
     expect(interval.decoration?.filled, isFalse);

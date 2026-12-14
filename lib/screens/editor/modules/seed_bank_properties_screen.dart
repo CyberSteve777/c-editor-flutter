@@ -391,7 +391,7 @@ class _SeedBankPropertiesScreenState extends State<SeedBankPropertiesScreen> {
                 ),
                 const SizedBox(height: 16),
                 _ResourceListEditor(
-                  title: l10n?.whiteList ?? 'White list (WhiteList)',
+                  title: l10n?.whiteList ?? 'White list (PlantWhiteList)',
                   description:
                       l10n?.whiteListDescription ??
                       'Only these plants allowed (empty = no limit)',
@@ -403,7 +403,7 @@ class _SeedBankPropertiesScreenState extends State<SeedBankPropertiesScreen> {
                 ),
                 const SizedBox(height: 16),
                 _ResourceListEditor(
-                  title: l10n?.blackList ?? 'Black list (BlackList)',
+                  title: l10n?.blackList ?? 'Black list (PlantBlackList)',
                   description:
                       l10n?.blackListDescription ??
                       'These plants are forbidden',

@@ -64,7 +64,7 @@ class _RailcartPropertiesScreenState extends State<RailcartPropertiesScreen> {
       'railcart_worldcup' => l10n?.railcartWorldcup ?? 'World Cup',
       _ => codename,
     };
-    return '$name ($codename)';
+    return name == codename ? codename : '$name ($codename)';
   }
 
   @override
@@ -314,21 +314,24 @@ class _RailcartPropertiesScreenState extends State<RailcartPropertiesScreen> {
                             itemHeight: null,
                             isExpanded: true,
                             key: ValueKey(_data.railcartType),
-                            initialValue:
-                                _cartTypeOptions.contains(_data.railcartType)
-                                ? _data.railcartType
-                                : _cartTypeOptions.first,
+                            initialValue: _data.railcartType,
                             decoration: decoration,
-                            items: _cartTypeOptions
-                                .map(
-                                  (e) => DropdownMenuItem(
-                                    value: e,
-                                    child: Text(
-                                      _railcartDisplayName(context, e),
-                                    ),
+                            items: [
+                              if (!_cartTypeOptions.contains(
+                                _data.railcartType,
+                              ))
+                                DropdownMenuItem(
+                                  value: _data.railcartType,
+                                  child: Text(_data.railcartType),
+                                ),
+                              for (final type in _cartTypeOptions)
+                                DropdownMenuItem(
+                                  value: type,
+                                  child: Text(
+                                    _railcartDisplayName(context, type),
                                   ),
-                                )
-                                .toList(),
+                                ),
+                            ],
                             onChanged: (v) {
                               if (v != null) {
                                 _data = RailcartPropertiesData(

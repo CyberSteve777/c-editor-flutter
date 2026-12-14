@@ -436,21 +436,22 @@ class _PickupCollectableTutorialScreenState
     Color appBarColor,
     AppLocalizations? l10n,
   ) {
-    // final currentLabel = _lootLabel(_data.lootType, l10n);
     return DropdownButtonFormField<String>(
       isExpanded: true,
-      initialValue: _lootTypes.any((e) => e.value == _data.lootType)
-          ? _data.lootType
-          : _lootTypes.first.value,
+      initialValue: _data.lootType,
       decoration: editorInputDecoration(context, focusColor: appBarColor),
-      items: _lootTypes
-          .map(
-            (e) => DropdownMenuItem(
-              value: e.value,
-              child: Text(_lootLabel(e.value, l10n)),
-            ),
-          )
-          .toList(),
+      items: [
+        for (final option in _lootTypes)
+          DropdownMenuItem(
+            value: option.value,
+            child: Text(_lootLabel(option.value, l10n)),
+          ),
+        if (!_lootTypes.any((e) => e.value == _data.lootType))
+          DropdownMenuItem(
+            value: _data.lootType,
+            child: Text(_lootLabel(_data.lootType, l10n)),
+          ),
+      ],
       onChanged: (v) {
         if (v != null) {
           _data = PickupCollectableTutorialData(

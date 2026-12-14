@@ -1,6 +1,6 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:c_editor/data/custom_zombie_level_utils.dart';
 import 'package:c_editor/data/level_parser.dart';
 import 'package:c_editor/data/pvz_models.dart';
@@ -344,16 +344,22 @@ class _SchoolBusEventScreenState extends State<SchoolBusEventScreen> {
                           isDense: true,
                         ),
                         builder: (context, decoration) => TextFormField(
+                          autovalidateMode: AutovalidateMode.always,
+                          validator: (text) => validateEditorNumber(
+                            context,
+                            text,
+                            integer: true,
+                            min: 0,
+                            minExclusive: true,
+                          ),
+
                           key: const ValueKey('schoolBusHitPointsField'),
                           initialValue: params.schoolBusHitPoints.toString(),
                           decoration: decoration,
                           keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
                           onChanged: (v) {
                             final hp = int.tryParse(v);
-                            if (hp != null && hp > 0) {
+                            if (hp != null && hp.isFinite) {
                               _updateParams(
                                 SchoolBusParamsData(
                                   schoolBusHitPoints: hp,
@@ -375,27 +381,19 @@ class _SchoolBusEventScreenState extends State<SchoolBusEventScreen> {
                           isDense: true,
                         ),
                         builder: (context, decoration) => TextFormField(
+                          autovalidateMode: AutovalidateMode.always,
+                          validator: (text) =>
+                              validateEditorNumber(context, text, min: 0),
+
                           key: const ValueKey('schoolBusSpeedField'),
                           initialValue: params.schoolBusSpeed.toString(),
                           decoration: decoration,
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),
-                          inputFormatters: [
-                            TextInputFormatter.withFunction((
-                              oldValue,
-                              newValue,
-                            ) {
-                              return RegExp(
-                                    r'^\d*\.?\d*$',
-                                  ).hasMatch(newValue.text)
-                                  ? newValue
-                                  : oldValue;
-                            }),
-                          ],
                           onChanged: (v) {
                             final sp = double.tryParse(v);
-                            if (sp != null && sp >= 0) {
+                            if (sp != null && sp.isFinite) {
                               _updateParams(
                                 SchoolBusParamsData(
                                   schoolBusHitPoints: params.schoolBusHitPoints,

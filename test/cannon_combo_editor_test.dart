@@ -92,6 +92,15 @@ Finder _confirmButton() => find.descendant(
   matching: find.byType(FilledButton),
 );
 
+Finder _input(String field) => find.byKey(ValueKey('cannonCombo0$field'));
+
+String _inputText(WidgetTester tester, String field) => tester
+    .widget<EditableText>(
+      find.descendant(of: _input(field), matching: find.byType(EditableText)),
+    )
+    .controller
+    .text;
+
 double _contrast(Color first, Color second) {
   final a = first.computeLuminance();
   final b = second.computeLuminance();
@@ -99,7 +108,7 @@ double _contrast(Color first, Color second) {
 }
 
 void main() {
-  testWidgets('color picker follows all ARGB inputs and names its action', (
+  testWidgets('color picker follows RGB inputs without exposing alpha', (
     tester,
   ) async {
     await _pump(tester, _combo());
@@ -115,10 +124,11 @@ void main() {
       findsOneWidget,
     );
     expect(find.text(l10n.cannonDeleteCombo), findsOneWidget);
+    expect(_input('mAlpha'), findsNothing);
   });
 
   testWidgets(
-    'color picker applies and cancels drafts without losing ARGB or metadata',
+    'color picker applies and cancels RGB drafts without losing metadata',
     (tester) async {
       final combo = _combo();
       var changes = 0;
@@ -127,19 +137,23 @@ void main() {
       await _show(tester, choose);
       await tester.tap(choose);
       await tester.pumpAndSettle();
+      expect(
+        tester.widget<ColorPicker>(find.byType(ColorPicker)).enableAlpha,
+        isFalse,
+      );
       final hex = find.descendant(
         of: find.byType(ColorPicker),
         matching: find.byType(TextField),
       );
       await tester.ensureVisible(hex);
-      await tester.enterText(hex, '80112233');
+      await tester.enterText(hex, '112233');
       await tester.pump();
       expect((combo['MessageColor'] as Map)['mRed'], 220);
       expect(changes, 0);
       await tester.tap(_confirmButton());
       await tester.pumpAndSettle();
       expect(combo['MessageColor'], {
-        'mAlpha': 128,
+        'mAlpha': 255,
         'mRed': 17,
         'mGreen': 34,
         'mBlue': 51,
@@ -149,17 +163,13 @@ void main() {
       final preview = tester.widget<Container>(
         find.byKey(const ValueKey('cannonColorPreview0')),
       );
-      expect((preview.child as Text).style!.color, const Color(0x80112233));
-      final red = find.descendant(
-        of: find.byKey(const ValueKey('cannonCombo0mRed')),
-        matching: find.byType(TextFormField),
-      );
-      expect(tester.widget<TextFormField>(red).controller!.text, '17');
+      expect((preview.child as Text).style!.color, const Color(0xFF112233));
+      expect(_inputText(tester, 'mRed'), '17');
       await _show(tester, choose);
       await tester.tap(choose);
       await tester.pumpAndSettle();
       await tester.ensureVisible(hex);
-      await tester.enterText(hex, 'FF445566');
+      await tester.enterText(hex, '445566');
       await tester.tap(
         find.text(lookupAppLocalizations(const Locale('en')).cancel),
       );
@@ -170,6 +180,221 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets(
+    'an out-of-range RGB value persists through other edits and reopening',
+    (tester) async {
+      final combo = _combo();
+      await _pump(tester, combo);
+      final red = _input('mRed');
+      final error = lookupAppLocalizations(
+        const Locale('en'),
+      ).cannonColorValueInvalid;
+      await _show(tester, red);
+      for (final text in ['3', '34', '345']) {
+        await tester.enterText(red, text);
+        await tester.pump();
+      }
+      expect(_inputText(tester, 'mRed'), '345');
+      expect((combo['MessageColor'] as Map)['mRed'], 345);
+      expect(find.text(error), findsOneWidget);
+
+      await tester.enterText(_input('ScoreMultiplier'), '4');
+      await tester.pump();
+      expect(combo['ScoreMultiplier'], 4);
+      expect(_inputText(tester, 'mRed'), '345');
+      expect((combo['MessageColor'] as Map)['mRed'], 345);
+      expect(find.text(error), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pump(tester, combo);
+      expect(_inputText(tester, 'mRed'), '345');
+      expect(find.text(error), findsOneWidget);
+      final choose = find.byKey(const ValueKey('cannonChooseColor0'));
+      await _show(tester, choose);
+      await tester.tap(choose);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.text(lookupAppLocalizations(const Locale('en')).cancel),
+      );
+      await tester.pumpAndSettle();
+      expect((combo['MessageColor'] as Map)['mRed'], 345);
+      expect(_inputText(tester, 'mRed'), '345');
+      expect(find.text(error), findsOneWidget);
+
+      // An empty intermediate draft cannot be stored as a JSON number. A
+      // deliberate picker confirmation refreshes it even when the RGB value
+      // matches the currently saved number.
+      await tester.enterText(red, '34');
+      await tester.pump();
+      await tester.enterText(red, '');
+      await tester.pump();
+      expect(find.text(error), findsOneWidget);
+      await _show(tester, choose);
+      await tester.tap(choose);
+      await tester.pumpAndSettle();
+      await tester.tap(_confirmButton());
+      await tester.pumpAndSettle();
+      expect(_inputText(tester, 'mRed'), '34');
+      expect(find.text(error), findsNothing);
+      expect((combo['MessageColor'] as Map)['FutureColor'], isTrue);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  for (final locale in ['zh', 'en', 'ru']) {
+    testWidgets(
+      'RGB channels validate integers and accept both bounds in $locale',
+      (tester) async {
+        final combo = _combo();
+        await _pump(tester, combo, locale: locale);
+        final error = lookupAppLocalizations(
+          Locale(locale),
+        ).cannonColorValueInvalid;
+        for (final channel in ['mRed', 'mGreen', 'mBlue']) {
+          final input = _input(channel);
+          await _show(tester, input);
+          for (final invalid in ['345', '-1', '12.5']) {
+            await tester.enterText(input, invalid);
+            await tester.pump();
+            expect(_inputText(tester, channel), invalid);
+            expect(find.text(error), findsOneWidget);
+            expect((combo['MessageColor'] as Map)[channel], num.parse(invalid));
+          }
+          await tester.enterText(input, '');
+          await tester.pump();
+          expect(_inputText(tester, channel), '');
+          expect(find.text(error), findsOneWidget);
+          expect((combo['MessageColor'] as Map)[channel], 12.5);
+          for (final boundary in [0, 255]) {
+            await tester.enterText(input, boundary.toString());
+            await tester.pump();
+            expect((combo['MessageColor'] as Map)[channel], boundary);
+            expect(find.text(error), findsNothing);
+          }
+        }
+        expect((combo['MessageColor'] as Map)['mAlpha'], 255);
+        expect((combo['MessageColor'] as Map)['FutureColor'], isTrue);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets(
+    'imported alpha and invalid RGB survive opening and unrelated edits',
+    (tester) async {
+      final combo = _combo();
+      combo['MessageColor'] = {
+        'mAlpha': 128,
+        'mRed': 345,
+        'mGreen': -1,
+        'mBlue': 64,
+        'FutureColor': true,
+      };
+      final original = jsonEncode(combo);
+      var changes = 0;
+      await _pump(tester, combo, onChanged: () => changes++);
+      expect(jsonEncode(combo), original);
+      expect(changes, 0);
+      expect(_input('mAlpha'), findsNothing);
+      expect(_inputText(tester, 'mRed'), '345');
+      expect(_inputText(tester, 'mGreen'), '-1');
+      final preview = tester.widget<Container>(
+        find.byKey(const ValueKey('cannonColorPreview0')),
+      );
+      expect((preview.child as Text).style!.color, const Color(0xFFFF0040));
+
+      await tester.enterText(_input('ScoreMultiplier'), '4');
+      await tester.pump();
+      expect(combo['MessageColor'], {
+        'mAlpha': 128,
+        'mRed': 345,
+        'mGreen': -1,
+        'mBlue': 64,
+        'FutureColor': true,
+      });
+      await tester.enterText(_input('mBlue'), '200');
+      await tester.pump();
+      expect(combo['MessageColor'], {
+        'mAlpha': 128,
+        'mRed': 345,
+        'mGreen': -1,
+        'mBlue': 200,
+        'FutureColor': true,
+      });
+      expect(combo['FutureCombo'], {'keep': 3});
+
+      // Reopening reads the exact saved channels; merely leaving the editor
+      // must not clamp imported JSON values to the preview's display range.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await _pump(tester, combo);
+      expect(_inputText(tester, 'mRed'), '345');
+      expect(_inputText(tester, 'mGreen'), '-1');
+      expect((combo['MessageColor'] as Map)['mAlpha'], 128);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'choosing RGB preserves an imported alpha that has no editor control',
+    (tester) async {
+      final combo = _combo();
+      (combo['MessageColor'] as Map)['mAlpha'] = 128;
+      await _pump(tester, combo);
+      final choose = find.byKey(const ValueKey('cannonChooseColor0'));
+      await _show(tester, choose);
+      await tester.tap(choose);
+      await tester.pumpAndSettle();
+      final picker = tester.widget<ColorPicker>(find.byType(ColorPicker));
+      expect(picker.enableAlpha, isFalse);
+      final hex = find.descendant(
+        of: find.byType(ColorPicker),
+        matching: find.byType(TextField),
+      );
+      await tester.ensureVisible(hex);
+      await tester.enterText(hex, '8040FF');
+      await tester.tap(_confirmButton());
+      await tester.pumpAndSettle();
+      expect(combo['MessageColor'], {
+        'mAlpha': 128,
+        'mRed': 128,
+        'mGreen': 64,
+        'mBlue': 255,
+        'FutureColor': true,
+      });
+      final preview = tester.widget<Container>(
+        find.byKey(const ValueKey('cannonColorPreview0')),
+      );
+      expect((preview.child as Text).style!.color, const Color(0xFF8040FF));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('color edits supply the default alpha only when it is absent', (
+    tester,
+  ) async {
+    for (final usePicker in [false, true]) {
+      final combo = _combo();
+      (combo['MessageColor'] as Map).remove('mAlpha');
+      await _pump(tester, combo);
+      expect((combo['MessageColor'] as Map).containsKey('mAlpha'), isFalse);
+      if (usePicker) {
+        final choose = find.byKey(const ValueKey('cannonChooseColor0'));
+        await _show(tester, choose);
+        await tester.tap(choose);
+        await tester.pumpAndSettle();
+        await tester.tap(_confirmButton());
+        await tester.pumpAndSettle();
+      } else {
+        await tester.enterText(_input('mRed'), '128');
+        await tester.pump();
+      }
+      expect((combo['MessageColor'] as Map)['mAlpha'], 255);
+      expect((combo['MessageColor'] as Map)['FutureColor'], isTrue);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
 
   for (final brightness in Brightness.values) {
     testWidgets(
@@ -218,7 +443,8 @@ void main() {
           final checkerColor =
               (paintedCanvas.painter as dynamic).checker as Color;
           expect(decoration.color, isNull);
-          expect(text.style!.color, color);
+          final opaque = color.withValues(alpha: 1);
+          expect(text.style!.color, opaque);
           expect(text.style!.shadows, isNull);
           expect(canvasColor.r, canvasColor.g);
           expect(canvasColor.g, canvasColor.b);
@@ -229,10 +455,8 @@ void main() {
             (canvasColor.r - checkerColor.r).abs(),
             lessThanOrEqualTo(8 / 255 + .001),
           );
-          if (color.a == 1) {
-            expect(_contrast(color, canvasColor), greaterThanOrEqualTo(3));
-            expect(_contrast(color, checkerColor), greaterThanOrEqualTo(3));
-          }
+          expect(_contrast(opaque, canvasColor), greaterThanOrEqualTo(3));
+          expect(_contrast(opaque, checkerColor), greaterThanOrEqualTo(3));
           if (color.toARGB32() == 0xFFDCFFDC &&
               brightness == Brightness.light) {
             expect(canvasColor.computeLuminance(), greaterThan(.2));

@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:c_editor/data/custom_zombie_level_utils.dart';
@@ -547,6 +548,15 @@ class _BarrelWaveEventScreenState extends State<BarrelWaveEventScreen> {
         labeledField(
           l10n?.barrelWaveHitPoints ?? 'Hit points',
           TextFormField(
+            autovalidateMode: AutovalidateMode.always,
+            validator: (text) => validateEditorNumber(
+              context,
+              text,
+              integer: true,
+              min: 0,
+              minExclusive: true,
+            ),
+
             initialValue: params.barrelHitPoints.toString(),
             decoration: const InputDecoration(
               border: OutlineInputBorder(),
@@ -555,7 +565,7 @@ class _BarrelWaveEventScreenState extends State<BarrelWaveEventScreen> {
             keyboardType: TextInputType.number,
             onChanged: (v) {
               final hp = int.tryParse(v);
-              if (hp != null && hp > 0) {
+              if (hp != null && hp.isFinite) {
                 _updateBarrelParams(index, entry, barrelHitPoints: hp);
               }
             },
@@ -565,6 +575,9 @@ class _BarrelWaveEventScreenState extends State<BarrelWaveEventScreen> {
         labeledField(
           l10n?.barrelWaveSpeed ?? 'Speed',
           TextFormField(
+            autovalidateMode: AutovalidateMode.always,
+            validator: (text) => validateEditorNumber(context, text, min: 0),
+
             initialValue: params.barrelSpeed.toString(),
             decoration: const InputDecoration(
               border: OutlineInputBorder(),
@@ -573,7 +586,7 @@ class _BarrelWaveEventScreenState extends State<BarrelWaveEventScreen> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             onChanged: (v) {
               final sp = double.tryParse(v);
-              if (sp != null && sp >= 0) {
+              if (sp != null && sp.isFinite) {
                 _updateBarrelParams(index, entry, barrelSpeed: sp);
               }
             },
@@ -584,6 +597,10 @@ class _BarrelWaveEventScreenState extends State<BarrelWaveEventScreen> {
           labeledField(
             l10n?.barrelWaveExplosionDamage ?? 'Explosion damage',
             TextFormField(
+              autovalidateMode: AutovalidateMode.always,
+              validator: (text) =>
+                  validateEditorNumber(context, text, integer: true, min: 0),
+
               initialValue: (params.barrelBlowDamageAmount ?? 3000).toString(),
               decoration: const InputDecoration(
                 border: OutlineInputBorder(),
@@ -592,7 +609,7 @@ class _BarrelWaveEventScreenState extends State<BarrelWaveEventScreen> {
               keyboardType: TextInputType.number,
               onChanged: (v) {
                 final dmg = int.tryParse(v);
-                if (dmg != null && dmg >= 0) {
+                if (dmg != null && dmg.isFinite) {
                   _updateBarrelParams(
                     index,
                     entry,

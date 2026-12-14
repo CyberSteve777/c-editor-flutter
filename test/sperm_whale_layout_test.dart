@@ -30,9 +30,7 @@ void main() {
 
     expect(find.textContaining('以下网格'), findsNothing);
     expect(
-      find.text(
-        '推荐在海底世界地图中使用该模块；在非海底两万里/亚特兰蒂斯地图中使用时，可能会出现不兼容的情况。',
-      ),
+      find.text('推荐在海底世界地图中使用该模块；在非海底两万里/亚特兰蒂斯地图中使用时，可能会出现不兼容的情况。'),
       findsOneWidget,
     );
 
@@ -51,8 +49,17 @@ void main() {
 
     final fields = tester
         .widgetList<TextField>(find.byType(TextField))
-        .where((field) => field.decoration?.labelText == null);
+        .where(
+          (field) =>
+              field.keyboardType == TextInputType.number ||
+              field.keyboardType ==
+                  const TextInputType.numberWithOptions(decimal: true),
+        );
     expect(fields, hasLength(4));
+    expect(
+      fields.every((field) => field.decoration?.labelText == null),
+      isTrue,
+    );
     expect(tester.takeException(), isNull);
   });
 }

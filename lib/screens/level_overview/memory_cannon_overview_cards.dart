@@ -256,29 +256,6 @@ Widget buildCannonMinigameOverviewCard({
               icon: Icons.monetization_on_outlined,
               tone: OverviewInfoTone.reward,
             ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        _Subheading('${l10n.cannonRowHasCannon} (${cannonRows.length})'),
-        if (cannonRows.isNotEmpty) ...[
-          const SizedBox(height: 8),
-          OverviewEqualHeightWrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final row in cannonRows)
-                OverviewInfoChip(
-                  key: ValueKey('overviewCannonRow-$row'),
-                  icon: Icons.check_circle_outline,
-                  label: l10n.rowN(row + 1),
-                  color: overviewInfoColor(context, OverviewInfoTone.quantity),
-                ),
-            ],
-          ),
-        ],
-        const SizedBox(height: 16),
-        _Facts(
-          children: [
             _Fact(
               l10n.cannonBaseMovementRate,
               data['BaseMovementRate'],
@@ -299,6 +276,24 @@ Widget buildCannonMinigameOverviewCard({
             ),
           ],
         ),
+        const SizedBox(height: 16),
+        _Subheading('${l10n.cannonRowHasCannon} (${cannonRows.length})'),
+        if (cannonRows.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          OverviewEqualHeightWrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final row in cannonRows)
+                OverviewInfoChip(
+                  key: ValueKey('overviewCannonRow-$row'),
+                  icon: Icons.check_circle_outline,
+                  label: l10n.rowN(row + 1),
+                  color: overviewInfoColor(context, OverviewInfoTone.quantity),
+                ),
+            ],
+          ),
+        ],
         const SizedBox(height: 16),
         _Subheading('${l10n.cannonLanes} (${lanes.length})'),
         if (lanes.isNotEmpty) ...[

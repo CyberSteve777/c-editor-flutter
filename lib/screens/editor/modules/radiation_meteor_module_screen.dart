@@ -1,11 +1,11 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:c_editor/data/level_parser.dart';
 import 'package:c_editor/data/pvz_models.dart';
 import 'package:c_editor/l10n/app_localizations.dart';
 import 'package:c_editor/widgets/editor_components.dart';
 import 'package:c_editor/widgets/editor_object_alias.dart';
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:c_editor/widgets/grid_override_placement_grid.dart';
 import 'package:c_editor/widgets/grid_override_wave_groups_bar.dart';
 
@@ -177,7 +177,7 @@ class _RadiationMeteorModuleScreenState
 
   void _updateSelectedWave(int wave) {
     final oldWave = _selectedWave;
-    if (oldWave == null || wave < 0 || wave == oldWave) return;
+    if (oldWave == null || wave == oldWave) return;
     if (_waveGroups.contains(wave)) return;
     for (final entry in _data.spawnSchedule) {
       if (entry.wave == oldWave) entry.wave = wave;
@@ -309,7 +309,7 @@ class _RadiationMeteorModuleScreenState
                           'Warning duration (WarningDuration, seconds)',
                       onChanged: (value) {
                         final parsed = double.tryParse(value);
-                        if (parsed != null && parsed >= 0) {
+                        if (parsed != null && parsed.isFinite) {
                           _data.warningDuration = parsed;
                           _sync();
                         }
@@ -323,7 +323,7 @@ class _RadiationMeteorModuleScreenState
                           'Pollution interval (PollutionInterval, seconds)',
                       onChanged: (value) {
                         final parsed = double.tryParse(value);
-                        if (parsed != null && parsed >= 0) {
+                        if (parsed != null && parsed.isFinite) {
                           _data.pollutionInterval = parsed;
                           _sync();
                         }
@@ -337,7 +337,7 @@ class _RadiationMeteorModuleScreenState
                           'Mining duration (MiningDurationRequired, seconds)',
                       onChanged: (value) {
                         final parsed = double.tryParse(value);
-                        if (parsed != null && parsed >= 0) {
+                        if (parsed != null && parsed.isFinite) {
                           _data.miningDurationRequired = parsed;
                           _sync();
                         }
@@ -352,7 +352,7 @@ class _RadiationMeteorModuleScreenState
                           'Power reward (PowerRewardOnDestroy)',
                       onChanged: (value) {
                         final parsed = int.tryParse(value);
-                        if (parsed != null && parsed >= 0) {
+                        if (parsed != null && parsed.isFinite) {
                           _data.powerRewardOnDestroy = parsed;
                           _sync();
                         }
@@ -411,9 +411,13 @@ class _RadiationMeteorModuleScreenState
                           controller: _waveCtrl,
                           decoration: decoration,
                           keyboardType: TextInputType.number,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                          ],
+                          autovalidateMode: AutovalidateMode.always,
+                          validator: (text) => validateEditorNumber(
+                            context,
+                            text,
+                            integer: true,
+                            min: 0,
+                          ),
                           onChanged: (value) {
                             final parsed = int.tryParse(value);
                             if (parsed != null) _updateSelectedWave(parsed);
@@ -463,10 +467,13 @@ class _RadiationMeteorModuleScreenState
   }) {
     return EditorResponsiveInputField(
       label: label,
-      builder: (context, decoration) => TextField(
+      builder: (context, decoration) => TextFormField(
         controller: controller,
         keyboardType: TextInputType.numberWithOptions(decimal: decimal),
-        decoration: decoration,
+        decoration: decoration.copyWith(errorMaxLines: 3),
+        autovalidateMode: AutovalidateMode.always,
+        validator: (text) =>
+            validateEditorNumber(context, text, integer: !decimal, min: 0),
         onChanged: onChanged,
       ),
     );

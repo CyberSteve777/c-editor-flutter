@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:c_editor/widgets/editor_components.dart';
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:c_editor/l10n/resource_names.dart';
 import 'package:c_editor/data/halloween_content.dart';
 import 'package:c_editor/data/level_parser.dart';
@@ -137,14 +138,18 @@ class _HalloweenPlacementState extends State<HalloweenPlacementScreen> {
         initialValue: '${target[key] ?? 0}',
         textAlign: TextAlign.start,
         decoration: decoration,
+        autovalidateMode: AutovalidateMode.always,
+        validator: (text) => validateEditorNumber(
+          context,
+          text,
+          integer: key == 'Count',
+          min: 0,
+        ),
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         onChanged: (text) {
-          final value = num.tryParse(text);
-          if (value == null || !value.isFinite || value < 0) return;
-          if (key == 'Count' && value != value.truncate()) {
-            return;
-          }
-          target[key] = key == 'Count' ? value.toInt() : value;
+          final value = parseEditorNumber(text);
+          if (value == null) return;
+          target[key] = value;
           sync();
         },
       ),

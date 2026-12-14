@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:c_editor/data/pvz_models.dart';
@@ -275,7 +276,11 @@ class _WitchModulePropertiesScreenState
                               label:
                                   l10n?.witchModuleSpawnInterval ??
                                   'Witch spawn interval (WitchSpawnInterval)',
-                              builder: (context, decoration) => TextField(
+                              builder: (context, decoration) => TextFormField(
+                                autovalidateMode: AutovalidateMode.always,
+                                validator: (text) =>
+                                    validateEditorNumber(context, text, min: 0),
+
                                 controller: _spawnIntervalCtrl,
                                 keyboardType:
                                     const TextInputType.numberWithOptions(
@@ -284,7 +289,7 @@ class _WitchModulePropertiesScreenState
                                 decoration: decoration,
                                 onChanged: (v) {
                                   final n = double.tryParse(v);
-                                  if (n != null && n >= 0) {
+                                  if (n != null && n.isFinite) {
                                     _data.witchSpawnInterval = n;
                                     _sync();
                                   }

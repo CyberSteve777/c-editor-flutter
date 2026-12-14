@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:c_editor/data/level_parser.dart';
 import 'package:c_editor/data/models/zomboss_robot_spawn_entry.dart';
@@ -257,6 +258,14 @@ class _RobotSpawnEntryCard extends StatelessWidget {
                   child: EditorResponsiveInputField(
                     label: l10n?.zombossMechRobotSpawnWeight ?? 'Weight',
                     builder: (context, decoration) => TextFormField(
+                      autovalidateMode: AutovalidateMode.always,
+                      validator: (text) => validateEditorNumber(
+                        context,
+                        text,
+                        integer: true,
+                        min: 0,
+                      ),
+
                       initialValue: '${entry.weight}',
                       readOnly: !editable,
                       decoration: decoration,
@@ -264,7 +273,7 @@ class _RobotSpawnEntryCard extends StatelessWidget {
                       onChanged: editable
                           ? (v) {
                               final parsed = int.tryParse(v);
-                              if (parsed != null && parsed >= 0) {
+                              if (parsed != null && parsed.isFinite) {
                                 entry.weight = parsed;
                                 onChanged(entry);
                               }

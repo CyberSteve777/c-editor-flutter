@@ -10,6 +10,7 @@ import 'package:c_editor/theme/app_theme.dart'
 import 'package:c_editor/widgets/editor_components.dart';
 import 'package:c_editor/widgets/editor_object_alias.dart';
 import 'package:c_editor/widgets/rift_theme_widgets.dart';
+import 'package:c_editor/widgets/selection_list_confirmation.dart';
 
 /// Custom rift theme list module (`RiftThemeDemoModuleProperties`).
 class RiftThemeModuleScreen extends StatefulWidget {
@@ -36,12 +37,19 @@ class _RiftThemeModuleScreenState extends State<RiftThemeModuleScreen> {
 
   late PvzObject _moduleObj;
   late RiftThemeDemoModulePropertiesData _data;
+  final _scrollController = ScrollController(keepScrollOffset: false);
 
   @override
   void initState() {
     super.initState();
     _alias = aliasFromRtid(widget.rtid);
     _loadData();
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
   }
 
   void _loadData() {
@@ -165,132 +173,143 @@ class _RiftThemeModuleScreenState extends State<RiftThemeModuleScreen> {
           ),
         ],
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-            child: ModuleAliasInputField(
-              rtid: widget.rtid,
-              alias: _alias,
-              levelFile: widget.levelFile,
-              onAliasChanged: _handleAliasChanged,
-              onChanged: widget.onChanged,
-              accentColor: accentColor,
+      body: SelectionListConfirmation(
+        controller: _scrollController,
+        itemCount: _data.demoRiftThemeName.length,
+        builder: (context, listPadding, lastItemKey) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: ModuleAliasInputField(
+                rtid: widget.rtid,
+                alias: _alias,
+                levelFile: widget.levelFile,
+                onAliasChanged: _handleAliasChanged,
+                onChanged: widget.onChanged,
+                accentColor: accentColor,
+              ),
             ),
-          ),
-          Expanded(
-            child: _data.demoRiftThemeName.isEmpty
-                ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(
-                        l10n?.riftThemeEmpty ??
-                            'No themes selected. Tap the button below to choose themes.',
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+            Expanded(
+              child: _data.demoRiftThemeName.isEmpty
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(
+                          l10n?.riftThemeEmpty ??
+                              'No themes selected. Tap the button below to choose themes.',
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                        textAlign: TextAlign.center,
                       ),
-                    ),
-                  )
-                : ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: _data.demoRiftThemeName.length,
-                    itemBuilder: (context, index) {
-                      final id = _data.demoRiftThemeName[index];
-                      final nameKey = RiftThemeRepository.nameKey(id);
-                      final name = ResourceNames.lookup(context, nameKey);
-                      final displayName = name != nameKey ? name : id;
-                      final isUnknown = !RiftThemeRepository.isKnown(id);
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          onLongPress: () =>
-                              showRiftThemeDetailsDialog(context, id),
-                          onSecondaryTap: () =>
-                              showRiftThemeDetailsDialog(context, id),
-                          borderRadius: BorderRadius.circular(12),
-                          child: ListTile(
-                            minTileHeight: 72,
-                            leading: SizedBox(
-                              width: 76,
-                              child: Row(
-                                children: [
-                                  SizedBox(
-                                    width: 24,
-                                    child: Text(
-                                      '${index + 1}.',
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color:
-                                            theme.colorScheme.onSurfaceVariant,
-                                        fontWeight: FontWeight.normal,
-                                        fontSize: 16,
+                    )
+                  : ListView.builder(
+                      controller: _scrollController,
+                      padding: listPadding,
+                      itemCount: _data.demoRiftThemeName.length,
+                      itemBuilder: (context, index) {
+                        final id = _data.demoRiftThemeName[index];
+                        final nameKey = RiftThemeRepository.nameKey(id);
+                        final name = ResourceNames.lookup(context, nameKey);
+                        final displayName = name != nameKey ? name : id;
+                        final isUnknown = !RiftThemeRepository.isKnown(id);
+                        return Card(
+                          key: index == _data.demoRiftThemeName.length - 1
+                              ? lastItemKey
+                              : null,
+                          margin: const EdgeInsets.only(bottom: 8),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            onLongPress: () =>
+                                showRiftThemeDetailsDialog(context, id),
+                            onSecondaryTap: () =>
+                                showRiftThemeDetailsDialog(context, id),
+                            borderRadius: BorderRadius.circular(12),
+                            child: ListTile(
+                              minTileHeight: 72,
+                              leading: SizedBox(
+                                width: 76,
+                                child: Row(
+                                  children: [
+                                    SizedBox(
+                                      width: 24,
+                                      child: Text(
+                                        '${index + 1}.',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          color: theme
+                                              .colorScheme
+                                              .onSurfaceVariant,
+                                          fontWeight: FontWeight.normal,
+                                          fontSize: 16,
+                                        ),
                                       ),
                                     ),
+                                    const SizedBox(width: 8),
+                                    RiftThemeIcon(themeId: id, size: 42),
+                                  ],
+                                ),
+                              ),
+                              title: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    displayName,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
-                                  const SizedBox(width: 8),
-                                  RiftThemeIcon(themeId: id, size: 42),
+                                  Text(
+                                    id,
+                                    style: theme.textTheme.bodyMedium?.copyWith(
+                                      color: theme.colorScheme.onSurfaceVariant,
+                                    ),
+                                  ),
                                 ],
                               ),
-                            ),
-                            title: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  displayName,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                Text(
-                                  id,
-                                  style: theme.textTheme.bodyMedium?.copyWith(
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            trailing: isUnknown
-                                ? Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Icon(
-                                        editorWarningIcon,
-                                        color: editorWarningBannerForeground(
-                                          theme.brightness,
+                              trailing: isUnknown
+                                  ? Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          editorWarningIcon,
+                                          color: editorWarningBannerForeground(
+                                            theme.brightness,
+                                          ),
+                                          size: 20,
                                         ),
-                                        size: 20,
-                                      ),
-                                      IconButton(
-                                        icon: const Icon(Icons.delete_outline),
-                                        tooltip: l10n?.delete ?? 'Delete',
-                                        onPressed: () => _removeTheme(index),
-                                      ),
-                                    ],
-                                  )
-                                : IconButton(
-                                    icon: const Icon(Icons.delete_outline),
-                                    tooltip: l10n?.delete ?? 'Delete',
-                                    onPressed: () => _removeTheme(index),
-                                  ),
+                                        IconButton(
+                                          icon: const Icon(
+                                            Icons.delete_outline,
+                                          ),
+                                          tooltip: l10n?.delete ?? 'Delete',
+                                          onPressed: () => _removeTheme(index),
+                                        ),
+                                      ],
+                                    )
+                                  : IconButton(
+                                      icon: const Icon(Icons.delete_outline),
+                                      tooltip: l10n?.delete ?? 'Delete',
+                                      onPressed: () => _removeTheme(index),
+                                    ),
+                            ),
                           ),
-                        ),
-                      );
-                    },
-                  ),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => _openThemeSelection(l10n),
-        backgroundColor: accentColor,
-        foregroundColor: theme.colorScheme.surface,
-        tooltip: l10n?.riftThemeSelectThemes ?? 'Select themes',
-        child: const Icon(Icons.edit),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+        confirmation: FloatingActionButton(
+          onPressed: () => _openThemeSelection(l10n),
+          backgroundColor: accentColor,
+          foregroundColor: theme.colorScheme.surface,
+          tooltip: l10n?.riftThemeSelectThemes ?? 'Select themes',
+          child: const Icon(Icons.edit),
+        ),
       ),
     );
   }

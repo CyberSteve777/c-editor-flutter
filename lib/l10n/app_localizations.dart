@@ -2374,7 +2374,7 @@ abstract class AppLocalizations {
   /// No description provided for @levelBasicInfoHelpBasicInfoBody.
   ///
   /// In en, this message translates to:
-  /// **'Here you can define basic information such as the level name, description, and starting sun. The level description appears as white subtitle text during the transition into the level. Starting sun is the amount available before the account\'s sun upgrade is applied.'**
+  /// **'Here you can define basic information such as the level name, description, and starting sun. The level description appears as white subtitle text during the transition into the level. Starting sun is the amount available before the account\'s sun upgrade is applied.\nThe initial zombie level cap (ZombieMaxLevel) limits zombies\' levels when they spawn. Zombies that spawn above the specified level are lowered to that level. This cap takes precedence over other zombie level settings, such as the level limit in the Moon Expert module and the levels assigned to zombies spawned by #feastivuscaketank, but does not affect changes to zombies\' levels or attack and defense stats after they spawn. For example, the Upgrade Saisen Box can still raise zombies\' levels above this cap.'**
   String get levelBasicInfoHelpBasicInfoBody;
 
   /// No description provided for @levelBasicInfoHelpSceneBody.
@@ -4002,6 +4002,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Starting Plant Food'**
   String get startingPlantfood;
+
+  /// No description provided for @zombieMaxLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial zombie level cap (ZombieMaxLevel)'**
+  String get zombieMaxLevel;
+
+  /// No description provided for @overviewZombieMaxLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial zombie level cap'**
+  String get overviewZombieMaxLevel;
+
+  /// No description provided for @zombieMaxLevelUnlimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited'**
+  String get zombieMaxLevelUnlimited;
 
   /// No description provided for @stageModule.
   ///
@@ -6832,7 +6850,7 @@ abstract class AppLocalizations {
   /// No description provided for @speedVariance.
   ///
   /// In en, this message translates to:
-  /// **'Speed variance (Variance)'**
+  /// **'Speed variance (SpeedVariance)'**
   String get speedVariance;
 
   /// No description provided for @eatDPS.
@@ -7096,7 +7114,7 @@ abstract class AppLocalizations {
   /// No description provided for @zombieArmorFlagVisibleOnDestroy.
   ///
   /// In en, this message translates to:
-  /// **'Visible when destroyed'**
+  /// **'Remains visible after destruction'**
   String get zombieArmorFlagVisibleOnDestroy;
 
   /// No description provided for @zombieArmorLayers.
@@ -7108,8 +7126,74 @@ abstract class AppLocalizations {
   /// No description provided for @zombieArmorLayersHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter one existing layer name from the zombie’s animation per line. Names must match exactly.'**
+  /// **'Order the layers from intact appearance to light damage and then heavy damage.'**
   String get zombieArmorLayersHint;
+
+  /// No description provided for @zombieArmorImportLayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Import armor layers'**
+  String get zombieArmorImportLayers;
+
+  /// No description provided for @zombieArmorImportLayersFromArmor.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from armor'**
+  String get zombieArmorImportLayersFromArmor;
+
+  /// No description provided for @zombieArmorImportLayersConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add layers from armor?'**
+  String get zombieArmorImportLayersConfirmTitle;
+
+  /// No description provided for @zombieArmorImportLayersConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The following layers will be added from “{armorName}”.'**
+  String zombieArmorImportLayersConfirmMessage(String armorName);
+
+  /// No description provided for @zombieArmorImportLayersConfirmSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 layer is already in the list and will be skipped.} other{{count} layers are already in the list and will be skipped.}}'**
+  String zombieArmorImportLayersConfirmSkipped(int count);
+
+  /// No description provided for @zombieArmorImportLayerIndividually.
+  ///
+  /// In en, this message translates to:
+  /// **'Import individual layers'**
+  String get zombieArmorImportLayerIndividually;
+
+  /// No description provided for @zombieArmorNoLayers.
+  ///
+  /// In en, this message translates to:
+  /// **'No layers in the list'**
+  String get zombieArmorNoLayers;
+
+  /// No description provided for @zombieArmorSearchLayers.
+  ///
+  /// In en, this message translates to:
+  /// **'Search layers'**
+  String get zombieArmorSearchLayers;
+
+  /// No description provided for @zombieArmorNoLayersFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No layers found to import'**
+  String get zombieArmorNoLayersFound;
+
+  /// No description provided for @zombieArmorManualLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a layer name manually'**
+  String get zombieArmorManualLayer;
+
+  /// No description provided for @zombieArmorSearchLayerArmor.
+  ///
+  /// In en, this message translates to:
+  /// **'Search armor'**
+  String get zombieArmorSearchLayerArmor;
 
   /// No description provided for @zombieArmorLayerHealth.
   ///
@@ -7120,7 +7204,7 @@ abstract class AppLocalizations {
   /// No description provided for @zombieArmorLayerHealthHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter one health threshold per line. When the armor’s remaining health falls **below** a threshold, it switches to the next layer. For example, enter two thresholds for three layers, or leave the field empty if there is only one layer.\nChanging the armor’s base health does not update its thresholds automatically. Damage stages still use the original values.'**
+  /// **'Enter one health threshold per line. When the armor’s remaining health falls below a threshold, it switches to the next layer. For example, enter two thresholds for three layers, or leave the field empty if there is only one layer.\nChanging the armor’s base health does not update its thresholds automatically. Damage stages still use the original values.'**
   String get zombieArmorLayerHealthHint;
 
   /// No description provided for @zombieArmorSharedEdit.
@@ -7146,6 +7230,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Map matching rules prevent this zombie’s flag texture from displaying correctly after a cone or bucket is added.'**
   String get zombieArmorFlagLost;
+
+  /// No description provided for @zombieArmorCosmicEnergyShieldWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Cosmic energy shield absorbs damage when added directly as extra armor, but its shield effect stays hidden. Zombot Battlecruiser 5000’s shield-granting action triggers the effect.'**
+  String get zombieArmorCosmicEnergyShieldWarning;
+
+  /// No description provided for @zombieArmorMissingInitialLayerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing intact appearance layers'**
+  String get zombieArmorMissingInitialLayerTitle;
+
+  /// No description provided for @zombieArmorMissingInitialLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'This zombie’s animation assets lack the layers listed below. The armor may display incorrectly.'**
+  String get zombieArmorMissingInitialLayer;
+
+  /// No description provided for @zombieArmorMissingDamageLayerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Missing damaged appearance layers'**
+  String get zombieArmorMissingDamageLayerTitle;
+
+  /// No description provided for @zombieArmorMissingDamageLayer.
+  ///
+  /// In en, this message translates to:
+  /// **'This zombie’s animation assets lack the layers listed below. The armor may display incorrectly after taking damage.'**
+  String get zombieArmorMissingDamageLayer;
+
+  /// No description provided for @zombieArmorAnimationUnverifiedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Animation absent from catalog or version mismatch'**
+  String get zombieArmorAnimationUnverifiedTitle;
+
+  /// No description provided for @zombieArmorAnimationUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'The catalog has no layer data for this zombie’s animation assets, so armor display could not be verified.'**
+  String get zombieArmorAnimationUnverified;
+
+  /// No description provided for @zombieArmorHelmetLayersUnverified.
+  ///
+  /// In en, this message translates to:
+  /// **'Layer rules for this helmet are unavailable for the current zombie’s animation, so its appearance cannot be verified.'**
+  String get zombieArmorHelmetLayersUnverified;
 
   /// No description provided for @sizeType.
   ///
@@ -7186,7 +7318,7 @@ abstract class AppLocalizations {
   /// No description provided for @disableDropFractions.
   ///
   /// In en, this message translates to:
-  /// **'Disable corpse HP (headDropFraction)'**
+  /// **'Disable corpse HP (HeadDropFraction)'**
   String get disableDropFractions;
 
   /// No description provided for @immuneToKnockback.
@@ -7198,7 +7330,7 @@ abstract class AppLocalizations {
   /// No description provided for @showHealthBarOnDamage.
   ///
   /// In en, this message translates to:
-  /// **'Show health bar on damage (EnableShowHealthBar)'**
+  /// **'Show health bar on damage (EnableShowHealthBarByDamage)'**
   String get showHealthBarOnDamage;
 
   /// No description provided for @drawHealthBarTime.
@@ -7534,7 +7666,7 @@ abstract class AppLocalizations {
   /// No description provided for @customZombieHelpArmorBody.
   ///
   /// In en, this message translates to:
-  /// **'You can equip a zombie with a helmet and additional armor and adjust their settings separately. Helmet (Helm) controls basic armor such as cones and buckets. Additional armor (ZombieArmorProps) adds special equipment such as newspapers, balloons, and pogo sticks. A zombie can wear both at once.\nThe helmet usually takes normal damage first, followed by additional armor in list order. Any remaining damage reduces the zombie’s own health. Equipment with the “Pass incoming damage through (passdamage)” flag passes incoming damage onward even when it has a health value. For example, a pogo stick has 1000 base health and passes incoming damage through in full.\nFor armor to display correctly, the zombie’s animation assets must contain the matching layers, and the zombie must support displaying that armor. For example, Mummy Zombie, Conehead Mummy, and Buckethead Mummy share the same animation assets, so a Mummy Zombie can display a cone or a bucket when equipped with one.\nA zombie’s own behavior determines its special actions and abilities. For example, Pogo Zombie jumps because of its behavior. A regular zombie equipped with a pogo stick keeps its usual movement.'**
+  /// **'You can equip a zombie with a helmet and additional armor and adjust their settings separately. Helmet (Helm) controls basic armor such as cones and buckets. Additional armor (ZombieArmorProps) adds special equipment such as newspapers, balloons, and pogo sticks. A zombie can wear both at once.\nThe helmet usually takes normal damage first, followed by additional armor in list order. Any remaining damage reduces the zombie’s own health. Armor with the “Pass incoming damage through (passdamage)” flag does not block damage. For example, a pogo stick has 1000 base health but does not absorb an additional 1000 damage for the zombie.\nFor armor to display correctly, the zombie’s animation assets must contain the matching layers, and the zombie must support displaying that armor. For example, Basic Zombie, Conehead Zombie, and Buckethead Zombie share the same animation assets, so Basic Zombie can display a cone or a bucket when equipped with one.\nArmor shows or hides the selected animation layers. If you use a layer from the zombie’s body or accessories as an armor layer, that body part or accessory may disappear when the armor is equipped, takes damage, or is destroyed.\nA zombie’s own behavior determines its special actions and abilities. Equipping armor alone does not grant it another zombie’s special abilities. For example, adding a pogo stick to a regular zombie does not give it Pogo Zombie’s jumping ability.'**
   String get customZombieHelpArmorBody;
 
   /// No description provided for @customZombieHelpHit.
@@ -8386,7 +8518,7 @@ abstract class AppLocalizations {
   /// No description provided for @fishPropHitPoints.
   ///
   /// In en, this message translates to:
-  /// **'Health (Hitpoints)'**
+  /// **'Health (HitPoints)'**
   String get fishPropHitPoints;
 
   /// No description provided for @fishPropHitRect.
@@ -8410,7 +8542,7 @@ abstract class AppLocalizations {
   /// No description provided for @fishPropScarerect.
   ///
   /// In en, this message translates to:
-  /// **'Scare area (Sacrerect)'**
+  /// **'Scare area (Scarerect)'**
   String get fishPropScarerect;
 
   /// No description provided for @fishPropArtCenter.
@@ -10522,13 +10654,13 @@ abstract class AppLocalizations {
   /// No description provided for @whiteList.
   ///
   /// In en, this message translates to:
-  /// **'White list (WhiteList)'**
+  /// **'White list (PlantWhiteList)'**
   String get whiteList;
 
   /// No description provided for @blackList.
   ///
   /// In en, this message translates to:
-  /// **'Black list (BlackList)'**
+  /// **'Black list (PlantBlackList)'**
   String get blackList;
 
   /// No description provided for @chooser.
@@ -16113,7 +16245,7 @@ abstract class AppLocalizations {
   /// No description provided for @mechanismPlankStartColumn.
   ///
   /// In en, this message translates to:
-  /// **'Starting column (mx)'**
+  /// **'Starting column (mX)'**
   String get mechanismPlankStartColumn;
 
   /// No description provided for @mechanismPlankTrackLength.
@@ -19748,7 +19880,7 @@ abstract class AppLocalizations {
   /// No description provided for @cannonHelpKills.
   ///
   /// In en, this message translates to:
-  /// **'Configure the score multiplier, sound, and caption color and text for defeating a specified number of zombies in one shot. These points are calculated separately from points earned through the Scoring Module and do not count toward score challenges.\nPoints are converted into coins when the level ends. The minimum and maximum coin rewards are configurable, but collecting these coins has no effect when using the Creative Courtyard Module.'**
+  /// **'You can configure the score bonus, kill sound, and caption text and color for defeating different numbers of zombies in a single shot. These points are calculated separately from points earned through the Scoring Module and do not count toward score challenges.\nPoints are converted into coins when the level is won. The minimum and maximum coin rewards are configurable, but collecting these coins has no effect when using the Creative Courtyard Module.\nCaption color (MessageColor) can be customized by adjusting the red, green, and blue components. Each value must be an integer from 0 to 255. This color only affects the numbers and text in kill captions, not the floating score for an individual zombie or the total score display. Caption opacity (mAlpha) is controlled by the game\'s fade animations, so changing its value manually has no effect.'**
   String get cannonHelpKills;
 
   /// No description provided for @cannonHelpPlantsTitle.
@@ -19991,11 +20123,41 @@ abstract class AppLocalizations {
   /// **'Use Cannons Away Tutorial as the only intro module in the level. Combining it with other intro modules, such as Intro Animation, may crash the level.'**
   String get cannonTutorialIntroWarning;
 
-  /// No description provided for @cannonColorAlpha.
+  /// No description provided for @cannonColorValueInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Alpha'**
-  String get cannonColorAlpha;
+  /// **'Enter an integer from 0 to 255'**
+  String get cannonColorValueInvalid;
+
+  /// No description provided for @numericInputInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid number'**
+  String get numericInputInvalid;
+
+  /// No description provided for @numericInputIntegerInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an integer'**
+  String get numericInputIntegerInvalid;
+
+  /// No description provided for @numericInputAbove.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value greater than {min}'**
+  String numericInputAbove(String min);
+
+  /// No description provided for @numericInputAtLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value greater than or equal to {min}'**
+  String numericInputAtLeast(String min);
+
+  /// No description provided for @numericInputAtMost.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value less than or equal to {max}'**
+  String numericInputAtMost(String max);
 
   /// No description provided for @cannonColorRed.
   ///

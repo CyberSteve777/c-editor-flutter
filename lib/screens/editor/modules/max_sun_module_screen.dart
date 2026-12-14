@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:c_editor/data/pvz_models.dart';
 import 'package:c_editor/l10n/app_localizations.dart';
 import 'package:c_editor/widgets/editor_object_alias.dart';
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:c_editor/theme/app_theme.dart'
     show pvzLightOrangeDark, pvzLightOrangeLight;
 import 'package:c_editor/widgets/editor_components.dart'
@@ -70,9 +71,9 @@ class _MaxSunModuleScreenState extends State<MaxSunModuleScreen> {
   @override
   void dispose() {
     _sunController.dispose();
+    _sunFocusNode.dispose();
     super.dispose();
   }
-
 
   void _handleAliasChanged(String newAlias) {
     renameLevelObjectAlias(
@@ -134,7 +135,7 @@ class _MaxSunModuleScreenState extends State<MaxSunModuleScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-ModuleAliasInputField(
+            ModuleAliasInputField(
               rtid: widget.rtid,
               alias: _alias,
               levelFile: widget.levelFile,
@@ -148,7 +149,8 @@ ModuleAliasInputField(
               style: const TextStyle(fontSize: 16),
             ),
             const SizedBox(height: 8),
-            TextField(
+            TextFormField(
+              key: const ValueKey('maxSunOverride'),
               focusNode: _sunFocusNode,
               controller: _sunController,
               keyboardType: TextInputType.number,
@@ -158,10 +160,19 @@ ModuleAliasInputField(
                 focusColor: accentColor,
                 isFocused: _sunFocusNode.hasFocus,
               ),
+              autovalidateMode: AutovalidateMode.always,
+              validator: (text) => validateEditorNumber(
+                context,
+                text,
+                integer: true,
+                min: 0,
+                max: 99999,
+              ),
               onChanged: (value) {
-                final parsed = int.tryParse(value) ?? _data.maxSunOverride;
+                final parsed = int.tryParse(value);
+                if (parsed == null) return;
                 setState(() {
-                  _data.maxSunOverride = parsed.clamp(0, 99999);
+                  _data.maxSunOverride = parsed;
                   _save();
                 });
               },

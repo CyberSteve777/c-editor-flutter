@@ -312,6 +312,7 @@ class _InitialPlantEntryScreenState extends State<InitialPlantEntryScreen> {
                             gridCols: _gridCols,
                             showCoordinates: false,
                             onCopy: () => _copyPlacement(p),
+                            onDelete: () => _deletePlant(p),
                             onTap: () {
                               setState(() {
                                 _selectedX = p.gridX;
@@ -348,6 +349,7 @@ class _InitialPlantEntryScreenState extends State<InitialPlantEntryScreen> {
                                 gridCols: _gridCols,
                                 showCoordinates: true,
                                 onCopy: () => _copyPlacement(p),
+                                onDelete: () => _deletePlant(p),
                                 onTap: () {
                                   setState(() {
                                     _selectedX = p.gridX;
@@ -483,10 +485,6 @@ class _InitialPlantEntryScreenState extends State<InitialPlantEntryScreen> {
         _updatePlant(plant, updated);
         setState(() => _editingPlant = null);
       },
-      onDelete: () {
-        _deletePlant(plant);
-        setState(() => _editingPlant = null);
-      },
       onCancel: () => setState(() => _editingPlant = null),
     );
   }
@@ -524,6 +522,7 @@ class _InitialPlantCard extends StatelessWidget {
     required this.showCoordinates,
     required this.onTap,
     required this.onCopy,
+    required this.onDelete,
   });
 
   final InitialPlantData plant;
@@ -532,6 +531,7 @@ class _InitialPlantCard extends StatelessWidget {
   final bool showCoordinates;
   final VoidCallback onTap;
   final VoidCallback onCopy;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -555,6 +555,7 @@ class _InitialPlantCard extends StatelessWidget {
           width: EditorItemCardLayout.cardWidth(context),
           child: EditorItemCardBody(
             onCopy: onCopy,
+            onDelete: onDelete,
             icon: Stack(
               clipBehavior: Clip.none,
               children: [
@@ -666,14 +667,12 @@ class _InitialPlantEditDialog extends StatefulWidget {
     required this.l10n,
     required this.plant,
     required this.onSave,
-    required this.onDelete,
     required this.onCancel,
   });
 
   final AppLocalizations? l10n;
   final InitialPlantData plant;
   final void Function(InitialPlantData) onSave;
-  final VoidCallback onDelete;
   final VoidCallback onCancel;
 
   @override
@@ -731,15 +730,6 @@ class _InitialPlantEditDialogState extends State<_InitialPlantEditDialog> {
         ),
       ),
       actions: [
-        TextButton(
-          onPressed: () {
-            widget.onDelete();
-          },
-          style: TextButton.styleFrom(
-            foregroundColor: Theme.of(context).colorScheme.error,
-          ),
-          child: Text(l10n?.delete ?? 'Delete'),
-        ),
         TextButton(
           onPressed: widget.onCancel,
           child: Text(l10n?.cancel ?? 'Cancel'),

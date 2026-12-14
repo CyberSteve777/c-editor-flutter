@@ -5,6 +5,7 @@ import 'package:c_editor/data/pvz_models.dart';
 import 'package:c_editor/data/snow_surge_event_data.dart';
 import 'package:c_editor/l10n/app_localizations.dart';
 import 'package:c_editor/widgets/editor_components.dart';
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:c_editor/widgets/editor_object_alias.dart';
 
 class SnowSurgeEventScreen extends StatefulWidget {
@@ -97,7 +98,7 @@ class _SnowSurgeEventScreenState extends State<SnowSurgeEventScreen> {
     required TextEditingController controller,
     required bool Function(String) isValid,
     required String error,
-    required ValueChanged<String> onValid,
+    required ValueChanged<num> onParsed,
     bool integer = false,
   }) => EditorResponsiveInputField(
     label: label,
@@ -113,8 +114,9 @@ class _SnowSurgeEventScreenState extends State<SnowSurgeEventScreen> {
       autovalidateMode: AutovalidateMode.always,
       validator: (value) => isValid(value ?? '') ? null : error,
       onChanged: (value) {
-        if (!isValid(value)) return;
-        onValid(value);
+        final number = parseEditorNumber(value);
+        if (number == null) return;
+        onParsed(number);
         _sync();
       },
     ),
@@ -188,8 +190,7 @@ class _SnowSurgeEventScreenState extends State<SnowSurgeEventScreen> {
                           return n != null && n.isFinite && n >= 0;
                         },
                         error: l10n.snowSurgeStartDelayError,
-                        onValid: (text) =>
-                            _data.startDelay = double.parse(text),
+                        onParsed: (value) => _data.startDelay = value,
                       ),
                       const SizedBox(height: 16),
                       _numberField(
@@ -201,7 +202,7 @@ class _SnowSurgeEventScreenState extends State<SnowSurgeEventScreen> {
                           return n != null && n.isFinite && n > 0;
                         },
                         error: l10n.snowSurgeMoveSpeedError,
-                        onValid: (text) => _data.moveSpeed = double.parse(text),
+                        onParsed: (value) => _data.moveSpeed = value,
                       ),
                       const SizedBox(height: 16),
                       _numberField(
@@ -214,7 +215,7 @@ class _SnowSurgeEventScreenState extends State<SnowSurgeEventScreen> {
                           return n != null && n >= 0 && n <= _maxEndColumn;
                         },
                         error: l10n.snowSurgeEndColumnError(_maxEndColumn),
-                        onValid: (text) => _data.endColumn = int.parse(text),
+                        onParsed: (value) => _data.endColumn = value,
                       ),
                     ],
                   ),

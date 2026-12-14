@@ -1,7 +1,7 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:c_editor/data/pvz_models.dart';
 import 'package:c_editor/l10n/app_localizations.dart';
 import 'package:c_editor/widgets/editor_components.dart';
@@ -341,15 +341,22 @@ class _LevelPowerupModuleScreenState extends State<LevelPowerupModuleScreen> {
               width: constraints.maxWidth < 520 ? double.infinity : 300,
               child: EditorResponsiveInputField(
                 label: l10n.powerUpsFreeUseCount,
-                builder: (context, decoration) => TextField(
+                builder: (context, decoration) => TextFormField(
+                  autovalidateMode: AutovalidateMode.always,
+                  validator: (text) => validateEditorNumber(
+                    context,
+                    text,
+                    integer: true,
+                    min: 0,
+                  ),
+
                   key: ValueKey('powerupFreeUseCount_$typeName'),
                   controller: _controllers[entry],
                   keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   decoration: decoration,
                   onChanged: (value) {
                     final parsed = int.tryParse(value);
-                    if (parsed == null || parsed < 0) return;
+                    if (parsed == null || !parsed.isFinite) return;
                     entry.freeUseCount = parsed;
                     _sync();
                   },

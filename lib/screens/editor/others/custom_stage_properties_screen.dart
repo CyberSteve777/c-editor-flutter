@@ -803,15 +803,14 @@ class _CustomStagePropertiesScreenState
                           context,
                           'AmbientAudioSuffix',
                         );
-                        final value =
-                            CustomStageLevelUtils.ambientAudioOptions.contains(
-                              _objdata['AmbientAudioSuffix'],
-                            )
-                            ? _objdata['AmbientAudioSuffix'] as String
+                        final rawValue = _objdata['AmbientAudioSuffix'];
+                        final value = rawValue is String
+                            ? rawValue
                             : CustomStageLevelUtils.ambientAudioOptions.first;
                         return SeparatedOptionPickerField<String>(
                           labelText: label,
                           value: value,
+                          fallbackLabel: value,
                           decoration: decoration,
                           items: [
                             for (final code

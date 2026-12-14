@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:c_editor/data/level_parser.dart';
@@ -146,8 +147,10 @@ class _TunnelDefendModuleScreenState extends State<TunnelDefendModuleScreen> {
     final objData = _moduleObj.objData is Map
         ? Map<String, dynamic>.from(_moduleObj.objData as Map)
         : <String, dynamic>{};
+    final importedBrickMapIndex = objData['BrickMapIndex'];
     _isExpedition =
-        isExpeditionAlias || (objData['BrickMapIndex'] as num?)?.toInt() == 3;
+        importedBrickMapIndex == 3 ||
+        (importedBrickMapIndex == null && isExpeditionAlias);
     try {
       _data = TunnelDefendModuleData.fromJson(
         objData,
@@ -850,11 +853,17 @@ class _TunnelDefendModuleScreenState extends State<TunnelDefendModuleScreen> {
                     key: const ValueKey('tunnelTileStylePresetField'),
                     decoration: decoration,
                     child: DropdownButtonHideUnderline(
-                      child: DropdownButton<int>(
+                      child: DropdownButton<num>(
                         isExpanded: true,
                         itemHeight: null,
-                        value: _data.brickMapIndex == 2 ? 2 : 1,
+                        value: _data.brickMapIndex,
                         items: [
+                          if (_data.brickMapIndex != 1 &&
+                              _data.brickMapIndex != 2)
+                            DropdownMenuItem(
+                              value: _data.brickMapIndex,
+                              child: Text('${_data.brickMapIndex}'),
+                            ),
                           DropdownMenuItem(
                             value: 1,
                             child: Text(
@@ -891,7 +900,11 @@ class _TunnelDefendModuleScreenState extends State<TunnelDefendModuleScreen> {
                     filled: false,
                     border: OutlineInputBorder(),
                   ),
-                  builder: (context, decoration) => TextField(
+                  builder: (context, decoration) => TextFormField(
+                    autovalidateMode: AutovalidateMode.always,
+                    validator: (text) =>
+                        validateEditorNumber(context, text, min: 0),
+
                     key: const ValueKey('tunnelSequenceIntervalField'),
                     controller: _sequenceIntervalCtrl,
                     keyboardType: const TextInputType.numberWithOptions(
@@ -900,7 +913,7 @@ class _TunnelDefendModuleScreenState extends State<TunnelDefendModuleScreen> {
                     decoration: decoration,
                     onChanged: (value) {
                       final parsed = double.tryParse(value);
-                      if (parsed != null && parsed >= 0) {
+                      if (parsed != null && parsed.isFinite) {
                         setState(() => _data.tunnelSequenceInterval = parsed);
                         _moduleObj.objData = _data.toJson();
                         widget.onChanged();

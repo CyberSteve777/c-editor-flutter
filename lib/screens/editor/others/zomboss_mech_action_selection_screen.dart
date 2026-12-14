@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:c_editor/widgets/first_viewport_fab_clearance.dart';
 import 'package:c_editor/data/models/zomboss_custom_action_preset.dart';
 import 'package:c_editor/data/models/zomboss_mech_catalog.dart';
 import 'package:c_editor/data/pvz_models/PvzLevelFile.dart';
@@ -391,115 +392,116 @@ class _ZombossMechActionSelectionScreenState
               : (l10n?.zombossMechSelectAction ?? 'Select action'),
         ),
       ),
-      body: Stack(
-        children: [
-          Column(
-            children: [
-              if (!widget.retreatOnly && !widget.jumpOnly)
-                HorizontalTagScroller(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
-                  ),
-                  children: [
-                    for (final cat in _categories)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          label: Text(_categoryLabel(context, cat)),
-                          selected: _category == cat,
-                          onSelected: (_) => _setCategory(cat),
-                        ),
-                      ),
-                  ],
+      body: FirstViewportFabClearance(
+        controller: _listScrollController,
+        itemCount: items.length,
+        actionVisible: _listScrollAtTop,
+        visibilityResetToken: (_category, _query),
+        listPadding: MediaQuery.paddingOf(context).copyWith(left: 0, right: 0),
+        builder: (context, listPadding, lastItemKey) => Column(
+          children: [
+            if (!widget.retreatOnly && !widget.jumpOnly)
+              HorizontalTagScroller(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
                 ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: SelectionSearchField(
-                  hintText: l10n?.search ?? 'Search',
-                  query: _query,
-                  useOutlineBorder: true,
-                  onChanged: _setQuery,
-                  onClear: () => _setQuery(''),
-                ),
-              ),
-              Expanded(
-                child: items.isEmpty
-                    ? Center(
-                        child: Text(
-                          l10n?.zombossMechNoActionsFound ?? 'No actions found',
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      )
-                    : ListView.builder(
-                        controller: _listScrollController,
-                        itemCount: items.length,
-                        itemBuilder: (context, index) {
-                          final item = items[index];
-                          return ListTile(
-                            leading: item.customBadge(context),
-                            title: Text(item.primaryLabel(context)),
-                            subtitle: Text(
-                              item.secondaryLabel(context),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                            trailing: item.presetTemplate != null
-                                ? null
-                                : item.canEditExisting
-                                ? IconButton(
-                                    icon: const Icon(Icons.edit_outlined),
-                                    tooltip: l10n?.edit ?? 'Edit',
-                                    onPressed: () async {
-                                      final rtid = await Navigator.push<String>(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                              CustomZombossMechActionEditorScreen(
-                                                catalog: widget.catalog,
-                                                levelFile: widget.levelFile,
-                                                existingRtid: item.rtid,
-                                                retreatOnly: widget.retreatOnly,
-                                                jumpOnly: widget.jumpOnly,
-                                              ),
-                                        ),
-                                      );
-                                      if (!context.mounted) return;
-                                      if (rtid != null) {
-                                        Navigator.pop(context, rtid);
-                                      }
-                                    },
-                                  )
-                                : IconButton(
-                                    icon: const Icon(Icons.info_outline),
-                                    tooltip:
-                                        l10n?.zombossMechActionDetails ??
-                                        'Action Details',
-                                    onPressed: () =>
-                                        _openActionDetails(item.rtid),
-                                  ),
-                            onTap: () => _selectItem(item),
-                          );
-                        },
+                children: [
+                  for (final cat in _categories)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text(_categoryLabel(context, cat)),
+                        selected: _category == cat,
+                        onSelected: (_) => _setCategory(cat),
                       ),
+                    ),
+                ],
               ),
-            ],
-          ),
-          Positioned(
-            right: 16,
-            bottom: 16,
-            child: AnimatedExtendedFab(
-              visible: _listScrollAtTop,
-              heroTag: 'zombossMechCreateCustomAction',
-              onPressed: _openCreateCustom,
-              icon: Icons.add,
-              label: l10n?.zombossMechCreateCustomAction ?? 'New custom action',
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: SelectionSearchField(
+                hintText: l10n?.search ?? 'Search',
+                query: _query,
+                useOutlineBorder: true,
+                onChanged: _setQuery,
+                onClear: () => _setQuery(''),
+              ),
             ),
-          ),
-        ],
+            Expanded(
+              child: items.isEmpty
+                  ? Center(
+                      child: Text(
+                        l10n?.zombossMechNoActionsFound ?? 'No actions found',
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    )
+                  : ListView.builder(
+                      controller: _listScrollController,
+                      padding: listPadding,
+                      itemCount: items.length,
+                      itemBuilder: (context, index) {
+                        final item = items[index];
+                        return ListTile(
+                          key: index == items.length - 1 ? lastItemKey : null,
+                          leading: item.customBadge(context),
+                          title: Text(item.primaryLabel(context)),
+                          subtitle: Text(
+                            item.secondaryLabel(context),
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          trailing: item.presetTemplate != null
+                              ? null
+                              : item.canEditExisting
+                              ? IconButton(
+                                  icon: const Icon(Icons.edit_outlined),
+                                  tooltip: l10n?.edit ?? 'Edit',
+                                  onPressed: () async {
+                                    final rtid = await Navigator.push<String>(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) =>
+                                            CustomZombossMechActionEditorScreen(
+                                              catalog: widget.catalog,
+                                              levelFile: widget.levelFile,
+                                              existingRtid: item.rtid,
+                                              retreatOnly: widget.retreatOnly,
+                                              jumpOnly: widget.jumpOnly,
+                                            ),
+                                      ),
+                                    );
+                                    if (!context.mounted) return;
+                                    if (rtid != null) {
+                                      Navigator.pop(context, rtid);
+                                    }
+                                  },
+                                )
+                              : IconButton(
+                                  icon: const Icon(Icons.info_outline),
+                                  tooltip:
+                                      l10n?.zombossMechActionDetails ??
+                                      'Action Details',
+                                  onPressed: () =>
+                                      _openActionDetails(item.rtid),
+                                ),
+                          onTap: () => _selectItem(item),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+        floatingActionBuilder: (visible) => AnimatedExtendedFab(
+          visible: visible,
+          heroTag: 'zombossMechCreateCustomAction',
+          onPressed: _openCreateCustom,
+          icon: Icons.add,
+          label: l10n?.zombossMechCreateCustomAction ?? 'New custom action',
+        ),
       ),
     );
   }

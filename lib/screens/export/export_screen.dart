@@ -10,12 +10,15 @@ import 'package:c_editor/widgets/app_message.dart';
 import 'package:c_editor/widgets/labeled_progress_bar.dart';
 import 'package:c_editor/widgets/editor_components.dart';
 import 'package:c_editor/data/level_validator.dart';
+import 'package:c_editor/data/app_links.dart';
+import 'package:c_editor/escape_override.dart';
 import 'package:c_editor/data/repository/level_repository.dart';
 import 'package:c_editor/data/repository/world_repository.dart';
 import 'package:c_editor/widgets/asset_image.dart';
 import 'package:c_editor/screens/export/export_engine.dart';
 import 'package:c_editor/screens/export/apk_storage_summary.dart';
 import 'package:c_editor/screens/export/apk_export_error_dialog.dart';
+import 'package:c_editor/screens/export/patched_game_download_dialog.dart';
 import 'package:c_editor/screens/apk_export/apk_level_codec.dart';
 import 'package:c_editor/theme/app_theme.dart';
 import 'package:c_editor/utils/apk_install_service.dart';
@@ -956,6 +959,43 @@ class _ExportScreenState extends State<ExportScreen> {
     }
   }
 
+  Future<void> _showPatchedGameDownloadDialog(
+    BuildContext dialogContext,
+  ) async {
+    final links = await AppLinks.load();
+    if (!dialogContext.mounted) return;
+    await showDialog<void>(
+      context: dialogContext,
+      builder: (_) => EscapeClosesModal(
+        child: PatchedGameDownloadDialog(host: widget.host, links: links),
+      ),
+    );
+  }
+
+  ButtonStyle _disclaimerActionStyle(BuildContext actionContext) {
+    final theme = Theme.of(actionContext);
+    return TextButton.styleFrom(
+      foregroundColor: theme.colorScheme.primary,
+      textStyle: theme.textTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.bold,
+      ),
+    );
+  }
+
+  Widget _buildPatchedGameDownloadButton(
+    BuildContext actionContext, {
+    required Key key,
+  }) => TextButton.icon(
+    key: key,
+    style: _disclaimerActionStyle(actionContext),
+    onPressed: () => _showPatchedGameDownloadDialog(actionContext),
+    icon: Icon(
+      Icons.download_outlined,
+      size: MediaQuery.textScalerOf(actionContext).scale(24),
+    ),
+    label: Text(_text.exportPatchedGameDownload),
+  );
+
   Future<void> _showDisclaimerDialog() {
     return showDialog<void>(
       context: context,
@@ -991,7 +1031,13 @@ class _ExportScreenState extends State<ExportScreen> {
           ),
         ),
         actions: [
+          _buildPatchedGameDownloadButton(
+            dialogContext,
+            key: const ValueKey('exportDisclaimerDialogDownloadButton'),
+          ),
           TextButton(
+            key: const ValueKey('exportDisclaimerDialogConfirmButton'),
+            style: _disclaimerActionStyle(dialogContext),
             onPressed: () => Navigator.pop(dialogContext),
             child: Text(MaterialLocalizations.of(dialogContext).okButtonLabel),
           ),
@@ -2303,14 +2349,22 @@ class _ExportScreenState extends State<ExportScreen> {
 
     final proceedButton = TextButton(
       key: const ValueKey('exportDisclaimerProceedButton'),
+      style: _disclaimerActionStyle(context),
       onPressed: _onDisclaimerProceed,
-      child: Text(
-        l10n.proceed,
-        style: theme.textTheme.titleMedium?.copyWith(
-          color: Colors.green,
-          fontWeight: FontWeight.bold,
+      child: Text(l10n.proceed),
+    );
+
+    final actions = Wrap(
+      alignment: WrapAlignment.end,
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        _buildPatchedGameDownloadButton(
+          context,
+          key: const ValueKey('exportDisclaimerDownloadButton'),
         ),
-      ),
+        proceedButton,
+      ],
     );
 
     return LayoutBuilder(
@@ -2326,10 +2380,7 @@ class _ExportScreenState extends State<ExportScreen> {
                   children: [
                     content,
                     const SizedBox(height: 16),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: proceedButton,
-                    ),
+                    Align(alignment: Alignment.centerRight, child: actions),
                   ],
                 ),
               ),
@@ -2351,7 +2402,7 @@ class _ExportScreenState extends State<ExportScreen> {
                   ),
                 ),
               ),
-              Align(alignment: Alignment.centerRight, child: proceedButton),
+              Align(alignment: Alignment.centerRight, child: actions),
             ],
           ),
         );

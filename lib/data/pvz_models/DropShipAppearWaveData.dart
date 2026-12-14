@@ -26,7 +26,7 @@ class DropShipAppearWaveData extends PvzModel {
     final col = json['ColRange'] as Map<String, dynamic>?;
     final rawWave = (json['Wave'] as num?)?.toInt() ?? 0;
     return DropShipAppearWaveData(
-      wave: rawWave < 0 ? 0 : rawWave,
+      wave: rawWave,
       imp: (json['Imp'] as num?)?.toInt() ?? 0,
       impLv: (json['ImpLv'] as num?)?.toInt() ?? 1,
       rowRange: row != null ? MinMaxRange.fromJson(row) : MinMaxRange(),

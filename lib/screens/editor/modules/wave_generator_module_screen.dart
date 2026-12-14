@@ -11,6 +11,7 @@ import 'package:c_editor/data/zombie_display_utils.dart';
 import 'package:c_editor/l10n/app_localizations.dart';
 import 'package:c_editor/theme/app_theme.dart';
 import 'package:c_editor/widgets/editor_components.dart';
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:c_editor/widgets/wave_flag_strip.dart';
 import 'package:c_editor/widgets/wave_generator_zombie_tile.dart';
 import 'package:c_editor/widgets/editor_object_alias.dart';
@@ -274,6 +275,7 @@ class _WaveGeneratorModuleScreenState extends State<WaveGeneratorModuleScreen> {
     required TextEditingController controller,
     required String label,
     String? hint,
+    num? min,
     required ValueChanged<String> onChanged,
   }) {
     final theme = Theme.of(context);
@@ -290,8 +292,14 @@ class _WaveGeneratorModuleScreenState extends State<WaveGeneratorModuleScreen> {
         const SizedBox(height: 6),
         TextFormField(
           controller: controller,
-          decoration: const InputDecoration(border: OutlineInputBorder()),
+          decoration: const InputDecoration(
+            border: OutlineInputBorder(),
+            errorMaxLines: 3,
+          ),
           keyboardType: TextInputType.number,
+          autovalidateMode: AutovalidateMode.always,
+          validator: (text) =>
+              validateEditorNumber(context, text, integer: true, min: min),
           onChanged: onChanged,
         ),
         if (hint != null) EditorFieldHint(hint),
@@ -451,9 +459,10 @@ class _WaveGeneratorModuleScreenState extends State<WaveGeneratorModuleScreen> {
                           l10n?.flagWaveInterval ??
                           'Flag wave interval (FlagWaveInterval)',
                       hint: l10n?.waveGeneratorFlagIntervalHint,
+                      min: 1,
                       onChanged: (v) {
                         final n = int.tryParse(v);
-                        if (n != null && n > 0) {
+                        if (n != null && n.isFinite) {
                           _data.flagWaveInterval = n;
                           _sync();
                         }

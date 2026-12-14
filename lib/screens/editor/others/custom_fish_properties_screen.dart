@@ -75,15 +75,19 @@ class _CustomFishPropertiesScreenState
     return d;
   }
 
-  double _toDoubleSafe(dynamic v) {
-    if (v is num) return v.toDouble();
-    return 0.0;
-  }
-
   void _updateProps(String key, dynamic value) {
     final d = _propsObj?.objData;
     if (d is! Map<String, dynamic>) return;
     d[key] = value;
+    _sync();
+  }
+
+  void _updateRangeBound(String key, String bound, double value) {
+    final data = _propsObj?.objData;
+    if (data is! Map<String, dynamic>) return;
+    final range = data[key];
+    if (range is! Map || range[bound] is! num) return;
+    data[key] = {...range, bound: value};
     _sync();
   }
 
@@ -335,6 +339,31 @@ class _CustomFishPropertiesScreenState
     );
   }
 
+  List<Widget> _numberInputs(AppLocalizations? l10n, String key) {
+    final value = _propsData[key];
+    final label = _fishPropLabel(l10n, key);
+    if (value is num) {
+      return [_doubleInput(label: label, key: key, value: value.toDouble())];
+    }
+    if ((key != 'Speed' && key != 'ScareSpeed') || value is! Map) {
+      return [];
+    }
+    final codeSuffix = ' ($key)';
+    final name = label.endsWith(codeSuffix)
+        ? label.substring(0, label.length - codeSuffix.length)
+        : label;
+    return [
+      for (final bound in ['Min', 'Max'])
+        if (value[bound] case final num number)
+          _DoubleInputField(
+            key: ValueKey('$key.$bound'),
+            label: '$name ($key.$bound)',
+            value: number.toDouble(),
+            onChanged: (v) => _updateRangeBound(key, bound, v),
+          ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -405,6 +434,9 @@ class _CustomFishPropertiesScreenState
       'Damage',
       'Hitpoints',
       'HitPoints',
+    ];
+    final numberInputs = [
+      for (final key in numberKeys) ..._numberInputs(l10n, key),
     ];
 
     return Scaffold(
@@ -499,23 +531,18 @@ class _CustomFishPropertiesScreenState
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     children: [
-                      for (final k in numberKeys)
-                        if (propsData.containsKey(k)) ...[
-                          _doubleInput(
-                            label: _fishPropLabel(l10n, k),
-                            key: k,
-                            value: _toDoubleSafe(propsData[k]),
-                          ),
-                          const SizedBox(height: 12),
-                        ],
-                      if (propsData.keys
-                          .where(
-                            (x) =>
-                                numberKeys.contains(x) ||
-                                rectKeys.contains(x) ||
-                                pointKeys.contains(x),
-                          )
-                          .isEmpty)
+                      for (final input in numberInputs) ...[
+                        input,
+                        const SizedBox(height: 12),
+                      ],
+                      if (numberInputs.isEmpty &&
+                          propsData.keys
+                              .where(
+                                (x) =>
+                                    rectKeys.contains(x) ||
+                                    pointKeys.contains(x),
+                              )
+                              .isEmpty)
                         Text(
                           l10n?.noEditableFishProps ??
                               'No editable properties found.',
@@ -655,7 +682,7 @@ class _DoubleInputFieldState extends State<_DoubleInputField> {
         decoration: decoration,
         onChanged: (v) {
           final n = double.tryParse(v);
-          if (n != null) widget.onChanged(n);
+          if (n != null && n.isFinite) widget.onChanged(n);
         },
       ),
     );

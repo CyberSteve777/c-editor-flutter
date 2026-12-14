@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:c_editor/data/level_parser.dart';
@@ -972,13 +973,21 @@ class _BronzeStatueCardState extends State<_BronzeStatueCard> {
                         border: OutlineInputBorder(),
                         isDense: true,
                       ),
-                      builder: (context, decoration) => TextField(
+                      builder: (context, decoration) => TextFormField(
+                        autovalidateMode: AutovalidateMode.always,
+                        validator: (text) => validateEditorNumber(
+                          context,
+                          text,
+                          integer: true,
+                          min: 0,
+                        ),
+
                         controller: _spawnCtrl,
                         keyboardType: TextInputType.number,
                         decoration: decoration,
                         onChanged: (v) {
                           final n = int.tryParse(v);
-                          if (n != null && n >= 0) {
+                          if (n != null && n.isFinite) {
                             widget.onSpawnTimeChanged(n);
                           }
                         },

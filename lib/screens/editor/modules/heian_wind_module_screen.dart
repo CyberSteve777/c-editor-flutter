@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:c_editor/data/level_parser.dart';
 import 'package:c_editor/data/pvz_models.dart';
@@ -355,13 +356,23 @@ class _HeianWindModuleScreenState extends State<HeianWindModuleScreen> {
                                   ),
                                   builder: (context, decoration) =>
                                       TextFormField(
+                                        autovalidateMode:
+                                            AutovalidateMode.always,
+                                        validator: (text) =>
+                                            validateEditorNumber(
+                                              context,
+                                              text,
+                                              integer: true,
+                                              min: 0,
+                                            ),
+
                                         initialValue:
                                             '${selectedWave.waveNumber}',
                                         decoration: decoration,
                                         keyboardType: TextInputType.number,
                                         onChanged: (v) {
                                           final n = int.tryParse(v);
-                                          if (n != null && n >= 0) {
+                                          if (n != null && n.isFinite) {
                                             _updateWave(
                                               _selectedWaveIndex,
                                               HeianWindWaveWindInfoData(
@@ -392,13 +403,23 @@ class _HeianWindModuleScreenState extends State<HeianWindModuleScreen> {
                                   ),
                                   builder: (context, decoration) =>
                                       TextFormField(
+                                        autovalidateMode:
+                                            AutovalidateMode.always,
+                                        validator: (text) =>
+                                            validateEditorNumber(
+                                              context,
+                                              text,
+                                              integer: true,
+                                              min: 0,
+                                            ),
+
                                         initialValue:
                                             '${selectedWave.windDelay}',
                                         decoration: decoration,
                                         keyboardType: TextInputType.number,
                                         onChanged: (v) {
                                           final n = int.tryParse(v);
-                                          if (n != null && n >= 0) {
+                                          if (n != null && n.isFinite) {
                                             _updateWave(
                                               _selectedWaveIndex,
                                               HeianWindWaveWindInfoData(
@@ -563,12 +584,20 @@ class _HeianWindModuleScreenState extends State<HeianWindModuleScreen> {
                           isDense: true,
                         ),
                         builder: (context, decoration) => TextFormField(
+                          autovalidateMode: AutovalidateMode.always,
+                          validator: (text) => validateEditorNumber(
+                            context,
+                            text,
+                            integer: true,
+                            min: 0,
+                          ),
+
                           initialValue: '${wind.affectZombies}',
                           decoration: decoration,
                           keyboardType: TextInputType.number,
                           onChanged: (v) {
                             final n = int.tryParse(v);
-                            if (n != null && n >= 0) {
+                            if (n != null && n.isFinite) {
                               onUpdate(
                                 HeianWindInfoData(
                                   row: wind.row,
@@ -628,6 +657,14 @@ class _HeianWindModuleScreenState extends State<HeianWindModuleScreen> {
                           isDense: true,
                         ),
                         builder: (context, decoration) => TextFormField(
+                          autovalidateMode: AutovalidateMode.always,
+                          validator: (text) => validateEditorNumber(
+                            context,
+                            text,
+                            min: 0,
+                            minExclusive: true,
+                          ),
+
                           initialValue: '${wind.moveTime}',
                           decoration: decoration,
                           keyboardType: const TextInputType.numberWithOptions(
@@ -635,7 +672,7 @@ class _HeianWindModuleScreenState extends State<HeianWindModuleScreen> {
                           ),
                           onChanged: (v) {
                             final n = double.tryParse(v);
-                            if (n != null && n > 0) {
+                            if (n != null && n.isFinite) {
                               onUpdate(
                                 HeianWindInfoData(
                                   row: wind.row,

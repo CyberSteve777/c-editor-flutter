@@ -14,6 +14,7 @@ import 'package:c_editor/widgets/editor_object_alias.dart';
 import 'package:c_editor/screens/editor/others/resilience_shield_selection_screen.dart';
 import 'package:c_editor/screens/editor/others/zombie_armor_settings.dart';
 import 'package:c_editor/widgets/editor_components.dart';
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:c_editor/widgets/resilience_shield_widgets.dart';
 
 /// Custom zombie properties. Ported from CustomZombiePropertiesEP.kt
@@ -185,7 +186,9 @@ class _CustomZombiePropertiesScreenState
               zombieAlias: RtidParser.parse(widget.rtid)!.alias,
               propertyObject: _propsObj!,
               zombieType: _typeData,
+              zombieClass: zombieClass is String ? zombieClass : null,
               zombieAnimation: animation is String ? animation : null,
+              zombieAnimationRig: rig is String ? rig : null,
               racerDefaults: isRacer,
               onChanged: widget.onChanged,
             ),
@@ -594,7 +597,7 @@ class _CustomZombiePropertiesScreenState
       null => l10n?.zombieSizeUnspecified ?? 'Unspecified',
       'small' => l10n?.zombieSizeSmall ?? 'Small',
       'mid' => l10n?.zombieSizeMedium ?? 'Medium',
-      'large' => l10n?.zombieSizeLarge ?? 'Large',
+      'big' => l10n?.zombieSizeLarge ?? 'Large',
       _ => null,
     };
     return label == null ? value! : '$label (${value ?? 'null'})';
@@ -602,7 +605,7 @@ class _CustomZombiePropertiesScreenState
 
   Future<void> _showSizeTypeDialog() async {
     final l10n = AppLocalizations.of(context);
-    final options = <String?>[null, 'small', 'mid', 'large'];
+    final options = <String?>[null, 'small', 'mid', 'big'];
     var selected = _propsData.sizeType;
     await showDialog<void>(
       context: context,
@@ -847,9 +850,10 @@ class _CustomZombiePropertiesScreenState
                   body:
                       l10n?.customZombieHelpArmorBody ??
                       'Zombies can have a helmet and additional armor with independent settings. Helmet (Helm) sets basic armor such as traffic cones and buckets. Additional armor (ZombieArmorProps) adds special equipment such as newspapers, balloons, and pogo sticks. Both can be equipped at the same time.\n'
-                          'Normal damage usually hits the helmet first, followed by each piece of additional armor in list order. Any remaining damage reduces the zombie’s own health. Equipment with the Pass damage through (passdamage) flag does not block damage. For example, a pogo stick has 1000 base health but does not absorb 1000 damage for the zombie.\n'
-                          'Armor visibility depends on whether the zombie’s animation contains the corresponding layers and whether the zombie supports displaying that armor. For example, Mummy Zombie shares its animation with Conehead Mummy and Buckethead Mummy, so it can display a cone or bucket when equipped with one.\n'
-                          'The zombie’s own behavior controls its special actions and abilities. Adding a pogo stick to a regular zombie does not give it the Pogo Zombie’s jumping ability.',
+                          'The helmet usually takes normal damage first, followed by additional armor in list order. Any remaining damage reduces the zombie’s own health. Armor with the “Pass incoming damage through (passdamage)” flag does not block damage. For example, a pogo stick has 1000 base health but does not absorb an additional 1000 damage for the zombie.\n'
+                          'For armor to display correctly, the zombie’s animation assets must contain the matching layers, and the zombie must support displaying that armor. For example, Basic Zombie, Conehead Zombie, and Buckethead Zombie share the same animation assets, so Basic Zombie can display a cone or a bucket when equipped with one.\n'
+                          'Armor shows or hides the selected animation layers. If you use a layer from the zombie’s body or accessories as an armor layer, that body part or accessory may disappear when the armor is equipped, takes damage, or is destroyed.\n'
+                          'A zombie’s own behavior determines its special actions and abilities. Equipping armor alone does not grant it another zombie’s special abilities. For example, adding a pogo stick to a regular zombie does not give it Pogo Zombie’s jumping ability.',
                 ),
                 HelpSectionData(
                   title: l10n?.customZombieHelpHit ?? 'Hit/position',
@@ -1027,13 +1031,20 @@ class _CustomZombiePropertiesScreenState
                           builder: (context, decoration) =>
                               DropdownButtonFormField<String>(
                                 isExpanded: true,
-                                initialValue:
-                                    _propsData.groundTrackName ==
-                                        'ground_swatch'
-                                    ? 'ground_swatch'
-                                    : '',
+                                initialValue: _propsData.groundTrackName,
                                 decoration: decoration,
                                 items: [
+                                  if (_propsData.groundTrackName.isNotEmpty &&
+                                      _propsData.groundTrackName !=
+                                          'ground_swatch')
+                                    DropdownMenuItem(
+                                      value: _propsData.groundTrackName,
+                                      child: Text(
+                                        _propsData.groundTrackName,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
                                   DropdownMenuItem(
                                     value: 'ground_swatch',
                                     child: Text(
@@ -1445,7 +1456,7 @@ class _CustomZombiePropertiesScreenState
       value: _resistances[index],
       iconPath: iconPath,
       onChanged: (v) {
-        _resistances[index] = v.clamp(0.0, 1.0);
+        _resistances[index] = v;
         _sync(patchResistances: true);
       },
     );
@@ -1578,9 +1589,10 @@ class _DoubleInputFieldState extends State<_DoubleInputField> {
       label: widget.label,
       controller: _controller,
       focusNode: _focusNode,
+      validator: (text) => validateEditorNumber(context, text),
       onChanged: (v) {
-        final n = double.tryParse(v);
-        if (n != null) widget.onChanged(n);
+        final n = parseEditorNumber(v);
+        if (n != null) widget.onChanged(n.toDouble());
       },
     );
   }
@@ -1613,7 +1625,7 @@ class _ResilienceInputFieldState extends State<_ResilienceInputField> {
   @override
   void initState() {
     super.initState();
-    _controller = TextEditingController(text: widget.value.toStringAsFixed(2));
+    _controller = TextEditingController(text: widget.value.toString());
     _focusNode = FocusNode();
     _focusNode.addListener(_onFocusChange);
   }
@@ -1629,7 +1641,7 @@ class _ResilienceInputFieldState extends State<_ResilienceInputField> {
   void didUpdateWidget(covariant _ResilienceInputField oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!_isFocused && oldWidget.value != widget.value) {
-      _controller.text = widget.value.toStringAsFixed(2);
+      _controller.text = widget.value.toString();
     }
   }
 
@@ -1647,6 +1659,7 @@ class _ResilienceInputFieldState extends State<_ResilienceInputField> {
       label: widget.label,
       controller: _controller,
       focusNode: _focusNode,
+      validator: (text) => validateEditorNumber(context, text, min: 0, max: 1),
       prefixIcon: widget.iconPath != null
           ? Padding(
               padding: const EdgeInsets.all(8),
@@ -1660,9 +1673,9 @@ class _ResilienceInputFieldState extends State<_ResilienceInputField> {
             )
           : null,
       onChanged: (v) {
-        final val = double.tryParse(v);
+        final val = parseEditorNumber(v);
         if (val != null) {
-          widget.onChanged(val.clamp(0.0, 1.0));
+          widget.onChanged(val.toDouble());
         }
       },
     );
@@ -1675,6 +1688,7 @@ class _ResponsiveNumberTextField extends StatelessWidget {
     required this.controller,
     required this.focusNode,
     required this.onChanged,
+    this.validator,
     this.prefixIcon,
   });
 
@@ -1682,6 +1696,7 @@ class _ResponsiveNumberTextField extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
   final ValueChanged<String> onChanged;
+  final FormFieldValidator<String>? validator;
   final Widget? prefixIcon;
 
   @override
@@ -1691,12 +1706,15 @@ class _ResponsiveNumberTextField extends StatelessWidget {
       decoration: InputDecoration(
         border: const OutlineInputBorder(),
         prefixIcon: prefixIcon,
+        errorMaxLines: 3,
       ),
-      builder: (context, decoration) => TextField(
+      builder: (context, decoration) => TextFormField(
         controller: controller,
         focusNode: focusNode,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         decoration: decoration,
+        autovalidateMode: AutovalidateMode.always,
+        validator: validator,
         onChanged: onChanged,
       ),
     );

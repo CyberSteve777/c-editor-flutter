@@ -1,3 +1,4 @@
+import 'package:c_editor/widgets/editor_numeric_text_field.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:c_editor/data/pvz_models.dart';
@@ -196,6 +197,10 @@ class _ThunderWaveEventScreenState extends State<ThunderWaveEventScreen> {
                       ),
                       const SizedBox(height: 8),
                       TextFormField(
+                        autovalidateMode: AutovalidateMode.always,
+                        validator: (text) =>
+                            validateEditorNumber(context, text, min: 0, max: 1),
+
                         key: const ValueKey('killRate'),
                         initialValue: _data.killRate.toString(),
                         decoration: const InputDecoration(
@@ -208,7 +213,7 @@ class _ThunderWaveEventScreenState extends State<ThunderWaveEventScreen> {
                         ),
                         onChanged: (v) {
                           final rate = double.tryParse(v);
-                          if (rate != null && rate >= 0 && rate <= 1) {
+                          if (rate != null && rate.isFinite) {
                             _data = ThunderWaveActionPropsData(
                               thunders: _data.thunders,
                               killRate: rate,

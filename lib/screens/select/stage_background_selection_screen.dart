@@ -9,6 +9,7 @@ import 'package:c_editor/widgets/asset_image.dart'
     show AssetImageWidget, imageAltCandidates;
 import 'package:c_editor/widgets/editor_components.dart';
 import 'package:c_editor/widgets/selection_grid_layout.dart';
+import 'package:c_editor/widgets/first_viewport_fab_clearance.dart';
 
 /// Picker for [BackgroundImagePrefix] based on imported DelayLoad groups.
 class StageBackgroundSelectionScreen extends StatefulWidget {
@@ -191,95 +192,95 @@ class _StageBackgroundSelectionScreenState
           ),
         ),
       ),
-      body: Stack(
-        children: [
-          items.isEmpty
-              ? Center(
-                  child: Text(
-                    l10n?.noStageBackgroundFound ?? 'No lawn appearance found',
-                    style: theme.textTheme.bodyLarge,
+      body: FirstViewportFabClearance(
+        controller: _listScrollController,
+        itemCount: items.length,
+        actionVisible: _listScrollAtTop,
+        visibilityResetToken: _searchQuery,
+        listPadding: const EdgeInsets.all(16),
+        builder: (context, listPadding, lastItemKey) => items.isEmpty
+            ? Center(
+                child: Text(
+                  l10n?.noStageBackgroundFound ?? 'No lawn appearance found',
+                  style: theme.textTheme.bodyLarge,
+                ),
+              )
+            : GridView.builder(
+                controller: _listScrollController,
+                padding: listPadding,
+                gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 200,
+                  mainAxisSpacing: 10,
+                  crossAxisSpacing: 10,
+                  mainAxisExtent: responsiveSelectionGridTileExtent(
+                    context,
+                    baseExtent: 170,
+                    scaledTextAllowance: 40,
                   ),
-                )
-              : GridView.builder(
-                  controller: _listScrollController,
-                  padding: const EdgeInsets.all(16),
-                  gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 200,
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
-                    mainAxisExtent: responsiveSelectionGridTileExtent(
-                      context,
-                      baseExtent: 170,
-                      scaledTextAllowance: 40,
-                    ),
-                  ),
-                  itemCount: items.length,
-                  itemBuilder: (_, i) {
-                    final option = items[i];
-                    final isSelected =
-                        option.imagePrefix == widget.currentImagePrefix;
-                    final displayName = option.nameKey.isEmpty
-                        ? option.imagePrefix
-                        : ResourceNames.lookup(context, option.nameKey);
-                    final iconPath =
-                        'assets/images/round_icons/${option.image}';
-                    return Card(
-                      color: isSelected
-                          ? theme.colorScheme.primaryContainer
-                          : null,
-                      child: InkWell(
-                        onTap: () => widget.onSelected(option),
-                        borderRadius: BorderRadius.circular(12),
-                        child: Padding(
-                          padding: const EdgeInsets.all(8),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              ClipOval(
-                                child: SizedBox(
+                ),
+                itemCount: items.length,
+                itemBuilder: (_, i) {
+                  final option = items[i];
+                  final isSelected =
+                      option.imagePrefix == widget.currentImagePrefix;
+                  final displayName = option.nameKey.isEmpty
+                      ? option.imagePrefix
+                      : ResourceNames.lookup(context, option.nameKey);
+                  final iconPath = 'assets/images/round_icons/${option.image}';
+                  return Card(
+                    key: i == items.length - 1 ? lastItemKey : null,
+                    color: isSelected
+                        ? theme.colorScheme.primaryContainer
+                        : null,
+                    child: InkWell(
+                      onTap: () => widget.onSelected(option),
+                      borderRadius: BorderRadius.circular(12),
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            ClipOval(
+                              child: SizedBox(
+                                width: 72,
+                                height: 72,
+                                child: AssetImageWidget(
+                                  assetPath: iconPath,
+                                  altCandidates: imageAltCandidates(iconPath),
                                   width: 72,
                                   height: 72,
-                                  child: AssetImageWidget(
-                                    assetPath: iconPath,
-                                    altCandidates: imageAltCandidates(iconPath),
-                                    width: 72,
-                                    height: 72,
-                                    fit: BoxFit.cover,
-                                  ),
+                                  fit: BoxFit.cover,
                                 ),
                               ),
-                              const SizedBox(height: 6),
-                              Text(
-                                displayName,
-                                style: theme.textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                                textAlign: TextAlign.center,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              displayName,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
                               ),
-                            ],
-                          ),
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
                         ),
                       ),
-                    );
-                  },
-                ),
-          if (widget.onImportFromStage != null)
-            Positioned(
-              right: 16,
-              bottom: 16,
-              child: AnimatedExtendedFab(
-                visible: _listScrollAtTop,
+                    ),
+                  );
+                },
+              ),
+        floatingActionBuilder: widget.onImportFromStage != null
+            ? (visible) => AnimatedExtendedFab(
+                visible: visible,
                 heroTag: 'stageBackgroundAddAnother',
                 onPressed: _handleImportFromStage,
                 icon: Icons.add_circle_outline,
                 label:
                     l10n?.stageBackgroundAddFromStage ??
                     'Add another lawn appearance',
-              ),
-            ),
-        ],
+              )
+            : null,
       ),
     );
   }

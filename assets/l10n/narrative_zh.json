@@ -54,6 +54,7 @@
     "sectionMemorySeason31": "第31赛季",
     "sectionMemorySeason32": "第32赛季",
     "sectionMemorySeason33": "第33赛季",
+    "sectionMemorySeason34": "第34赛季",
     "sectionSecretRealm": "时空秘境",
     "sectionPvpMode": "对战模式",
     "sectionCardClash": "牌面纷争",
@@ -6849,7 +6850,7 @@
       "number": "1.7.8",
       "tag": "mainWorlds",
       "icon": "assets/images/round_icons/Stage_Dark.webp",
-      "title": "黑暗时代 - 第12夜（国际版）",
+      "title": "黑暗时代 - 第12夜（国际版无尽地带解锁）",
       "characters": [
         "crazydave",
         "winnie"
@@ -22227,6 +22228,38 @@
           "key": "NARRATIVE_S34_060_KLOTSKI_HINT_2",
           "kind": "stage",
           "text": "（疯狂戴夫离场。）"
+        }
+      ]
+    },
+    {
+      "value": "S35_N23_GRAVITY_INTRO",
+      "id": "S35_N23_GRAVITY_INTRO",
+      "groupId": "S35_N23_GRAVITY_INTRO",
+      "number": "3.9.1",
+      "tag": "memoryLane",
+      "icon": "assets/images/round_icons/Mode_MemoryLaneS34.webp",
+      "title": "回忆之旅第34赛季第三周 - 第7关：地心引力",
+      "characters": [
+        "winnie"
+      ],
+      "selectable": true,
+      "lines": [
+        {
+          "key": "NARRATIVE_S35_N23_GRAVITY_INTRO_1",
+          "kind": "stage",
+          "text": "（潘妮登场。）"
+        },
+        {
+          "key": "NARRATIVE_S35_N23_GRAVITY_INTRO_1",
+          "kind": "speech",
+          "text": "超重力用宇宙飞碟瓜，反重力用重力树。",
+          "speaker": "潘妮",
+          "npc": "winnie"
+        },
+        {
+          "key": "NARRATIVE_S35_N23_GRAVITY_INTRO_1",
+          "kind": "stage",
+          "text": "（潘妮离场。）"
         }
       ]
     },

@@ -209,7 +209,10 @@ class _CannonMinigameScreenState extends State<CannonMinigameScreen> {
     VoidCallback? onEdited,
   }) => EditorResponsiveInputField(
     label: label == field ? label : '$label ($field)',
-    decoration: const InputDecoration(border: OutlineInputBorder()),
+    decoration: const InputDecoration(
+      border: OutlineInputBorder(),
+      errorMaxLines: 3,
+    ),
     builder: (context, decoration) => EditorNumericTextField(
       key: ValueKey(id ?? 'cannon$field'),
       value: _number(target[field]),
@@ -218,14 +221,16 @@ class _CannonMinigameScreenState extends State<CannonMinigameScreen> {
         decimal: !integer,
         signed: signed,
       ),
+      validator: (text) => validateEditorNumber(
+        context,
+        text,
+        integer: integer,
+        min: min,
+        max: max,
+      ),
       onChanged: (text) {
-        final value = integer ? int.tryParse(text) : num.tryParse(text);
-        if (value == null ||
-            !value.isFinite ||
-            (min != null && value < min) ||
-            (max != null && value > max)) {
-          return;
-        }
+        final value = parseEditorNumber(text);
+        if (value == null) return;
         target[field] = value;
         onEdited?.call();
         _sync();
