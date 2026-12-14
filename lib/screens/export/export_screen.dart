@@ -10,12 +10,15 @@ import 'package:c_editor/widgets/app_message.dart';
 import 'package:c_editor/widgets/labeled_progress_bar.dart';
 import 'package:c_editor/widgets/editor_components.dart';
 import 'package:c_editor/data/level_validator.dart';
+import 'package:c_editor/data/app_links.dart';
+import 'package:c_editor/escape_override.dart';
 import 'package:c_editor/data/repository/level_repository.dart';
 import 'package:c_editor/data/repository/world_repository.dart';
 import 'package:c_editor/widgets/asset_image.dart';
 import 'package:c_editor/screens/export/export_engine.dart';
 import 'package:c_editor/screens/export/apk_storage_summary.dart';
 import 'package:c_editor/screens/export/apk_export_error_dialog.dart';
+import 'package:c_editor/screens/export/patched_game_download_dialog.dart';
 import 'package:c_editor/screens/apk_export/apk_level_codec.dart';
 import 'package:c_editor/theme/app_theme.dart';
 import 'package:c_editor/utils/apk_install_service.dart';
@@ -956,6 +959,19 @@ class _ExportScreenState extends State<ExportScreen> {
     }
   }
 
+  Future<void> _showPatchedGameDownloadDialog(
+    BuildContext dialogContext,
+  ) async {
+    final links = await AppLinks.load();
+    if (!dialogContext.mounted) return;
+    await showDialog<void>(
+      context: dialogContext,
+      builder: (_) => EscapeClosesModal(
+        child: PatchedGameDownloadDialog(host: widget.host, links: links),
+      ),
+    );
+  }
+
   Future<void> _showDisclaimerDialog() {
     return showDialog<void>(
       context: context,
@@ -992,6 +1008,12 @@ class _ExportScreenState extends State<ExportScreen> {
         ),
         actions: [
           TextButton(
+            key: const ValueKey('exportDisclaimerDialogDownloadButton'),
+            onPressed: () => _showPatchedGameDownloadDialog(dialogContext),
+            child: Text(_text.exportPatchedGameDownload),
+          ),
+          TextButton(
+            key: const ValueKey('exportDisclaimerDialogConfirmButton'),
             onPressed: () => Navigator.pop(dialogContext),
             child: Text(MaterialLocalizations.of(dialogContext).okButtonLabel),
           ),
@@ -2313,6 +2335,21 @@ class _ExportScreenState extends State<ExportScreen> {
       ),
     );
 
+    final actions = Wrap(
+      alignment: WrapAlignment.end,
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        TextButton.icon(
+          key: const ValueKey('exportDisclaimerDownloadButton'),
+          onPressed: () => _showPatchedGameDownloadDialog(context),
+          icon: const Icon(Icons.download_outlined),
+          label: Text(_text.exportPatchedGameDownload),
+        ),
+        proceedButton,
+      ],
+    );
+
     return LayoutBuilder(
       builder: (context, constraints) {
         final tight = constraints.maxHeight < 220;
@@ -2326,10 +2363,7 @@ class _ExportScreenState extends State<ExportScreen> {
                   children: [
                     content,
                     const SizedBox(height: 16),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: proceedButton,
-                    ),
+                    Align(alignment: Alignment.centerRight, child: actions),
                   ],
                 ),
               ),
@@ -2351,7 +2385,7 @@ class _ExportScreenState extends State<ExportScreen> {
                   ),
                 ),
               ),
-              Align(alignment: Alignment.centerRight, child: proceedButton),
+              Align(alignment: Alignment.centerRight, child: actions),
             ],
           ),
         );

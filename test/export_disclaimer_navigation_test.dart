@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:c_editor/data/app_links.dart';
 import 'package:c_editor/data/repository/world_repository.dart';
 import 'package:c_editor/l10n/app_localizations.dart';
 import 'package:c_editor/screens/export/export_screen.dart';
@@ -213,7 +214,10 @@ class _SuccessInstallService extends ApkInstallService {
 }
 
 void main() {
-  setUpAll(loadLevelTestAssets);
+  setUpAll(() async {
+    await loadLevelTestAssets();
+    await AppLinks.load();
+  });
 
   test('testing package progress has a dedicated localized title', () {
     final en = lookupAppLocalizations(const Locale('en'));
@@ -583,6 +587,54 @@ void main() {
     variant: const TargetPlatformVariant({TargetPlatform.android}),
   );
 
+  for (final size in [const Size(1000, 1000), const Size(640, 260)]) {
+    testWidgets('download entry preserves disclaimer consent at $size', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({'folder_path': 'library'});
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final engine = _FakeExportEngine();
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: ExportScreen(host: createLevelTestHost(), engine: engine),
+        ),
+      );
+      await pumpAsyncFrames(tester);
+      final download = find.byKey(
+        const ValueKey('exportDisclaimerDownloadButton'),
+      );
+      final proceed = find.byKey(
+        const ValueKey('exportDisclaimerProceedButton'),
+      );
+      await tester.ensureVisible(download);
+      await tester.pumpAndSettle();
+      expect(
+        tester.getCenter(download).dx,
+        lessThan(tester.getCenter(proceed).dx),
+      );
+      expect(tester.getCenter(download).dy, tester.getCenter(proceed).dy);
+      await tester.tap(download);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('patchedGameDownloadDialog')),
+        findsOneWidget,
+      );
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getBool('apk_test_disclaimer_v2_skip'), isNot(true));
+      expect(engine.picks, 0);
+      await tester.tap(find.byKey(const ValueKey('patchedGameDownloadClose')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('exportPickApkButton')), findsNothing);
+      expect(proceed, findsOneWidget);
+      expect(find.text(levelTestL10n().exportDisclaimerBody), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets(
     'back exits export after choosing not to show the disclaimer again',
     (tester) async {
@@ -655,7 +707,31 @@ void main() {
         find.byKey(const ValueKey('exportDisclaimerDialogTitle')),
       );
       expect(disclaimerTitle.style?.fontWeight, FontWeight.bold);
-      await tester.tap(find.text('OK'));
+      final download = find.byKey(
+        const ValueKey('exportDisclaimerDialogDownloadButton'),
+      );
+      final confirm = find.byKey(
+        const ValueKey('exportDisclaimerDialogConfirmButton'),
+      );
+      expect(
+        tester.getCenter(download).dx,
+        lessThan(tester.getCenter(confirm).dx),
+      );
+      expect(tester.getCenter(download).dy, tester.getCenter(confirm).dy);
+      await tester.tap(download);
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('patchedGameDownloadDialog')),
+        findsOneWidget,
+      );
+      await tester.tap(find.byKey(const ValueKey('patchedGameDownloadClose')));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const ValueKey('exportDisclaimerDialog')),
+        findsOneWidget,
+      );
+      expect(find.text(levelTestL10n().exportDisclaimerBody), findsOneWidget);
+      await tester.tap(confirm);
       await tester.pumpAndSettle();
 
       await tester.tap(find.byIcon(Icons.arrow_back));

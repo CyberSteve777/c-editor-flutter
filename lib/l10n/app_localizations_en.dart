@@ -4053,6 +4053,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get zombieArmorImportLayersFromArmor => 'Import from armor';
 
   @override
+  String get zombieArmorImportLayersConfirmTitle => 'Add layers from armor?';
+
+  @override
+  String zombieArmorImportLayersConfirmMessage(String armorName) {
+    return 'The following layers will be added from “$armorName”.';
+  }
+
+  @override
+  String zombieArmorImportLayersConfirmSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count layers are already in the list and will be skipped.',
+      one: '1 layer is already in the list and will be skipped.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get zombieArmorImportLayerIndividually => 'Import individual layers';
 
   @override
@@ -4123,7 +4142,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get zombieArmorHelmetLayersUnverified =>
-      'Layer rules for this helmet and animation rig combination are unavailable, so the helmet’s appearance could not be verified.';
+      'Layer rules for this helmet are unavailable for the current zombie’s animation, so its appearance cannot be verified.';
 
   @override
   String get sizeType => 'Zombie Size (SizeType)';

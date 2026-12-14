@@ -4055,6 +4055,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get zombieArmorImportLayersFromArmor => 'Импортировать из брони';
 
   @override
+  String get zombieArmorImportLayersConfirmTitle => 'Добавить слои из брони?';
+
+  @override
+  String zombieArmorImportLayersConfirmMessage(String armorName) {
+    return 'Из брони «$armorName» будут добавлены следующие слои.';
+  }
+
+  @override
+  String zombieArmorImportLayersConfirmSkipped(int count) {
+    return 'При импорте будут пропущены слои, которые уже есть в списке ($count).';
+  }
+
+  @override
   String get zombieArmorImportLayerIndividually =>
       'Импортировать отдельные слои';
 
@@ -4127,7 +4140,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get zombieArmorHelmetLayersUnverified =>
-      'Для этого сочетания шлема и контроллера анимации нет правил отображения слоёв. Проверить отображение шлема невозможно.';
+      'Для этого шлема нет правил отображения слоёв в анимации текущего зомби. Проверить, будет ли шлем отображаться правильно, невозможно.';
 
   @override
   String get sizeType => 'Размер';

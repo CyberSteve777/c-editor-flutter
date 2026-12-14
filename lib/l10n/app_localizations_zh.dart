@@ -3824,6 +3824,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get zombieArmorImportLayersFromArmor => '从防具导入';
 
   @override
+  String get zombieArmorImportLayersConfirmTitle => '从防具添加图层？';
+
+  @override
+  String zombieArmorImportLayersConfirmMessage(String armorName) {
+    return '将从「$armorName」添加以下图层。';
+  }
+
+  @override
+  String zombieArmorImportLayersConfirmSkipped(int count) {
+    return '当前列表已包含其中 $count 个图层，导入时会跳过。';
+  }
+
+  @override
   String get zombieArmorImportLayerIndividually => '单独导入';
 
   @override
@@ -3887,7 +3900,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get zombieArmorHelmetLayersUnverified =>
-      '暂无此头盔与当前动画控制类组合的图层规则，无法确认头盔能否正常显示。';
+      '暂无该头盔在当前僵尸动画中的图层规则，无法确认头盔能否正常显示。';
 
   @override
   String get sizeType => '体型大小 (SizeType)';

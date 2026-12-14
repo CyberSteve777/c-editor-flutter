@@ -34,6 +34,7 @@ class ZombieArmorSettings extends StatefulWidget {
     required this.propertyObject,
     required this.onChanged,
     this.zombieType,
+    this.zombieClass,
     this.zombieAnimation,
     this.zombieAnimationRig,
     this.racerDefaults = false,
@@ -44,6 +45,7 @@ class ZombieArmorSettings extends StatefulWidget {
   final PvzObject propertyObject;
   final VoidCallback onChanged;
   final ZombieTypeData? zombieType;
+  final String? zombieClass;
   final String? zombieAnimation;
   final String? zombieAnimationRig;
   final bool racerDefaults;
@@ -315,6 +317,8 @@ class _ZombieArmorSettingsState extends State<ZombieArmorSettings> {
       popAnim: widget.zombieAnimation,
       animRigClass: widget.zombieAnimationRig,
       helm: currentType,
+      helmDamageLayerIndices: _data['HelmDamageLayerIndices'],
+      zombieClass: widget.zombieClass,
     );
     final warning = _layerWarning(
       context,
@@ -614,7 +618,7 @@ Widget? _layerWarning(
     ZombieArmorLayerStatus.unknown when unverifiedHelmetRule => (
       null,
       l10n?.zombieArmorHelmetLayersUnverified ??
-          'Layer rules for this helmet and animation rig are unavailable. The helmet’s appearance could not be verified.',
+          'Layer rules for this helmet are unavailable for the current zombie’s animation, so its appearance cannot be verified.',
     ),
     ZombieArmorLayerStatus.unknown => (
       l10n?.zombieArmorAnimationUnverifiedTitle ??

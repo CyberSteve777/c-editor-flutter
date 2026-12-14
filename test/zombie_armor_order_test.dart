@@ -69,6 +69,23 @@ class _CatalogBundle extends CachingAssetBundle {
       assets[key]!;
 }
 
+class _AnimationLayerBundle extends CachingAssetBundle {
+  _AnimationLayerBundle(this.animations);
+
+  final Map<String, List<String>> animations;
+
+  @override
+  Future<ByteData> load(String key) => rootBundle.load(key);
+
+  @override
+  Future<String> loadString(String key, {bool cache = true}) async {
+    if (key == 'assets/resources/ZombiePopAnimLayers.json') {
+      return jsonEncode(animations);
+    }
+    return rootBundle.loadString(key, cache: cache);
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -310,6 +327,143 @@ void main() {
           .status,
       ZombieArmorLayerStatus.unknown,
     );
+  });
+
+  test('legacy helmets distinguish animations that use the same rig', () async {
+    final index = await ZombieArmorLayerIndex.load(rootBundle);
+    ZombieArmorLayerCheck check(String animation) => index.checkHelmet(
+      popAnim: animation,
+      animRigClass: 'ZombieAnimRig_FutureBasic',
+      zombieClass: 'ZombieBasic',
+      helm: 'cone',
+    );
+
+    expect(
+      check('POPANIM_ZOMBIE_ZOMBIE_FUTURE_BASIC').status,
+      ZombieArmorLayerStatus.matches,
+    );
+    final flag = check('POPANIM_ZOMBIE_ZOMBIE_FUTURE_FLAG');
+    expect(flag.status, ZombieArmorLayerStatus.missing);
+    expect(flag.missingInitialLayer, 'zombie_armor_cone_norm');
+    expect(flag.missingDamageLayers, [
+      'zombie_armor_cone_damage_01',
+      'zombie_armor_cone_damage_02',
+    ]);
+    expect(check('UNINDEXED_PAM').status, ZombieArmorLayerStatus.unknown);
+  });
+
+  test('legacy helmets use the configured number of damage stages', () async {
+    final index = await ZombieArmorLayerIndex.load(rootBundle);
+    ZombieArmorLayerCheck check({Object? count}) => index.checkHelmet(
+      popAnim: 'POPANIM_ZOMBIE_UNIVERSE_UNCHARTED_BASIC_ARMOR1',
+      animRigClass: 'ZombieAnimRig_Tutorial',
+      zombieClass: 'ZombieBasic',
+      helm: 'cone',
+      helmDamageLayerIndices: count,
+    );
+
+    expect(check(count: 1).status, ZombieArmorLayerStatus.matches);
+    expect(check(count: 1.0).status, ZombieArmorLayerStatus.matches);
+    expect(check(count: 2).missingDamageLayers, [
+      'zombie_armor_cone_damage_01',
+    ]);
+    final defaultStages = check();
+    expect(defaultStages.status, ZombieArmorLayerStatus.missingDamage);
+    expect(defaultStages.missingDamageLayers, [
+      'zombie_armor_cone_damage_01',
+      'zombie_armor_cone_damage_02',
+    ]);
+    for (final count in [0, -1, 1.5, '1', 4]) {
+      expect(check(count: count).status, ZombieArmorLayerStatus.unknown);
+    }
+  });
+
+  test('legacy Roman brick helmets can require four damage layers', () async {
+    final index = await ZombieArmorLayerIndex.load(
+      _AnimationLayerBundle({
+        'BRICK': [
+          'zombie_armor_brick_norm',
+          'zombie_armor_brick_damage_01',
+          'zombie_armor_brick_damage_02',
+          'zombie_armor_brick_damage_03',
+        ],
+      }),
+    );
+    final check = index.checkHelmet(
+      popAnim: 'BRICK',
+      animRigClass: 'ZombieAnimRig_RomanBasic',
+      zombieClass: 'ZombieBasic',
+      helm: 'brick',
+      helmDamageLayerIndices: 5,
+    );
+    expect(check.status, ZombieArmorLayerStatus.missingDamage);
+    expect(check.missingDamageLayers, ['zombie_armor_brick_damage_04']);
+  });
+
+  test('legacy helmets check parallel layers at the same stage', () async {
+    final index = await ZombieArmorLayerIndex.load(
+      _AnimationLayerBundle({
+        'CROWN': [
+          'zombie_armor_crown_damage_01',
+          'zombie_shoulder_armor_damage_01',
+        ],
+        'EGGSHELL': ['head_danke3', 'head_danke2', 'danke_xia3'],
+      }),
+    );
+    final crown = index.checkHelmet(
+      popAnim: 'CROWN',
+      animRigClass: 'ZombieAnimRig_DarkBasic',
+      zombieClass: 'ZombieBasic',
+      helm: 'crown',
+      helmDamageLayerIndices: 2,
+    );
+    expect(crown.status, ZombieArmorLayerStatus.missing);
+    expect(crown.missingInitialLayer, 'zombie_armor_crown_norm');
+    expect(crown.missingLayers, [
+      'zombie_armor_crown_norm',
+      'zombie_shoulder_armor_norm',
+    ]);
+    final shell = index.checkHelmet(
+      popAnim: 'EGGSHELL',
+      animRigClass: 'ZombieAnimRig_EggShell',
+      zombieClass: 'ZombieDinoEggShell',
+      helm: 'helmet',
+      helmDamageLayerIndices: 2,
+    );
+    expect(shell.status, ZombieArmorLayerStatus.missingDamage);
+    expect(shell.missingDamageLayers, ['danke_xia2']);
+  });
+
+  test('legacy special helmets require their own zombie class', () async {
+    final index = await ZombieArmorLayerIndex.load(rootBundle);
+    const helmets = [
+      (
+        'ladder',
+        'ZombieAnimRig_Ladder',
+        'POPANIM_ZOMBIE_ZOMBIE_LADDER',
+        'ZombieLadder',
+      ),
+      (
+        'ScreenDoor',
+        'ZombieAnimRig_ScreenDoor',
+        'POPANIM_ZOMBIE_ZOMBIE_TUTORIAL_SCREEN_DOOR',
+        'ZombieScreenDoor',
+      ),
+    ];
+    for (final (helm, rig, animation, expectedClass) in helmets) {
+      ZombieArmorLayerStatus check(String? zombieClass) => index
+          .checkHelmet(
+            popAnim: animation,
+            animRigClass: rig,
+            zombieClass: zombieClass,
+            helm: helm,
+          )
+          .status;
+
+      expect(check(expectedClass), ZombieArmorLayerStatus.matches);
+      expect(check('ZombieBasic'), ZombieArmorLayerStatus.unknown);
+      expect(check(null), ZombieArmorLayerStatus.unknown);
+    }
   });
 
   test(

@@ -186,6 +186,7 @@ class _CustomZombiePropertiesScreenState
               zombieAlias: RtidParser.parse(widget.rtid)!.alias,
               propertyObject: _propsObj!,
               zombieType: _typeData,
+              zombieClass: zombieClass is String ? zombieClass : null,
               zombieAnimation: animation is String ? animation : null,
               zombieAnimationRig: rig is String ? rig : null,
               racerDefaults: isRacer,

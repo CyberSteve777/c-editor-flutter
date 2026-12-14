@@ -102,24 +102,29 @@ class _ZombieArmorLayerListState extends State<ZombieArmorLayerList> {
     for (final option in widget.armorOptions) {
       aliases.putIfAbsent(option.alias, () => {}).add(option.source);
     }
-    return [
-      for (final option in widget.armorOptions)
-        if (option.data['ArmorLayers'] case final List layers)
-          if (layers.whereType<String>().any(
-            (layer) => layer.trim().isNotEmpty && !existing.contains(layer),
-          ))
-            _ImportChoice(
-              name: option.displayName(context),
-              layers: [
-                for (final layer in layers.whereType<String>())
-                  if (layer.trim().isNotEmpty) layer,
-              ],
-              armor: option,
-              alias: aliases[option.alias]!.length > 1
-                  ? '${option.alias}@${option.source}'
-                  : option.alias,
-            ),
-    ];
+    final choices = <_ImportChoice>[];
+    for (final option in widget.armorOptions) {
+      final rawLayers = option.data['ArmorLayers'];
+      if (rawLayers is! List) continue;
+      final layers = {
+        for (final layer in rawLayers.whereType<String>())
+          if (layer.trim().isNotEmpty) layer,
+      };
+      final toAdd = layers.where((layer) => !existing.contains(layer)).toList();
+      if (toAdd.isEmpty) continue;
+      choices.add(
+        _ImportChoice(
+          name: option.displayName(context),
+          layers: toAdd,
+          skippedCount: layers.length - toAdd.length,
+          armor: option,
+          alias: aliases[option.alias]!.length > 1
+              ? '${option.alias}@${option.source}'
+              : option.alias,
+        ),
+      );
+    }
+    return choices;
   }
 
   @override
@@ -261,12 +266,14 @@ class _ImportChoice {
   const _ImportChoice({
     required this.name,
     required this.layers,
+    this.skippedCount = 0,
     this.armor,
     this.alias,
   });
 
   final String name;
   final List<String> layers;
+  final int skippedCount;
   final ZombieArmorOption? armor;
   final String? alias;
 
@@ -285,6 +292,78 @@ class _LayerImportPicker extends StatefulWidget {
 
 class _LayerImportPickerState extends State<_LayerImportPicker> {
   String _query = '';
+
+  Future<void> _confirmImport(_ImportChoice choice) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        final theme = Theme.of(dialogContext);
+        return AlertDialog(
+          key: const ValueKey('zombie-armor-layer-import-confirmation'),
+          title: Text(
+            l10n?.zombieArmorImportLayersConfirmTitle ??
+                'Add layers from armor?',
+          ),
+          scrollable: true,
+          constraints: const BoxConstraints(maxWidth: 540),
+          content: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n?.zombieArmorImportLayersConfirmMessage(choice.name) ??
+                    'The following layers will be added from “${choice.name}”.',
+                style: theme.textTheme.bodyMedium,
+              ),
+              if (choice.skippedCount > 0) ...[
+                const SizedBox(height: 8),
+                Text(
+                  l10n?.zombieArmorImportLayersConfirmSkipped(
+                        choice.skippedCount,
+                      ) ??
+                      'Layers already in the list will be skipped (${choice.skippedCount}).',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 12),
+              for (final layer in choice.layers)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.add_circle_outline,
+                        size: 18,
+                        color: theme.colorScheme.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(layer, style: theme.textTheme.bodyMedium),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n?.cancel ?? 'Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(l10n?.confirm ?? 'Confirm'),
+            ),
+          ],
+        );
+      },
+    );
+    if (mounted && confirmed == true) Navigator.pop(context, choice.layers);
+  }
 
   Future<void> _manualLayer() async {
     final layer = await showDialog<String>(
@@ -401,7 +480,9 @@ class _LayerImportPickerState extends State<_LayerImportPicker> {
             )
           : Text(choice.name),
       subtitle: alias == null || alias == choice.name ? null : Text(alias),
-      onTap: () => Navigator.pop(context, choice.layers),
+      onTap: option == null
+          ? () => Navigator.pop(context, choice.layers)
+          : () => _confirmImport(choice),
     );
   }
 }

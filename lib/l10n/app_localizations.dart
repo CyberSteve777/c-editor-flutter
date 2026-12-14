@@ -7141,6 +7141,24 @@ abstract class AppLocalizations {
   /// **'Import from armor'**
   String get zombieArmorImportLayersFromArmor;
 
+  /// No description provided for @zombieArmorImportLayersConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add layers from armor?'**
+  String get zombieArmorImportLayersConfirmTitle;
+
+  /// No description provided for @zombieArmorImportLayersConfirmMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'The following layers will be added from “{armorName}”.'**
+  String zombieArmorImportLayersConfirmMessage(String armorName);
+
+  /// No description provided for @zombieArmorImportLayersConfirmSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 layer is already in the list and will be skipped.} other{{count} layers are already in the list and will be skipped.}}'**
+  String zombieArmorImportLayersConfirmSkipped(int count);
+
   /// No description provided for @zombieArmorImportLayerIndividually.
   ///
   /// In en, this message translates to:
@@ -7258,7 +7276,7 @@ abstract class AppLocalizations {
   /// No description provided for @zombieArmorHelmetLayersUnverified.
   ///
   /// In en, this message translates to:
-  /// **'Layer rules for this helmet and animation rig combination are unavailable, so the helmet’s appearance could not be verified.'**
+  /// **'Layer rules for this helmet are unavailable for the current zombie’s animation, so its appearance cannot be verified.'**
   String get zombieArmorHelmetLayersUnverified;
 
   /// No description provided for @sizeType.

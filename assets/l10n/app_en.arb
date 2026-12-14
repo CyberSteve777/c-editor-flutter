@@ -1350,6 +1350,15 @@
   "zombieArmorLayersHint": "Order the layers from intact appearance to light damage and then heavy damage.",
   "zombieArmorImportLayers": "Import armor layers",
   "zombieArmorImportLayersFromArmor": "Import from armor",
+  "zombieArmorImportLayersConfirmTitle": "Add layers from armor?",
+  "zombieArmorImportLayersConfirmMessage": "The following layers will be added from “{armorName}”.",
+  "@zombieArmorImportLayersConfirmMessage": {
+    "placeholders": { "armorName": { "type": "String" } }
+  },
+  "zombieArmorImportLayersConfirmSkipped": "{count, plural, =1{1 layer is already in the list and will be skipped.} other{{count} layers are already in the list and will be skipped.}}",
+  "@zombieArmorImportLayersConfirmSkipped": {
+    "placeholders": { "count": { "type": "int" } }
+  },
   "zombieArmorImportLayerIndividually": "Import individual layers",
   "zombieArmorNoLayers": "No layers in the list",
   "zombieArmorSearchLayers": "Search layers",
@@ -1369,7 +1378,7 @@
   "zombieArmorMissingDamageLayer": "This zombie’s animation assets lack the layers listed below. The armor may display incorrectly after taking damage.",
   "zombieArmorAnimationUnverifiedTitle": "Animation absent from catalog or version mismatch",
   "zombieArmorAnimationUnverified": "The catalog has no layer data for this zombie’s animation assets, so armor display could not be verified.",
-  "zombieArmorHelmetLayersUnverified": "Layer rules for this helmet and animation rig combination are unavailable, so the helmet’s appearance could not be verified.",
+  "zombieArmorHelmetLayersUnverified": "Layer rules for this helmet are unavailable for the current zombie’s animation, so its appearance cannot be verified.",
   "sizeType": "Zombie Size (SizeType)",
   "selectSize": "Select size",
   "zombieSizeUnspecified": "Unspecified",

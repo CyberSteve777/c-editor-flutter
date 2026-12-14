@@ -1,0 +1,1126 @@
+{
+  "ZombieAnimRig_ArtifactAcidBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "crown": [
+      ["zombie_roman_helmet_norm"],
+      ["zombie_roman_helmet_damage_01"],
+      ["zombie_roman_helmet_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"],
+      ["zombie_armor_brick_damage_03"],
+      ["zombie_armor_brick_damage_04"],
+      ["zombie_armor_brick_damage_05"]
+    ]
+  },
+  "ZombieAnimRig_AtlantisBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_AtlantisFlag": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_AtlantisLandBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_BeachBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_CavalryRider": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "crown": [
+      ["zombie_armor_crown_norm"],
+      ["zombie_armor_crown_damage_01"],
+      ["zombie_armor_crown_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_ChildrensdayBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_ChildrensdayBucket": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_ChildrensdayCone": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_ChildrensdayFlag": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_CowboyBasic": {
+    "cone": [
+      ["zombie_west_armor_cone_norm"],
+      ["zombie_west_armor_cone_damage_01"],
+      ["zombie_west_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_west_armor_bucket_norm"],
+      ["zombie_west_armor_bucket_damage_01"],
+      ["zombie_west_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_DarkBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "crown": [
+      ["zombie_armor_crown_norm", "zombie_shoulder_armor_norm"],
+      ["zombie_armor_crown_damage_01", "zombie_shoulder_armor_damage_01"],
+      ["zombie_armor_crown_damage_02", "zombie_shoulder_armor_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_DinoBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "crown": [
+      ["zombie_armor_skull_norm"],
+      ["zombie_armor_skull_damage_01"],
+      ["zombie_armor_skull_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_DinoBully": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "crown": [
+      ["zombie_armor_skull_norm"],
+      ["zombie_armor_skull_damage_01"],
+      ["zombie_armor_skull_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_DolphinRider": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_EggShell": {
+    "helmet": [
+      ["head_danke3", "danke_xia3"],
+      ["head_danke2", "danke_xia2"],
+      ["head_danke1", "danke_xia1"]
+    ],
+    "crown": [
+      ["head_danke3"],
+      ["head_danke2"],
+      ["head_danke1"]
+    ]
+  },
+  "ZombieAnimRig_EgyptBasic": {
+    "cone": [
+      ["zombie_egypt_armor1_norm"],
+      ["zombie_egypt_armor1_damage_01"],
+      ["zombie_egypt_armor1_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_egypt_armor2_norm"],
+      ["zombie_egypt_armor2_damage_01"],
+      ["zombie_egypt_armor2_damage_02"]
+    ],
+    "helmet": [
+      ["zombie_egypt_armor3_norm"],
+      ["zombie_egypt_armor3_damage_01"],
+      ["zombie_egypt_armor3_damage_02"],
+      ["zombie_egypt_armor3_back_norm"],
+      ["zombie_egypt_armor3_back_damage1"],
+      ["zombie_egypt_armor3_back_damage2"]
+    ],
+    "crown": [
+      ["zombie_egypt_armor3_norm"],
+      ["zombie_egypt_armor3_damage_01"],
+      ["zombie_egypt_armor3_damage_02"],
+      ["zombie_egypt_armor3_back_norm"],
+      ["zombie_egypt_armor3_back_damage1"],
+      ["zombie_egypt_armor3_back_damage2"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_EightiesBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_ExplosionProofPolice": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_FairyTaleArmorBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_FairyTaleBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_FutureBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_Giftbox": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_HeianBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_IZombieSunflower": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "crown": [
+      ["zombie_roman_helmet_norm"],
+      ["zombie_roman_helmet_damage_01"],
+      ["zombie_roman_helmet_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"],
+      ["zombie_armor_brick_damage_03"],
+      ["zombie_armor_brick_damage_04"],
+      ["zombie_armor_brick_damage_05"]
+    ]
+  },
+  "ZombieAnimRig_IceAgeBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "iceblock": [
+      ["zombie_armor_iceblock_norm"],
+      ["zombie_armor_iceblock_damage1"],
+      ["zombie_armor_iceblock_damage2"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_JourneyToTheWestBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_Ladder": {
+    "ladder": [
+      ["ladder"],
+      ["ladder_damage1"],
+      ["ladder_damage2"]
+    ]
+  },
+  "ZombieAnimRig_LostCityBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_MausoleumArcher": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_MausoleumArcherSpirit": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_MausoleumCavalry": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_MausoleumPiggy": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_MausoleumVendor": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_MoonBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "iceblock": [
+      ["zombie_armor_iceblock_norm"],
+      ["zombie_armor_iceblock_damage1"],
+      ["zombie_armor_iceblock_damage2"]
+    ],
+    "meteorite": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_MoonWalker": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_Octopus": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_ParkourBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_ParkourBucket": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_ParkourCone": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_PirateBasic": {
+    "cone": [
+      ["zombie_pirate_armor_cone_norm"],
+      ["zombie_pirate_armor_cone_damage_01"],
+      ["zombie_pirate_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_pirate_armor_bucket_norm"],
+      ["zombie_pirate_armor_bucket_damage_01"],
+      ["zombie_pirate_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_Pogo": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_PoleVaulting": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_RenaiBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_Rogue": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "crown": [
+      ["zombie_armor_crown_norm", "zombie_shoulder_armor_norm"],
+      ["zombie_armor_crown_damage_01", "zombie_shoulder_armor_damage_01"],
+      ["zombie_armor_crown_damage_02", "zombie_shoulder_armor_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_RomanBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "crown": [
+      ["zombie_roman_helmet_norm"],
+      ["zombie_roman_helmet_damage_01"],
+      ["zombie_roman_helmet_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"],
+      ["zombie_armor_brick_damage_03"],
+      ["zombie_armor_brick_damage_04"],
+      ["zombie_armor_brick_damage_05"]
+    ]
+  },
+  "ZombieAnimRig_RomanFlag": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "crown": [
+      ["zombie_roman_helmet_norm"],
+      ["zombie_roman_helmet_damage_01"],
+      ["zombie_roman_helmet_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"],
+      ["zombie_armor_brick_damage_03"],
+      ["zombie_armor_brick_damage_04"],
+      ["zombie_armor_brick_damage_05"]
+    ]
+  },
+  "ZombieAnimRig_ScreenDoor": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ],
+    "screendoor": [
+      ["screen_door"],
+      ["screen_door_damage01"],
+      ["screen_door_damage02"]
+    ]
+  },
+  "ZombieAnimRig_SeaurchinPitcher": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_SkyCityBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_SledArmorBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ],
+    "skihat": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_SnowmanZombieGilding": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_Spirit": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_SteamBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_SwimmingRing": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_Tutorial": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_TutorialBirthday": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_TutorialSpring": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_TutorialSummer": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_TutorialSummerFlag": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_ZCorpBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_ZCorpFem": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ],
+    "brick": [
+      ["zombie_armor_brick_norm"],
+      ["zombie_armor_brick_damage_01"],
+      ["zombie_armor_brick_damage_02"]
+    ]
+  },
+  "ZombieAnimRig_ZoybeanPodBasic": {
+    "cone": [
+      ["zombie_armor_cone_norm"],
+      ["zombie_armor_cone_damage_01"],
+      ["zombie_armor_cone_damage_02"]
+    ],
+    "bucket": [
+      ["zombie_armor_bucket_norm"],
+      ["zombie_armor_bucket_damage_01"],
+      ["zombie_armor_bucket_damage_02"]
+    ]
+  }
+}

@@ -8,5 +8,7 @@
   "releasesApi": "https://api.github.com/repos/International2C/c-editor-flutter/releases/latest",
   "releases": "https://github.com/International2C/c-editor-flutter/releases",
   "baiduDownload": "https://pan.baidu.com/s/1yPKqbBqHsJqL7iKauwE5Uw?pwd=mqhs",
-  "updateBilibili": "https://www.bilibili.com/opus/1248647014171803671"
+  "updateBilibili": "https://www.bilibili.com/opus/1248647014171803671",
+  "patchedGameHuggingFace": "https://huggingface.co/datasets/cybersteve777/pvz2c-recrafted",
+  "patchedGameBaidu": "https://pan.baidu.com/s/1aIn-pU12WT8l-js7661BEA?pwd=bnly"
 }
