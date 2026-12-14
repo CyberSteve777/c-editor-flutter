@@ -22255,6 +22255,11 @@
           "text": "超重力用宇宙飞碟瓜，反重力用重力树。",
           "speaker": "潘妮",
           "npc": "winnie"
+        },
+        {
+          "key": "NARRATIVE_S35_N23_GRAVITY_INTRO_1",
+          "kind": "stage",
+          "text": "（潘妮离场。）"
         }
       ]
     },

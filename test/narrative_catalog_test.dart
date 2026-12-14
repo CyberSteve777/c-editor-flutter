@@ -363,13 +363,23 @@ void main() {
         expect(entry.lines.map((line) => line.kind), [
           NarrativeLineKind.stage,
           NarrativeLineKind.speech,
+          NarrativeLineKind.stage,
         ]);
         expect(entry.lines.map((line) => line.key), [
           'NARRATIVE_S35_N23_GRAVITY_INTRO_1',
           'NARRATIVE_S35_N23_GRAVITY_INTRO_1',
+          'NARRATIVE_S35_N23_GRAVITY_INTRO_1',
         ]);
         expect(entry.lines.first.text, contains(speaker));
-        final speech = entry.lines.last;
+        expect(
+          entry.lines.last.text,
+          const {
+            'zh': '（潘妮离场。）',
+            'en': '(Penny leaves.)',
+            'ru': '(Пенни уходит.)',
+          }[language],
+        );
+        final speech = entry.lines[1];
         expect(speech.npc, 'winnie');
         expect(speech.speaker, speaker);
         expect(speech.emotion, isNull);

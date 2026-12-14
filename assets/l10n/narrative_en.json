@@ -22256,6 +22256,11 @@
           "text": "Use Cosmic Saucer for Hypergravity and Gravitree for Anti-Gravity.",
           "speaker": "Penny",
           "npc": "winnie"
+        },
+        {
+          "key": "NARRATIVE_S35_N23_GRAVITY_INTRO_1",
+          "kind": "stage",
+          "text": "(Penny leaves.)"
         }
       ]
     },
