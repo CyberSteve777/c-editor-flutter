@@ -20917,7 +20917,7 @@
         {
           "key": "NARRATIVE_PVZ1_S31_5_H_INTRO_2",
           "kind": "speech",
-          "text": "Do you think these zombies have been frozen since the Ice Age?",
+          "text": "Could these zombies have been frozen back in Frostbite Caves?",
           "speaker": "Crazy Dave",
           "npc": "crazydave"
         },
@@ -30543,7 +30543,7 @@
         {
           "key": "NARRATIVE_CHRISTMAS_202512_UNCHARTED_EVENT_TUTORIAL_3",
           "kind": "speech",
-          "text": "It looks like... something strange has happened in the Ice Age.",
+          "text": "It looks like... something strange has happened in Frostbite Caves.",
           "speaker": "Penny",
           "emotion": "playful",
           "npc": "winnie"
@@ -32253,7 +32253,7 @@
         {
           "key": "NARRATIVE_ICEAGE_UNCHARTED_EVENT_TUTORIAL_3",
           "kind": "speech",
-          "text": "It looks like... something strange has happened in the Ice Age.",
+          "text": "It looks like... something strange has happened in Frostbite Caves.",
           "speaker": "Penny",
           "emotion": "playful",
           "npc": "winnie"

@@ -20916,7 +20916,7 @@
         {
           "key": "NARRATIVE_PVZ1_S31_5_H_INTRO_2",
           "kind": "speech",
-          "text": "这些僵尸难道在冰河世纪就被冻住了？",
+          "text": "这些僵尸难道在冰河世界就被冻住了？",
           "speaker": "疯狂戴夫",
           "npc": "crazydave"
         },
@@ -30542,7 +30542,7 @@
         {
           "key": "NARRATIVE_CHRISTMAS_202512_UNCHARTED_EVENT_TUTORIAL_3",
           "kind": "speech",
-          "text": "看起来...看起来像是冰河世纪发生了一些异变",
+          "text": "看起来...看起来像是冰河世界发生了一些异变",
           "speaker": "潘妮",
           "emotion": "顽皮",
           "npc": "winnie"
@@ -32252,7 +32252,7 @@
         {
           "key": "NARRATIVE_ICEAGE_UNCHARTED_EVENT_TUTORIAL_3",
           "kind": "speech",
-          "text": "看起来...看起来像是冰河世纪发生了一些异变",
+          "text": "看起来...看起来像是冰河世界发生了一些异变",
           "speaker": "潘妮",
           "emotion": "顽皮",
           "npc": "winnie"
