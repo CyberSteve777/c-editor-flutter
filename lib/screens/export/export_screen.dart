@@ -2080,10 +2080,48 @@ class _ExportScreenState extends State<ExportScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+              if (!_engine.bindingPatchApplied) ...[
+                Semantics(
+                  liveRegion: true,
+                  child: Container(
+                    key: const ValueKey('exportBindingPatchWarning'),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.tertiaryContainer,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.warning_amber_rounded,
+                          color: theme.colorScheme.onTertiaryContainer,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            _text.exportApkBindingNotAppliedWarning,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: theme.colorScheme.onTertiaryContainer,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+              ],
               Text(
                 _engine.resultSavedLocally
-                    ? _text.exportApkLocalSuccessMessage(output)
-                    : _text.exportSuccessMessage(output),
+                    ? _text.exportApkLocalSuccessMessage(
+                        output,
+                        bindingPatchApplied: _engine.bindingPatchApplied,
+                      )
+                    : _text.exportSuccessMessage(
+                        output,
+                        bindingPatchApplied: _engine.bindingPatchApplied,
+                      ),
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium,
               ),

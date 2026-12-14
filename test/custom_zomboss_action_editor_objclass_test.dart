@@ -42,11 +42,66 @@ const _catalog = ZombossMechCatalogEntry(
         'SecondAction': {'SecondOnlyField': 42, 'Weight': 5},
       },
     ),
+    ZombossMechObjclassGroup(
+      objclass: 'ZombieDropZombiesOnBoardActionDefinition',
+      tag: 'spawn',
+      fields: [
+        ZombossMechFieldSpec(name: 'MinSpawn', type: 'int', defaultValue: 3),
+        ZombossMechFieldSpec(name: 'MaxSpawn', type: 'int', defaultValue: 3),
+      ],
+      implementations: {
+        'Parachute': {'MinSpawn': 3, 'MaxSpawn': 3},
+      },
+    ),
   ],
   properties: [],
 );
 
 void main() {
+  testWidgets('saving a legacy parachute action converts its fixed count', (
+    tester,
+  ) async {
+    final action = PvzObject(
+      aliases: ['OldParachute'],
+      objClass: 'ZombieDropZombiesOnBoardActionDefinition',
+      objData: {'Count': '5', 'ColumnStart': '4'},
+    );
+    final level = PvzLevelFile(objects: [action]);
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.push<String?>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => CustomZombossMechActionEditorScreen(
+                  catalog: _catalog,
+                  levelFile: level,
+                  existingRtid: 'RTID(OldParachute@CurrentLevel)',
+                ),
+              ),
+            ),
+            child: const Text('Open legacy parachute'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Open legacy parachute'));
+    await tester.pumpAndSettle();
+    expect(action.objData['Count'], '5');
+    final values = tester
+        .widgetList<TextFormField>(find.byType(TextFormField))
+        .map((field) => field.controller?.text);
+    expect(values.where((value) => value == '5'), hasLength(2));
+
+    await tester.tap(find.byIcon(Icons.save));
+    await tester.pumpAndSettle();
+    expect(action.objData, {'MinSpawn': 5, 'MaxSpawn': 5, 'ColumnStart': '4'});
+  });
+
   testWidgets(
     'editing a custom action shows fields for its level objclass, not the first catalog action',
     (tester) async {

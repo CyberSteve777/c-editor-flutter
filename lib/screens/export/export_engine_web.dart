@@ -17,7 +17,7 @@ import 'package:c_editor/screens/apk_export/apk_worker_protocol.dart';
 
 import 'export_engine_base.dart';
 
-const _workerScript = 'apk_worker.dart.js?protocol=2';
+const _workerScript = 'apk_worker.dart.js?protocol=$apkWorkerProtocolVersion';
 const _webPrefix = 'web://';
 
 @JS('window.showSaveFilePicker')
@@ -44,6 +44,7 @@ class ExportEngineWeb extends ExportEngine {
   String? _outputName;
   String? _outputJob;
   String? _fingerprint;
+  bool _bindingPatchApplied = false;
   String? _activeJob;
   web.Worker? _worker;
   Completer<ApkWorkerMessage>? _workerCompleter;
@@ -70,6 +71,8 @@ class ExportEngineWeb extends ExportEngine {
   bool get isPlatformSupported => supportsApkTestPlatform;
   @override
   String? get outputPath => _outputName;
+  @override
+  bool get bindingPatchApplied => _bindingPatchApplied;
   @override
   String? get signingFingerprint => _fingerprint;
 
@@ -287,6 +290,7 @@ class ExportEngineWeb extends ExportEngine {
     required void Function(double progress, ExportPhase phase) onProgress,
   }) async {
     _startOperation();
+    _bindingPatchApplied = false;
     final job = _newJob();
     _activeJob = job;
     final direct = _outputMode == ApkOutputMode.localFile;
@@ -372,7 +376,10 @@ class ExportEngineWeb extends ExportEngine {
       final outputName = message.outputName;
       final report = jsonDecode(message.reportJson ?? 'null');
       final validReport =
-          report is Map && report['bytes'] is int && report['bytes'] > 0;
+          report is Map &&
+          report['bytes'] is int &&
+          report['bytes'] > 0 &&
+          report['bindingPatchApplied'] is bool;
       if (savedLocally != direct ||
           !validReport ||
           (!savedLocally && (result == null || result.size == 0)) ||
@@ -392,11 +399,15 @@ class ExportEngineWeb extends ExportEngine {
       _outputName = outputName;
       _fingerprint = message.fingerprint;
       _savedLocally = savedLocally;
+      _bindingPatchApplied =
+          !_disposed && (report['bindingPatchApplied'] as bool);
       if (savedLocally) _cancelled = false;
     } on ExportCancelledException {
+      _bindingPatchApplied = false;
       if (!direct) await removeApkWebJob(web.window.navigator.storage, job);
       rethrow;
     } catch (error) {
+      _bindingPatchApplied = false;
       if (!direct) await removeApkWebJob(web.window.navigator.storage, job);
       final diagnostic =
           apkDiagnosticForError(
@@ -764,6 +775,7 @@ class ExportEngineWeb extends ExportEngine {
   @override
   void cancelExport() {
     if (_activeDirectOutput && _committingLocalOutput) return;
+    _bindingPatchApplied = false;
     _cancelled = true;
     if (_activeDirectOutput && _worker != null && _activeJob != null) {
       _worker!.postMessage(
@@ -803,6 +815,7 @@ class ExportEngineWeb extends ExportEngine {
     _downloadUrl = null;
     _downloadRetained = false;
     _savedLocally = false;
+    _bindingPatchApplied = false;
   }
 
   @override

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:c_editor/data/pvz_models.dart';
 import 'package:c_editor/data/repository/zombie_properties_repository.dart';
 import 'package:c_editor/data/repository/zomboss_mech_repository.dart';
+import 'package:c_editor/data/zomboss_mech_action_utils.dart';
 import 'package:c_editor/screens/editor/others/zomboss_mech_properties_view_screen.dart';
 
 void main() {
@@ -103,6 +104,63 @@ void main() {
     expect(propsData['Stages'], isNotEmpty);
     expect((propsData['Stages'] as List).first['Actions'], isA<List>());
   });
+
+  test(
+    'Lost City resolves the updated parachutes and sandbag region',
+    () async {
+      await ZombossMechRepository.init();
+      final catalog = ZombossMechRepository.findCatalogForVariation(
+        'zombossmech_lostcity',
+      )!;
+      final level = PvzLevelFile(objects: []);
+      ZombossResolvedAction action(String alias) =>
+          ZombossMechActionUtils.resolveAction(
+            rtid: 'RTID($alias@ZombieActions)',
+            catalog: catalog,
+            levelFile: level,
+          )!;
+
+      for (final (tier, count) in [(1, 3), (2, 5), (3, 6)]) {
+        final alias = 'ZombossParachuteSpawnTier$tier';
+        final resolved = action(alias);
+        expect(resolved.data, isNot(contains('Count')));
+        expect(resolved.data['MinSpawn'], count);
+        expect(resolved.data['MaxSpawn'], count);
+        for (final bound in ['MinSpawn', 'MaxSpawn']) {
+          expect(
+            resolved.fields.singleWhere((field) => field.name == bound).type,
+            'int',
+          );
+        }
+        final custom = ZombossMechActionUtils.createCustomAction(
+          levelFile: level,
+          alias: alias,
+          objclass: catalog.catalogActionForAlias(alias)!.objclass,
+          data: resolved.data,
+        );
+        expect(custom.objData['MinSpawn'], count);
+        expect(custom.objData['MaxSpawn'], count);
+      }
+
+      for (final tier in ['1', '2', '2_alt', '3']) {
+        final resolved = action('ZombossLostCityTriggerTrapTier$tier');
+        expect(resolved.data['ValidDroppingRegion'], {
+          'mX': 0,
+          'mY': 0,
+          'mWidth': 9,
+          'mHeight': 5,
+        });
+        expect(
+          resolved.fields
+              .singleWhere((field) => field.name == 'ValidDroppingRegion')
+              .objectFields
+              .singleWhere((field) => field.name == 'mWidth')
+              .defaultValue,
+          9,
+        );
+      }
+    },
+  );
 
   test('resolves memo editable instances to their owning base mech', () async {
     await ZombossMechRepository.init();

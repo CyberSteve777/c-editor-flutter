@@ -19,6 +19,13 @@ class ApkNativeBindingPatch {
   final bool alreadyPatched;
 }
 
+/// A valid game library whose binding patch target cannot be proved.
+/// Callers may keep the original library and its normal update loader.
+class ApkNativeBindingUnsupportedException extends ApkExportException {
+  const ApkNativeBindingUnsupportedException(String detail)
+    : super('unsupportedApk', detail);
+}
+
 class _Profile {
   const _Profile(
     this.version,
@@ -137,13 +144,17 @@ class _Elf {
       final size = is64 ? u64(p + 32) : u32(p + 16);
       final memory = is64 ? u64(p + 40) : u32(p + 20);
       final flags = u32(p + (is64 ? 4 : 24));
-      if (type != 1 && type != 4) continue;
+      if (type != 1 && type != 4 && type != 0x6474e550 && type != 0x70000001) {
+        continue;
+      }
       range(offset, size);
       if (type == 1) {
         if (size > memory) _invalid();
         loads.add((offset, address, size, flags));
-      } else {
+      } else if (type == 4) {
         _notes(offset, size);
+      } else {
+        unwind.add((type, offset, address, size));
       }
     }
     if (loads.isEmpty) _invalid();
@@ -154,6 +165,7 @@ class _Elf {
   final String abi;
   late final bool is64;
   final loads = <(int, int, int, int)>[];
+  final unwind = <(int, int, int, int)>[];
   String buildId = '';
 
   Never _invalid() =>
@@ -210,14 +222,323 @@ class _Elf {
     (load) =>
         offset >= load.$1 &&
         offset + length <= load.$1 + load.$3 &&
-        load.$4 & 1 != 0 &&
-        load.$2 + offset - load.$1 == offset,
+        load.$4 & 1 != 0,
   );
+
+  int? addressOf(int offset) {
+    for (final load in loads) {
+      if (offset >= load.$1 && offset < load.$1 + load.$3) {
+        return load.$2 + offset - load.$1;
+      }
+    }
+    return null;
+  }
+
+  int? offsetOf(int address, [int length = 1]) {
+    final matches = <int>[];
+    for (final load in loads) {
+      if (address >= load.$2 &&
+          length >= 0 &&
+          address - load.$2 <= load.$3 - length) {
+        matches.add(load.$1 + address - load.$2);
+      }
+    }
+    return matches.length == 1 ? matches.single : null;
+  }
 }
 
-/// Applies only the known, type-scoped login response field-name instruction.
-/// Unknown builds fail before any mutation. Re-injection accepts exact outputs
-/// of this patcher, never an arbitrary file with a matching four-byte pattern.
+const _typeName = 'S2C_ICloud_LoginResult';
+
+int _signed(int value, int bits) {
+  final sign = 1 << (bits - 1);
+  return value & sign == 0 ? value : value - sign * 2;
+}
+
+Never _unsupported(String detail) =>
+    throw ApkNativeBindingUnsupportedException(detail);
+
+/// Uses the loader's unwind index, not stripped C++ symbols or guessed prologues.
+class _Functions {
+  _Functions(this.elf) {
+    final expected = elf.is64 ? 0x6474e550 : 0x70000001;
+    final tables = elf.unwind.where((table) => table.$1 == expected).toList();
+    if (tables.length != 1) _unsupported('Missing or ambiguous unwind index');
+    final table = tables.single;
+    base = table.$3;
+    if (elf.is64) {
+      // Version 1, PC-relative EH pointer, udata4 count, data-relative sdata4
+      // binary search table. Other legal encodings require a separate decoder.
+      if (table.$4 < 12 || elf.u32(table.$2) != 0x3b031b01) {
+        _unsupported('Unsupported EH index encoding');
+      }
+      count = elf.u32(table.$2 + 8);
+      if (count < 2 || count > (table.$4 - 12) ~/ 8) {
+        elf._invalid();
+      }
+      offset = table.$2 + 12;
+    } else {
+      if (table.$4 % 8 != 0 || table.$4 < 16) {
+        elf._invalid();
+      }
+      count = table.$4 ~/ 8;
+      offset = table.$2;
+    }
+  }
+
+  final _Elf elf;
+  late final int base;
+  late final int offset;
+  late final int count;
+
+  int start(int index) {
+    if (index < 0 || index >= count) elf._invalid();
+    final at = offset + index * 8;
+    return elf.is64
+        ? base + _signed(elf.u32(at), 32)
+        : base + index * 8 + _signed(elf.u32(at) & 0x7fffffff, 31);
+  }
+
+  int containing(int address) {
+    var low = 0, high = count;
+    while (low < high) {
+      final middle = (low + high) ~/ 2;
+      if (start(middle) <= address) {
+        low = middle + 1;
+      } else {
+        high = middle;
+      }
+    }
+    return low - 1;
+  }
+
+  (int, int)? bounds(int index) {
+    if (index < 0 || index >= count - 1) return null;
+    final from = start(index), end = start(index + 1);
+    if (end <= from || end - from > 64 * 1024) return null;
+    final at = elf.offsetOf(from, end - from);
+    if (at == null || !elf.executableTarget(at, end - from)) return null;
+    return (at, at + end - from);
+  }
+}
+
+/// Resolves only address-forming instructions, never executing game code.
+/// A reference records the actual destination register as well as its address.
+Iterable<(int, int, int)> _references(_Elf elf, int from, int end) sync* {
+  if (elf.is64) {
+    for (var at = from; at + 4 <= end; at += 4) {
+      final word = elf.u32(at);
+      final kind = (word >> 24) & 0x9f;
+      if (kind != 0x10 && kind != 0x90) continue;
+      final reg = word & 31;
+      final immediate = _signed(
+        (((word >> 5) & 0x7ffff) * 4) + ((word >> 29) & 3),
+        21,
+      );
+      final pc = elf.addressOf(at)!;
+      if (kind == 0x10) {
+        yield (reg, pc + immediate, at);
+      } else if (at + 8 <= end) {
+        final next = elf.u32(at + 4);
+        if (next >> 22 == 0x244 &&
+            (next & 31) == reg &&
+            ((next >> 5) & 31) == reg) {
+          yield (
+            reg,
+            pc - pc % 4096 + immediate * 4096 + ((next >> 10) & 4095),
+            at + 4,
+          );
+        }
+      }
+    }
+    return;
+  }
+
+  int width(int half) => half >> 11 >= 0x1d ? 4 : 2;
+  for (var at = from; at + 2 <= end;) {
+    final half = elf.u16(at), step = width(half);
+    if (at + step > end) return;
+    if (half & 0xf800 == 0x4800) {
+      final reg = (half >> 8) & 7;
+      final pc = elf.addressOf(at)!;
+      final poolAddress = (pc + 4) ~/ 4 * 4 + (half & 255) * 4;
+      final pool = elf.offsetOf(poolAddress, 4);
+      // Literal pools must belong to this same unwind-scoped function.
+      if (pool != null && pool >= from && pool + 4 <= end) {
+        for (var next = at + 2; next + 2 <= end && next <= at + 16;) {
+          final h = elf.u16(next), size = width(h);
+          if (next + size > end) break;
+          if (h & 0xff00 == 0x4400) {
+            final destination = (h & 7) | ((h >> 4) & 8);
+            final operand = (h >> 3) & 15;
+            if (destination == reg) {
+              if (operand == 15) {
+                yield (
+                  reg,
+                  elf.addressOf(next)! + 4 + _signed(elf.u32(pool), 32),
+                  next,
+                );
+              }
+              break;
+            }
+          } else if ((h & 0xf800 == 0x4800 || h & 0xf800 == 0x2000) &&
+              ((h >> 8) & 7) != reg) {
+            // Another literal load or MOVS to a different register.
+          } else if (size == 4 && h & 0xfff0 == 0xf960 && (h & 15) != reg) {
+            // VLD1 to vector registers; only its different base can change.
+          } else {
+            break;
+          }
+          next += size;
+        }
+      }
+    }
+    at += step;
+  }
+}
+
+bool _registrationTail(_Elf elf, int at) {
+  if (elf.is64) {
+    final tail = _hex(
+      '610080522200805200013fd6880240f9e40300aa082d40f9'
+      'e2830091e00314aae10313aa',
+    );
+    return elf.executableTarget(at, 76) &&
+        _equalAt(elf.bytes, at + 32, tail) &&
+        (elf.u32(at + 68) & 0xffe0001f) == 0x52800003 &&
+        elf.u32(at + 72) == 0xd63f0100;
+  }
+  return elf.executableTarget(at, 46) &&
+      _equalAt(elf.bytes, at + 30, _hex('2968ce6a04aa009028464946')) &&
+      elf.u16(at + 42) & 0xff00 == 0x2300 &&
+      elf.u16(at + 44) == 0x47b0;
+}
+
+bool _ownerCall(_Elf elf, int from, int end, int namedAt, int callbackAt) {
+  if (elf.is64) {
+    // The complete 22-byte name is copied from x9 into a temporary string,
+    // which is passed in x1 together with callback x2 to this same call.
+    // There are no unexamined instructions in which either can be clobbered.
+    if (callbackAt != namedAt + 44 || namedAt + 64 > end) return false;
+    if (!_equalAt(
+      elf.bytes,
+      namedAt + 4,
+      _hex(
+        '88058052ff5f00392001c03d29e140f8e8030039e013803c'
+        'e9f300f8080040f9080d40f9',
+      ),
+    )) {
+      return false;
+    }
+    final before = elf.u32(callbackAt - 4);
+    final callback = elf.u32(callbackAt);
+    final isAdr = ((callback >> 24) & 0x9f) == 0x10;
+    if (isAdr
+        ? before != 0xd503201f
+        : ((before >> 24) & 0x9f) != 0x90 || (before & 31) != 2) {
+      return false;
+    }
+    return elf.u32(callbackAt + 4) == 0x910003e1 &&
+        (elf.u32(callbackAt + 8) & 0xffe0001f) == 0x52800003 &&
+        elf.u32(callbackAt + 12) == 0x2a1f03e4 &&
+        elf.u32(callbackAt + 16) == 0xd63f0100;
+  }
+  // The Thumb string uses a 14-byte post-increment while copying its 22
+  // bytes. r2 remains the decoded callback throughout the checked sequence.
+  return namedAt >= from + 4 &&
+      callbackAt == namedAt + 6 &&
+      namedAt + 52 <= end &&
+      elf.u16(namedAt - 4) == 0x230e &&
+      _equalAt(elf.bytes, namedAt + 2, _hex('61f9030a')) &&
+      _equalAt(
+        elf.bytes,
+        namedAt + 8,
+        _hex(
+          '61f94f27014641f9030a002341f90f2721210291216883750490'
+          '1620d1f80cc0039002a900932046',
+        ),
+      ) &&
+      elf.u16(namedAt + 48) & 0xff00 == 0x2300 &&
+      elf.u16(namedAt + 50) == 0x47e0;
+}
+
+int _locate(_Elf elf, Uint8List original, Uint8List patched) {
+  final name = Uint8List.fromList([..._typeName.codeUnits, 0]);
+  final nameOffset = elf.bytes.indexOf(name.first);
+  // The full name is also checked through each decoded address reference.
+  if (nameOffset < 0) _unsupported('Missing binding response type');
+  final functions = _Functions(elf);
+  final candidates = <int>{};
+  for (final context in [original, patched]) {
+    var at = 0, examined = 0;
+    while (at < elf.bytes.length) {
+      at = elf.bytes.indexOf(context.first, at);
+      if (at < 0) break;
+      final candidate = at++;
+      if (!_equalAt(elf.bytes, candidate, context)) continue;
+      if (++examined > 16) _unsupported('Ambiguous binding field contexts');
+      if (candidate % (elf.is64 ? 4 : 2) != 0 ||
+          !_registrationTail(elf, candidate)) {
+        continue;
+      }
+      final address = elf.addressOf(candidate)!;
+      final index = functions.containing(address);
+      final body = functions.bounds(index);
+      final requiredLength = elf.is64 ? 76 : 46;
+      if (body == null ||
+          candidate < body.$1 ||
+          candidate + requiredLength > body.$2) {
+        continue;
+      }
+      final callback = functions.start(index);
+      var typeLinks = 0;
+      // Reflection registration supplies this function as its callback. Its
+      // nearby unwind-scoped caller must name the exact login response type.
+      for (
+        var previous = index - 1;
+        previous >= 0 && previous >= index - 8;
+        previous--
+      ) {
+        final caller = functions.bounds(previous);
+        if (caller == null || body.$1 - caller.$1 > 64 * 1024) continue;
+        final namedTypes = <int>[], callbacks = <int>[];
+        for (final reference in _references(elf, caller.$1, caller.$2)) {
+          final target = elf.offsetOf(reference.$2, name.length);
+          if (reference.$1 == (elf.is64 ? 9 : 1) &&
+              target != null &&
+              _equalAt(elf.bytes, target, name)) {
+            namedTypes.add(reference.$3);
+          }
+          if (reference.$1 == 2 &&
+              reference.$2 == callback + (elf.is64 ? 0 : 1)) {
+            callbacks.add(reference.$3);
+          }
+        }
+        for (final namedAt in namedTypes) {
+          for (final callbackAt in callbacks) {
+            // The type name is formed immediately before its field callback
+            // argument. Unrelated references elsewhere in a caller do not
+            // establish ownership, even when both addresses happen to occur.
+            if (callbackAt > namedAt &&
+                callbackAt - namedAt <= 128 &&
+                _ownerCall(elf, caller.$1, caller.$2, namedAt, callbackAt)) {
+              typeLinks++;
+            }
+          }
+        }
+      }
+      if (typeLinks == 1) candidates.add(candidate);
+    }
+  }
+  if (candidates.length != 1) {
+    _unsupported('No unique type-scoped binding field registration');
+  }
+  return candidates.single;
+}
+
+/// Patches a verified login-response field registration. Known complete hashes
+/// retain their exact checks; new builds require an unwind-scoped reflection
+/// callback linked to the exact response type plus the full field/call sequence.
+/// Unsupported structures are reported before any input mutation.
 ApkNativeBindingPatch patchApkNativeBindingLibrary(
   Uint8List source, {
   required String abi,
@@ -234,41 +555,50 @@ ApkNativeBindingPatch patchApkNativeBindingLibrary(
       break;
     }
   }
-  if (selected == null) {
-    throw ApkExportException(
-      'unsupportedApk',
-      'Unsupported libSrc.so ($abi, SHA256 $digest)',
-    );
-  }
-  final p = selected;
-  final already = digest == p.patchedSha;
   final context = _hex(
     elf.is64
         ? '4aac8e520b0180522a0da072e8830039281540f9eb230039ea1302b8e00314aa'
         : '47f26250c0f26900cdf811002868436908208df8040028460321012298472968',
   );
   final replacement = _hex(elf.is64 ? '0a008052' : '40f20000');
-  if (already) context.setRange(0, replacement.length, replacement);
-  if (!elf.executableTarget(p.offset, context.length) ||
-      !_equalAt(source, p.offset, context) ||
-      _occurrences(source, context) != 1) {
-    throw ApkExportException(
-      'unsupportedApk',
-      'Unexpected native target: ${p.version}/$abi',
-    );
+  final patchedContext = Uint8List.fromList(context)
+    ..setRange(0, replacement.length, replacement);
+  late final int offset;
+  late final bool already;
+  if (selected case final p?) {
+    offset = p.offset;
+    already = digest == p.patchedSha;
+    final expected = already ? patchedContext : context;
+    if (!elf.executableTarget(offset, expected.length) ||
+        !_equalAt(source, offset, expected) ||
+        _occurrences(source, expected) != 1) {
+      _unsupported('Unexpected native target: ${p.version}/$abi');
+    }
+  } else {
+    try {
+      offset = _locate(elf, context, patchedContext);
+    } on ApkNativeBindingUnsupportedException catch (error) {
+      throw ApkNativeBindingUnsupportedException(
+        '${error.detail}; $abi, SHA256 $digest',
+      );
+    }
+    already = _equalAt(source, offset, patchedContext);
   }
   final output = Uint8List.fromList(source);
-  output.setRange(p.offset, p.offset + replacement.length, replacement);
-  if (sha256.convert(output).toString() != p.patchedSha) {
-    throw ApkExportException(
-      'unsupportedApk',
-      'Native patch verification failed: ${p.version}/$abi',
-    );
+  output.setRange(offset, offset + replacement.length, replacement);
+  if (selected case final p?) {
+    if (sha256.convert(output).toString() != p.patchedSha) {
+      _unsupported('Native patch verification failed: ${p.version}/$abi');
+    }
+  } else if (!_equalAt(output, offset, patchedContext)) {
+    _unsupported('Native instruction verification failed: $abi');
   }
   return ApkNativeBindingPatch(
     bytes: output,
-    version: p.version,
-    profileName: '${p.version}/$abi',
+    version: selected?.version ?? 'structural',
+    profileName: selected == null
+        ? 'structural/$abi@0x${offset.toRadixString(16)}'
+        : '${selected.version}/$abi',
     alreadyPatched: already,
   );
 }

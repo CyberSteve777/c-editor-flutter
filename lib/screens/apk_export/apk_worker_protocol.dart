@@ -5,7 +5,9 @@ import 'apk_diagnostics.dart';
 
 import 'package:web/web.dart' as web;
 
-const apkWorkerProtocolVersion = 2;
+// Require workers that report whether the optional binding patch was applied.
+// This also changes the worker URL so immutable cached v2 scripts are bypassed.
+const apkWorkerProtocolVersion = 3;
 
 /// The source File is structured-cloned as a Blob reference, never converted
 /// into an ArrayBuffer. Only the small hook payload and selected levels travel

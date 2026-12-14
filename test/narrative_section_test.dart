@@ -80,7 +80,7 @@ void main() {
         NarrativeSectionId.memorySeason30: 15,
         NarrativeSectionId.memorySeason31: 15,
         NarrativeSectionId.memorySeason32: 15,
-        NarrativeSectionId.memorySeason33: 1,
+        NarrativeSectionId.memorySeason33: 2,
         NarrativeSectionId.memorySeason34: 1,
         NarrativeSectionId.secretRealm: 31,
         NarrativeSectionId.twoPlayerDuel: 3,
@@ -96,7 +96,7 @@ void main() {
       };
       const expectedCategoryCounts = <NarrativeCategory, int>{
         NarrativeCategory.mainWorlds: 302,
-        NarrativeCategory.memoryLane: 98,
+        NarrativeCategory.memoryLane: 99,
         NarrativeCategory.otherModes: 148,
         NarrativeCategory.systemTutorials: 130,
       };
@@ -135,6 +135,20 @@ void main() {
       }
     },
   );
+
+  test('Season 33 weekly dialogues follow chronological order', () async {
+    for (final language in ['zh', 'en', 'ru']) {
+      final catalog = await NarrativeCatalog.load(Locale(language));
+      final entries = catalog.entriesForSection(
+        NarrativeSectionId.memorySeason33,
+      );
+      expect(entries.map((entry) => entry.groupId), [
+        'MEMORY_FALLBACK_UPDATE_WARNING',
+        'S34_060_KLOTSKI_HINT',
+      ]);
+      expect(entries.map((entry) => entry.number), ['3.8.1', '3.8.2']);
+    }
+  });
 
   test(
     'mode tutorials lead their sections and secret realms use release order',

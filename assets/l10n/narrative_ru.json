@@ -20917,7 +20917,7 @@
         {
           "key": "NARRATIVE_PVZ1_S31_5_H_INTRO_2",
           "kind": "speech",
-          "text": "Как думаешь, эти зомби были заморожены ещё с ледникового периода?",
+          "text": "Как думаешь, эти зомби были заморожены ещё в Замороженных Пещерах?",
           "speaker": "Безумный Дейв",
           "npc": "crazydave"
         },
@@ -22201,10 +22201,49 @@
       ]
     },
     {
+      "value": "MEMORY_FALLBACK_UPDATE_WARNING",
+      "id": "MEMORY_FALLBACK_UPDATE_WARNING",
+      "groupId": "MEMORY_FALLBACK_UPDATE_WARNING",
+      "number": "3.8.1",
+      "tag": "memoryLane",
+      "icon": "assets/images/round_icons/Mode_MemoryLaneS33.webp",
+      "title": "Дорога Воспоминаний, сезон 33, неделя 1 — уровень 1: Похитители солнца",
+      "characters": [
+        "winnie"
+      ],
+      "selectable": true,
+      "lines": [
+        {
+          "key": "NARRATIVE_MEMORY_FALLBACK_UPDATE_WARNING_1",
+          "kind": "stage",
+          "text": "(Появляется Пенни.)"
+        },
+        {
+          "key": "NARRATIVE_MEMORY_FALLBACK_UPDATE_WARNING_1",
+          "kind": "speech",
+          "text": "Вы попали на резервный уровень. Возможно, горячее обновление уровня не завершилось или ваша версия игры устарела.",
+          "speaker": "Пенни",
+          "npc": "winnie"
+        },
+        {
+          "key": "NARRATIVE_MEMORY_FALLBACK_UPDATE_WARNING_2",
+          "kind": "speech",
+          "text": "Завершите обновление игровых данных или установите более новую версию игры и попробуйте снова.",
+          "speaker": "Пенни",
+          "npc": "winnie"
+        },
+        {
+          "key": "NARRATIVE_MEMORY_FALLBACK_UPDATE_WARNING_2",
+          "kind": "stage",
+          "text": "(Пенни уходит.)"
+        }
+      ]
+    },
+    {
       "value": "S34_060_KLOTSKI_HINT",
       "id": "S34_060_KLOTSKI_HINT",
       "groupId": "S34_060_KLOTSKI_HINT",
-      "number": "3.8.1",
+      "number": "3.8.2",
       "tag": "memoryLane",
       "icon": "assets/images/round_icons/Mode_MemoryLaneS33.webp",
       "title": "Дорога Воспоминаний, сезон 33, неделя 8 — уровень 4: Автомобильный клоцки",
@@ -30543,7 +30582,7 @@
         {
           "key": "NARRATIVE_CHRISTMAS_202512_UNCHARTED_EVENT_TUTORIAL_3",
           "kind": "speech",
-          "text": "Похоже... похоже, в ледниковом периоде что-то произошло.",
+          "text": "Похоже... похоже, в Замороженных Пещерах что-то произошло.",
           "speaker": "Пенни",
           "emotion": "игриво",
           "npc": "winnie"

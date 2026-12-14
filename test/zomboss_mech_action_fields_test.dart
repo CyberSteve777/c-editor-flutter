@@ -19,6 +19,32 @@ Widget _app(Widget child) {
 }
 
 void main() {
+  testWidgets('parachute count edits preserve numeric and string values', (
+    tester,
+  ) async {
+    final data = <String, dynamic>{'MinSpawn': '1', 'MaxSpawn': 2};
+    await tester.pumpWidget(
+      _app(
+        ZombossMechActionFieldsEditor(
+          mechId: '',
+          objclass: 'ZombieDropZombiesOnBoardActionDefinition',
+          fields: const [
+            ZombossMechFieldSpec(name: 'MinSpawn', type: 'int'),
+            ZombossMechFieldSpec(name: 'MaxSpawn', type: 'int'),
+          ],
+          data: data,
+          onChanged: () {},
+        ),
+      ),
+    );
+
+    final counts = find.byType(TextFormField);
+    expect(counts, findsNWidgets(2));
+    await tester.enterText(counts.first, '2');
+    await tester.enterText(counts.last, '3');
+    expect(data, {'MinSpawn': '2', 'MaxSpawn': 3});
+  });
+
   test('time fields use decimal input without treating SpawnTimes as time', () {
     const duration = ZombossMechFieldSpec(name: 'TossDuration', type: 'int');
     const count = ZombossMechFieldSpec(name: 'SpawnTimes', type: 'int');

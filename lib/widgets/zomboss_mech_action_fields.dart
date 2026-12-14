@@ -300,6 +300,10 @@ class ZombossMechActionFieldsEditor extends StatelessWidget {
       );
     }
 
+    final preserveSpawnCountString =
+        objclass == 'ZombieDropZombiesOnBoardActionDefinition' &&
+        (field.name == 'MinSpawn' || field.name == 'MaxSpawn') &&
+        data[field.name] is String;
     return Padding(
       padding: padding,
       child: _ScalarField(
@@ -308,7 +312,7 @@ class ZombossMechActionFieldsEditor extends StatelessWidget {
         value: data[field.name],
         editable: editable,
         onChanged: (v) {
-          data[field.name] = v;
+          data[field.name] = preserveSpawnCountString ? v.toString() : v;
           onChanged();
         },
       ),

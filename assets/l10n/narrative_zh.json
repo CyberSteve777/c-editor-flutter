@@ -20916,7 +20916,7 @@
         {
           "key": "NARRATIVE_PVZ1_S31_5_H_INTRO_2",
           "kind": "speech",
-          "text": "这些僵尸难道在冰河世纪就被冻住了？",
+          "text": "这些僵尸难道在冰河世界就被冻住了？",
           "speaker": "疯狂戴夫",
           "npc": "crazydave"
         },
@@ -22200,10 +22200,49 @@
       ]
     },
     {
+      "value": "MEMORY_FALLBACK_UPDATE_WARNING",
+      "id": "MEMORY_FALLBACK_UPDATE_WARNING",
+      "groupId": "MEMORY_FALLBACK_UPDATE_WARNING",
+      "number": "3.8.1",
+      "tag": "memoryLane",
+      "icon": "assets/images/round_icons/Mode_MemoryLaneS33.webp",
+      "title": "回忆之旅第33赛季第一周 - 第1关：阳光劫匪",
+      "characters": [
+        "winnie"
+      ],
+      "selectable": true,
+      "lines": [
+        {
+          "key": "NARRATIVE_MEMORY_FALLBACK_UPDATE_WARNING_1",
+          "kind": "stage",
+          "text": "（潘妮登场。）"
+        },
+        {
+          "key": "NARRATIVE_MEMORY_FALLBACK_UPDATE_WARNING_1",
+          "kind": "speech",
+          "text": "你进入了备用关卡。关卡热更新可能未成功，或当前游戏版本较低。",
+          "speaker": "潘妮",
+          "npc": "winnie"
+        },
+        {
+          "key": "NARRATIVE_MEMORY_FALLBACK_UPDATE_WARNING_2",
+          "kind": "speech",
+          "text": "请完成游戏更新或升级游戏后重试。",
+          "speaker": "潘妮",
+          "npc": "winnie"
+        },
+        {
+          "key": "NARRATIVE_MEMORY_FALLBACK_UPDATE_WARNING_2",
+          "kind": "stage",
+          "text": "（潘妮离场。）"
+        }
+      ]
+    },
+    {
       "value": "S34_060_KLOTSKI_HINT",
       "id": "S34_060_KLOTSKI_HINT",
       "groupId": "S34_060_KLOTSKI_HINT",
-      "number": "3.8.1",
+      "number": "3.8.2",
       "tag": "memoryLane",
       "icon": "assets/images/round_icons/Mode_MemoryLaneS33.webp",
       "title": "回忆之旅第33赛季第八周 - 第4关：汽车华容道",
@@ -30542,7 +30581,7 @@
         {
           "key": "NARRATIVE_CHRISTMAS_202512_UNCHARTED_EVENT_TUTORIAL_3",
           "kind": "speech",
-          "text": "看起来...看起来像是冰河世纪发生了一些异变",
+          "text": "看起来...看起来像是冰河世界发生了一些异变",
           "speaker": "潘妮",
           "emotion": "顽皮",
           "npc": "winnie"
@@ -32252,7 +32291,7 @@
         {
           "key": "NARRATIVE_ICEAGE_UNCHARTED_EVENT_TUTORIAL_3",
           "kind": "speech",
-          "text": "看起来...看起来像是冰河世纪发生了一些异变",
+          "text": "看起来...看起来像是冰河世界发生了一些异变",
           "speaker": "潘妮",
           "emotion": "顽皮",
           "npc": "winnie"

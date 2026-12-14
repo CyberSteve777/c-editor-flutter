@@ -4,6 +4,8 @@ import 'package:c_editor/screens/apk_export/apk_native_binding_patch.dart';
 import 'package:c_editor/screens/export/export_engine_base.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../apk_native_locator_smoke.dart' show checkBindingLocatorSmoke;
+
 // Valid minimal ELF metadata, unrelated to any game binary or supported SHA.
 Uint8List _unknownElf() {
   final bytes = Uint8List(256);
@@ -40,6 +42,9 @@ Matcher _code(String code) =>
     isA<ApkExportException>().having((e) => e.code, 'code', code);
 
 void main() {
+  test('type-linked registration survives shifted builds on both ABIs', () {
+    checkBindingLocatorSmoke();
+  });
   test(
     'unknown ELF with a patch pattern is rejected without changing input',
     () {

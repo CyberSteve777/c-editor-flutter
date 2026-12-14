@@ -377,6 +377,7 @@ class ApkLibraryLoaderDexInspection {
     required this.targetMethodCount,
     required this.isSupported,
     required this.alreadyPatched,
+    this.selectorAlreadyPinned = false,
     this.profileName,
     this.version,
   });
@@ -385,6 +386,10 @@ class ApkLibraryLoaderDexInspection {
   final int targetMethodCount;
   final bool isSupported;
   final bool alreadyPatched;
+
+  /// The selector starts with `return true`, even if the rest of its loader
+  /// template is unrecognized. This observation never authorizes patching.
+  final bool selectorAlreadyPinned;
   final String? profileName;
   final String? version;
   bool get hasTarget => targetMethodCount != 0;
@@ -462,11 +467,11 @@ _Inspected _inspect(Uint8List source) {
     final targets = dex.targets();
     final hash = crypto.sha256.convert(source).toString();
     final method = targets.length == 1 ? targets.single : null;
-    final patched =
-        method != null &&
-        method.codeOffset != 0 &&
-        dex.u32(method.codeOffset + 12) >= 2 &&
-        dex.u32(method.codeOffset + 16) == 0x000f1012;
+    bool hasPinnedPrefix(_Method target) =>
+        target.codeOffset != 0 &&
+        dex.u32(target.codeOffset + 12) >= 2 &&
+        dex.u32(target.codeOffset + 16) == 0x000f1012;
+    final patched = method != null && hasPinnedPrefix(method);
     final supported = method != null && _matches(dex, method, patched);
     return _Inspected(
       ApkLibraryLoaderDexInspection(
@@ -474,6 +479,7 @@ _Inspected _inspect(Uint8List source) {
         targetMethodCount: targets.length,
         isSupported: supported,
         alreadyPatched: supported && patched,
+        selectorAlreadyPinned: targets.any(hasPinnedPrefix),
         profileName: supported ? 'sexy-app-framework-library-loader-v1' : null,
         version: supported ? _knownVersions[hash] : null,
       ),
