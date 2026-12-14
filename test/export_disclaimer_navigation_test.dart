@@ -244,6 +244,54 @@ void main() {
     }
   }
 
+  void expectMatchingDownloadAction(
+    WidgetTester tester,
+    Finder download,
+    Finder primaryAction,
+  ) {
+    expect(
+      find.descendant(
+        of: download,
+        matching: find.byIcon(Icons.download_outlined),
+      ),
+      findsOneWidget,
+    );
+    final icon = find.descendant(
+      of: download,
+      matching: find.byIcon(Icons.download_outlined),
+    );
+    expect(
+      tester.widget<Icon>(icon).size,
+      MediaQuery.textScalerOf(tester.element(download)).scale(24),
+    );
+    expect(
+      tester.getCenter(icon).dy,
+      closeTo(
+        tester
+            .getCenter(
+              find.descendant(of: download, matching: find.byType(Text)),
+            )
+            .dy,
+        0.01,
+      ),
+    );
+    final downloadStyle = tester.widget<TextButton>(download).style!;
+    final primaryStyle = tester.widget<TextButton>(primaryAction).style!;
+    final theme = Theme.of(tester.element(download));
+    final textStyle = downloadStyle.textStyle!.resolve({})!;
+    expect(textStyle, primaryStyle.textStyle!.resolve({}));
+    expect(textStyle.fontSize, theme.textTheme.titleMedium!.fontSize);
+    expect(textStyle.fontWeight, FontWeight.bold);
+    expect(
+      downloadStyle.foregroundColor!.resolve({}),
+      primaryStyle.foregroundColor!.resolve({}),
+    );
+    expect(
+      downloadStyle.foregroundColor!.resolve({}),
+      theme.colorScheme.primary,
+    );
+  }
+
   Future<void> pumpSuccess(
     WidgetTester tester,
     _SuccessExportEngine engine, {
@@ -617,6 +665,7 @@ void main() {
         lessThan(tester.getCenter(proceed).dx),
       );
       expect(tester.getCenter(download).dy, tester.getCenter(proceed).dy);
+      expectMatchingDownloadAction(tester, download, proceed);
       await tester.tap(download);
       await tester.pumpAndSettle();
       expect(
@@ -718,6 +767,7 @@ void main() {
         lessThan(tester.getCenter(confirm).dx),
       );
       expect(tester.getCenter(download).dy, tester.getCenter(confirm).dy);
+      expectMatchingDownloadAction(tester, download, confirm);
       await tester.tap(download);
       await tester.pumpAndSettle();
       expect(

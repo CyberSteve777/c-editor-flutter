@@ -972,6 +972,30 @@ class _ExportScreenState extends State<ExportScreen> {
     );
   }
 
+  ButtonStyle _disclaimerActionStyle(BuildContext actionContext) {
+    final theme = Theme.of(actionContext);
+    return TextButton.styleFrom(
+      foregroundColor: theme.colorScheme.primary,
+      textStyle: theme.textTheme.titleMedium?.copyWith(
+        fontWeight: FontWeight.bold,
+      ),
+    );
+  }
+
+  Widget _buildPatchedGameDownloadButton(
+    BuildContext actionContext, {
+    required Key key,
+  }) => TextButton.icon(
+    key: key,
+    style: _disclaimerActionStyle(actionContext),
+    onPressed: () => _showPatchedGameDownloadDialog(actionContext),
+    icon: Icon(
+      Icons.download_outlined,
+      size: MediaQuery.textScalerOf(actionContext).scale(24),
+    ),
+    label: Text(_text.exportPatchedGameDownload),
+  );
+
   Future<void> _showDisclaimerDialog() {
     return showDialog<void>(
       context: context,
@@ -1007,13 +1031,13 @@ class _ExportScreenState extends State<ExportScreen> {
           ),
         ),
         actions: [
-          TextButton(
+          _buildPatchedGameDownloadButton(
+            dialogContext,
             key: const ValueKey('exportDisclaimerDialogDownloadButton'),
-            onPressed: () => _showPatchedGameDownloadDialog(dialogContext),
-            child: Text(_text.exportPatchedGameDownload),
           ),
           TextButton(
             key: const ValueKey('exportDisclaimerDialogConfirmButton'),
+            style: _disclaimerActionStyle(dialogContext),
             onPressed: () => Navigator.pop(dialogContext),
             child: Text(MaterialLocalizations.of(dialogContext).okButtonLabel),
           ),
@@ -2325,14 +2349,9 @@ class _ExportScreenState extends State<ExportScreen> {
 
     final proceedButton = TextButton(
       key: const ValueKey('exportDisclaimerProceedButton'),
+      style: _disclaimerActionStyle(context),
       onPressed: _onDisclaimerProceed,
-      child: Text(
-        l10n.proceed,
-        style: theme.textTheme.titleMedium?.copyWith(
-          color: Colors.green,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
+      child: Text(l10n.proceed),
     );
 
     final actions = Wrap(
@@ -2340,11 +2359,9 @@ class _ExportScreenState extends State<ExportScreen> {
       spacing: 8,
       runSpacing: 8,
       children: [
-        TextButton.icon(
+        _buildPatchedGameDownloadButton(
+          context,
           key: const ValueKey('exportDisclaimerDownloadButton'),
-          onPressed: () => _showPatchedGameDownloadDialog(context),
-          icon: const Icon(Icons.download_outlined),
-          label: Text(_text.exportPatchedGameDownload),
         ),
         proceedButton,
       ],

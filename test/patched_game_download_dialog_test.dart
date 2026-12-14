@@ -213,6 +213,14 @@ void main() {
           expect(tester.getRect(button).left, greaterThanOrEqualTo(0));
           expect(tester.getRect(button).right, lessThanOrEqualTo(360));
         }
+        final downloadLinks = find.byKey(
+          const ValueKey('patchedGameDownloadLinks'),
+        );
+        expect(
+          tester.getTopLeft(downloadLinks).dy -
+              tester.getBottomLeft(find.text(text.exportPatchedGameBody)).dy,
+          greaterThanOrEqualTo(24 - 0.01),
+        );
         await tester.tap(
           find.byKey(const ValueKey('patchedGameDownloadClose')),
         );

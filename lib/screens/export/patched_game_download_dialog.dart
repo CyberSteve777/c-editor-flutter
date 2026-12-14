@@ -71,8 +71,9 @@ class PatchedGameDownloadDialog extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(text.exportPatchedGameBody),
-          const SizedBox(height: 8),
+          const SizedBox(height: 24),
           Wrap(
+            key: const ValueKey('patchedGameDownloadLinks'),
             spacing: 8,
             runSpacing: 8,
             children: [

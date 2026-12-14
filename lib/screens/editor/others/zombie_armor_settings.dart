@@ -901,7 +901,8 @@ class _ArmorPropertiesDialogState extends State<_ArmorPropertiesDialog> {
       'invincible':
           l10n?.zombieArmorFlagInvincible ?? 'Immune to normal attacks',
       'visibleondestroy':
-          l10n?.zombieArmorFlagVisibleOnDestroy ?? 'Visible when destroyed',
+          l10n?.zombieArmorFlagVisibleOnDestroy ??
+          'Remains visible after destruction',
       if (initial.contains('none') || _customFlagOptions.contains('none'))
         'none': l10n?.zombieArmorFlagNone ?? 'No flags',
     };
