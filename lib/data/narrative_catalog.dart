@@ -53,6 +53,7 @@ enum NarrativeSectionId {
   memorySeason31,
   memorySeason32,
   memorySeason33,
+  memorySeason34,
   secretRealm,
   twoPlayerDuel,
   pennysPursuit,
@@ -242,6 +243,12 @@ const _narrativeSections = <NarrativeSection>[
     category: NarrativeCategory.memoryLane,
     iconAsset: 'assets/images/round_icons/Mode_MemoryLaneS33.webp',
     labelKey: 'sectionMemorySeason33',
+  ),
+  NarrativeSection(
+    id: NarrativeSectionId.memorySeason34,
+    category: NarrativeCategory.memoryLane,
+    iconAsset: 'assets/images/round_icons/Mode_MemoryLaneS34.webp',
+    labelKey: 'sectionMemorySeason34',
   ),
   NarrativeSection(
     id: NarrativeSectionId.secretRealm,
@@ -674,6 +681,7 @@ NarrativeSectionId _resolveNarrativeSectionId(NarrativeEntry entry) {
     if (number.startsWith('3.5.')) return NarrativeSectionId.memorySeason31;
     if (number.startsWith('3.6.')) return NarrativeSectionId.memorySeason32;
     if (number.startsWith('3.8.')) return NarrativeSectionId.memorySeason33;
+    if (number.startsWith('3.9.')) return NarrativeSectionId.memorySeason34;
     return NarrativeSectionId.systemTutorials;
   }
 

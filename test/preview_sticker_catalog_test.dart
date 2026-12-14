@@ -379,6 +379,22 @@ void main() {
   });
 
   test('mode and NPC icons use dedicated tags and three-language names', () {
+    final roundIcons = stickers
+        .where((sticker) => sticker.tag == 'round_icons')
+        .map((sticker) => sticker.assetPath)
+        .toList();
+    expect(
+      roundIcons.indexOf('assets/images/round_icons/Mode_MemoryLaneS34.webp'),
+      roundIcons.indexOf('assets/images/round_icons/Mode_MemoryLaneS33.webp') +
+          1,
+    );
+    const season34Name = 'previewStickerNameModeMemoryLaneS34';
+    expect(_messages('zh')[season34Name], '回忆之旅 - 第34赛季');
+    expect(_messages('en')[season34Name], 'Memory Lane - Season 34');
+    expect(
+      _messages('ru')[season34Name],
+      'Путешествие по воспоминаниям — сезон 34',
+    );
     for (final entry in kPreviewModeStickerLabels.entries) {
       final path = 'assets/images/round_icons/${entry.key}.webp';
       final sticker = stickers.singleWhere((item) => item.assetPath == path);

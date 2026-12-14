@@ -56,6 +56,7 @@ const kPreviewModeStickerLabels = <String, String>{
   'Mode_MemoryLaneS31': 'previewStickerNameModeMemoryLaneS31',
   'Mode_MemoryLaneS32': 'previewStickerNameModeMemoryLaneS32',
   'Mode_MemoryLaneS33': 'previewStickerNameModeMemoryLaneS33',
+  'Mode_MemoryLaneS34': 'previewStickerNameModeMemoryLaneS34',
   'Mode_NewPvP': 'previewStickerNameModeNewPvP',
   'Mode_PennysPursuit': 'previewStickerNameModePennysPursuit',
   'Mode_PinataParty': 'previewStickerNameModePinataParty',

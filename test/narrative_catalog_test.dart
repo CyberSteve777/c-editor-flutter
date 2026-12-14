@@ -168,10 +168,10 @@ void main() {
       final ru = await NarrativeCatalog.load(const Locale('ru'));
 
       for (final catalog in [zh, en, ru]) {
-        expect(catalog.dialogues, hasLength(677));
+        expect(catalog.dialogues, hasLength(678));
         expect(
           catalog.dialogues.where((entry) => entry.selectable),
-          hasLength(676),
+          hasLength(677),
         );
         expect(
           catalog.dialogues.any(
@@ -187,7 +187,7 @@ void main() {
         );
         expect(
           catalog.forCategory(NarrativeCategory.memoryLane),
-          hasLength(97),
+          hasLength(98),
         );
         expect(
           catalog.forCategory(NarrativeCategory.otherModes),
@@ -317,6 +317,79 @@ void main() {
             speech,
           ).byContent.map((entry) => entry.value),
           contains('S34_060_KLOTSKI_HINT'),
+        );
+      }
+    },
+  );
+
+  test(
+    'Season 34 gravity hint preserves its invocation and localized terms',
+    () async {
+      for (final (language, title, speaker, terms) in [
+        ('zh', '回忆之旅第34赛季第三周 - 第7关：地心引力', '潘妮', ['超重力', '反重力', '宇宙飞碟瓜', '重力树']),
+        (
+          'en',
+          'Memory Lane Season 34 Week 3 - Level 7: Gravity',
+          'Penny',
+          ['Hypergravity', 'Anti-Gravity', 'Cosmic Saucer', 'Gravitree'],
+        ),
+        (
+          'ru',
+          'Дорога Воспоминаний, сезон 34, неделя 3 — уровень 7: Гравитация',
+          'Пенни',
+          [
+            r'гипергравитац',
+            r'антигравитац',
+            r'космическ[а-яё]+ тарелк',
+            r'гравидрев',
+          ],
+        ),
+      ]) {
+        final catalog = await NarrativeCatalog.load(Locale(language));
+        final entry = catalog.findByValue('S35_N23_GRAVITY_INTRO')!;
+        expect(entry.value, 'S35_N23_GRAVITY_INTRO');
+        expect(entry.title, title);
+        expect(entry.selectable, isTrue);
+        expect(entry.category, NarrativeCategory.memoryLane);
+        expect(
+          catalog.sectionForEntry(entry).id,
+          NarrativeSectionId.memorySeason34,
+        );
+        expect(
+          catalog.displayIcon(entry),
+          'assets/images/round_icons/Mode_MemoryLaneS34.webp',
+        );
+        expect(entry.characters, ['winnie']);
+        expect(entry.lines.map((line) => line.kind), [
+          NarrativeLineKind.stage,
+          NarrativeLineKind.speech,
+        ]);
+        expect(entry.lines.map((line) => line.key), [
+          'NARRATIVE_S35_N23_GRAVITY_INTRO_1',
+          'NARRATIVE_S35_N23_GRAVITY_INTRO_1',
+        ]);
+        expect(entry.lines.first.text, contains(speaker));
+        final speech = entry.lines.last;
+        expect(speech.npc, 'winnie');
+        expect(speech.speaker, speaker);
+        expect(speech.emotion, isNull);
+        for (final term in terms) {
+          expect(
+            speech.text,
+            matches(RegExp(term, caseSensitive: false)),
+            reason: language,
+          );
+        }
+        if (language == 'zh') {
+          expect(speech.text, '超重力用宇宙飞碟瓜，反重力用重力树。');
+        }
+        expect(
+          searchNarratives(
+            catalog,
+            NarrativeCategory.memoryLane,
+            speech.text,
+          ).byContent.map((entry) => entry.value),
+          contains('S35_N23_GRAVITY_INTRO'),
         );
       }
     },

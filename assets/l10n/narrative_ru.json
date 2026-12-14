@@ -54,6 +54,7 @@
     "sectionMemorySeason31": "Сезон 31",
     "sectionMemorySeason32": "Сезон 32",
     "sectionMemorySeason33": "Сезон 33",
+    "sectionMemorySeason34": "Сезон 34",
     "sectionSecretRealm": "Тайны пространства-времени",
     "sectionPvpMode": "Режим PvP",
     "sectionCardClash": "Карточная битва",
@@ -22228,6 +22229,33 @@
           "key": "NARRATIVE_S34_060_KLOTSKI_HINT_2",
           "kind": "stage",
           "text": "(Безумный Дейв уходит.)"
+        }
+      ]
+    },
+    {
+      "value": "S35_N23_GRAVITY_INTRO",
+      "id": "S35_N23_GRAVITY_INTRO",
+      "groupId": "S35_N23_GRAVITY_INTRO",
+      "number": "3.9.1",
+      "tag": "memoryLane",
+      "icon": "assets/images/round_icons/Mode_MemoryLaneS34.webp",
+      "title": "Дорога Воспоминаний, сезон 34, неделя 3 — уровень 7: Гравитация",
+      "characters": [
+        "winnie"
+      ],
+      "selectable": true,
+      "lines": [
+        {
+          "key": "NARRATIVE_S35_N23_GRAVITY_INTRO_1",
+          "kind": "stage",
+          "text": "(Появляется Пенни.)"
+        },
+        {
+          "key": "NARRATIVE_S35_N23_GRAVITY_INTRO_1",
+          "kind": "speech",
+          "text": "При гипергравитации используйте Космическую Тарелку, а при антигравитации — Гравидрево.",
+          "speaker": "Пенни",
+          "npc": "winnie"
         }
       ]
     },

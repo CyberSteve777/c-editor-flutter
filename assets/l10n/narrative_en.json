@@ -54,6 +54,7 @@
     "sectionMemorySeason31": "Season 31",
     "sectionMemorySeason32": "Season 32",
     "sectionMemorySeason33": "Season 33",
+    "sectionMemorySeason34": "Season 34",
     "sectionSecretRealm": "Secret Realm",
     "sectionPvpMode": "PvP Mode",
     "sectionCardClash": "Card Clash",
@@ -22228,6 +22229,33 @@
           "key": "NARRATIVE_S34_060_KLOTSKI_HINT_2",
           "kind": "stage",
           "text": "(Crazy Dave exits.)"
+        }
+      ]
+    },
+    {
+      "value": "S35_N23_GRAVITY_INTRO",
+      "id": "S35_N23_GRAVITY_INTRO",
+      "groupId": "S35_N23_GRAVITY_INTRO",
+      "number": "3.9.1",
+      "tag": "memoryLane",
+      "icon": "assets/images/round_icons/Mode_MemoryLaneS34.webp",
+      "title": "Memory Lane Season 34 Week 3 - Level 7: Gravity",
+      "characters": [
+        "winnie"
+      ],
+      "selectable": true,
+      "lines": [
+        {
+          "key": "NARRATIVE_S35_N23_GRAVITY_INTRO_1",
+          "kind": "stage",
+          "text": "(Penny appears.)"
+        },
+        {
+          "key": "NARRATIVE_S35_N23_GRAVITY_INTRO_1",
+          "kind": "speech",
+          "text": "Use Cosmic Saucer for Hypergravity and Gravitree for Anti-Gravity.",
+          "speaker": "Penny",
+          "npc": "winnie"
         }
       ]
     },
