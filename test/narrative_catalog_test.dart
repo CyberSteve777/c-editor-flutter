@@ -168,10 +168,10 @@ void main() {
       final ru = await NarrativeCatalog.load(const Locale('ru'));
 
       for (final catalog in [zh, en, ru]) {
-        expect(catalog.dialogues, hasLength(678));
+        expect(catalog.dialogues, hasLength(679));
         expect(
           catalog.dialogues.where((entry) => entry.selectable),
-          hasLength(677),
+          hasLength(678),
         );
         expect(
           catalog.dialogues.any(
@@ -187,7 +187,7 @@ void main() {
         );
         expect(
           catalog.forCategory(NarrativeCategory.memoryLane),
-          hasLength(98),
+          hasLength(99),
         );
         expect(
           catalog.forCategory(NarrativeCategory.otherModes),
@@ -268,6 +268,61 @@ void main() {
       );
     }
   });
+
+  test(
+    'Season 33 fallback warning preserves its invocation and Penny stage cues',
+    () async {
+      const invocation = 'MEMORY_FALLBACK_UPDATE_WARNING';
+      for (final language in ['zh', 'en', 'ru']) {
+        final catalog = await NarrativeCatalog.load(Locale(language));
+        final entry = catalog.findByValue(invocation)!;
+        expect(entry.value, invocation);
+        expect(entry.id, invocation);
+        expect(entry.groupId, invocation);
+        expect(entry.number, '3.8.1');
+        expect(entry.title, isNotEmpty);
+        expect(entry.selectable, isTrue);
+        expect(entry.category, NarrativeCategory.memoryLane);
+        expect(
+          catalog.sectionForEntry(entry).id,
+          NarrativeSectionId.memorySeason33,
+        );
+        expect(
+          entry.iconAsset,
+          'assets/images/round_icons/Mode_MemoryLaneS33.webp',
+        );
+        expect(entry.characters, ['winnie']);
+        expect(entry.lines.map((line) => line.kind), [
+          NarrativeLineKind.stage,
+          NarrativeLineKind.speech,
+          NarrativeLineKind.speech,
+          NarrativeLineKind.stage,
+        ]);
+        expect(entry.lines.map((line) => line.key), [
+          'NARRATIVE_MEMORY_FALLBACK_UPDATE_WARNING_1',
+          'NARRATIVE_MEMORY_FALLBACK_UPDATE_WARNING_1',
+          'NARRATIVE_MEMORY_FALLBACK_UPDATE_WARNING_2',
+          'NARRATIVE_MEMORY_FALLBACK_UPDATE_WARNING_2',
+        ]);
+        expect(entry.lines.map((line) => line.npc), [
+          null,
+          'winnie',
+          'winnie',
+          null,
+        ]);
+        expect(entry.lines.every((line) => line.text.isNotEmpty), isTrue);
+        if (language == 'zh') {
+          expect(entry.title, '回忆之旅第33赛季第一周 - 第1关：阳光劫匪');
+          expect(entry.lines.map((line) => line.text), [
+            '（潘妮登场。）',
+            '你进入了备用关卡。关卡热更新可能未成功，或当前游戏版本较低。',
+            '请完成游戏更新或升级游戏后重试。',
+            '（潘妮离场。）',
+          ]);
+        }
+      }
+    },
+  );
 
   test(
     'Season 33 Klotski hint keeps its invocation and Dave stage cues',

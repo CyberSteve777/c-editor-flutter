@@ -6,6 +6,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:c_editor/screens/apk_export/apk_dex_apklib.dart';
 import 'package:c_editor/screens/export/export_engine_base.dart';
 
+/// Owned, valid loader DEX reused by the production fallback integration tests.
+Uint8List ownedLibraryLoaderFixture({
+  bool patched = false,
+  bool unknownSelectorBody = false,
+}) => _loaderFixture(
+  patched: patched,
+  unknownSelectorBody: unknownSelectorBody,
+).bytes;
+
 void main() {
   test('owned loader structure accepts relocated channel and SDK data', () {
     final hashes = <String>{};

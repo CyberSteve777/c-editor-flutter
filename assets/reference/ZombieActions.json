@@ -7803,9 +7803,9 @@
         "MovementCurveType": "ease_in_out",
         "MovementSpeed": 120,
         "ValidDroppingRegion": {
-          "mX": 7,
+          "mX": 0,
           "mY": 0,
-          "mWidth": 2,
+          "mWidth": 9,
           "mHeight": 5
         },
         "DroppingOffset": {
@@ -7833,9 +7833,9 @@
         "MovementCurveType": "ease_in_out",
         "MovementSpeed": 120,
         "ValidDroppingRegion": {
-          "mX": 7,
+          "mX": 0,
           "mY": 0,
-          "mWidth": 2,
+          "mWidth": 9,
           "mHeight": 5
         },
         "DroppingOffset": {
@@ -7863,9 +7863,9 @@
         "MovementCurveType": "ease_in_out",
         "MovementSpeed": 120,
         "ValidDroppingRegion": {
-          "mX": 7,
+          "mX": 0,
           "mY": 0,
-          "mWidth": 2,
+          "mWidth": 9,
           "mHeight": 5
         },
         "DroppingOffset": {
@@ -7893,9 +7893,9 @@
         "MovementCurveType": "ease_in_out",
         "MovementSpeed": 120,
         "ValidDroppingRegion": {
-          "mX": 7,
+          "mX": 0,
           "mY": 0,
-          "mWidth": 2,
+          "mWidth": 9,
           "mHeight": 5
         },
         "DroppingOffset": {
@@ -7916,7 +7916,8 @@
         "RepeatMax": 0,
         "ColumnEnd": "5",
         "ColumnStart": "4",
-        "Count": "3",
+        "MinSpawn": 3,
+        "MaxSpawn": 3,
         "ZombieNames": [
           "lostcity_lostpilot"
         ],
@@ -7942,7 +7943,8 @@
         "RepeatMax": 0,
         "ColumnEnd": "4",
         "ColumnStart": "2",
-        "Count": "5",
+        "MinSpawn": 5,
+        "MaxSpawn": 5,
         "ZombieNames": [
           "lostcity_lostpilot"
         ],
@@ -7968,7 +7970,8 @@
         "RepeatMax": 0,
         "ColumnEnd": "3",
         "ColumnStart": "2",
-        "Count": "6",
+        "MinSpawn": 6,
+        "MaxSpawn": 6,
         "ZombieNames": [
           "lostcity_lostpilot"
         ],

@@ -72,11 +72,12 @@ void main() {
   });
 
   for (final (season, title, invocation) in [
+    (33, '回忆之旅第33赛季第一周 - 第1关：阳光劫匪', 'MEMORY_FALLBACK_UPDATE_WARNING'),
     (33, '回忆之旅第33赛季第八周 - 第4关：汽车华容道', 'S34_060_KLOTSKI_HINT'),
     (34, '回忆之旅第34赛季第三周 - 第7关：地心引力', 'S35_N23_GRAVITY_INTRO'),
   ]) {
     testWidgets(
-      'Season $season card opens the weekly hint and preserves its ID',
+      'Season $season card opens the $invocation weekly hint and preserves its ID',
       (tester) async {
         final catalog = await NarrativeCatalog.load(const Locale('zh'));
         Object? selected;

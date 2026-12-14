@@ -460,6 +460,7 @@ class ExportEngineNative extends ExportEngine {
   String? _outputPath;
   String? _sourcePath;
   String? _fingerprint;
+  bool _bindingPatchApplied = false;
   final _installedGames = const InstalledGameApkNative();
   final _installedSources = <String, InstalledGameApkSource>{};
 
@@ -470,6 +471,8 @@ class ExportEngineNative extends ExportEngine {
       defaultTargetPlatform == TargetPlatform.android;
   @override
   String? get outputPath => _outputPath;
+  @override
+  bool get bindingPatchApplied => _bindingPatchApplied;
   @override
   String? get signingFingerprint => _fingerprint;
   @override
@@ -488,6 +491,7 @@ class ExportEngineNative extends ExportEngine {
 
   @override
   void cancelExport() {
+    _bindingPatchApplied = false;
     _cancelled = true;
     // Let the worker close its RAFs in finally. Killing an isolate bypasses
     // Dart finally blocks and can leave Windows file handles/locks stranded.
@@ -1030,6 +1034,7 @@ class ExportEngineNative extends ExportEngine {
     _checkAvailable();
     _busy = true;
     _outputPath = null;
+    _bindingPatchApplied = false;
     var location = archivePath;
     var operation = 'openLibrary';
     var stage = 'preparingExport';
@@ -1142,10 +1147,14 @@ class ExportEngineNative extends ExportEngine {
       await partial.rename(finalFile.path);
       _partialOutput = null;
       _outputPath = finalFile.path;
+      _bindingPatchApplied =
+          !_disposed && !_cancelled && report.bindingPatchApplied;
       onProgress(1, ExportPhase.finalizing);
     } on ExportCancelledException {
+      _bindingPatchApplied = false;
       rethrow;
     } catch (error) {
+      _bindingPatchApplied = false;
       // Report space available for a fresh attempt, after our partial is gone.
       await _cleanupTask();
       throw await _storageFailure(

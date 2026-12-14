@@ -262,11 +262,21 @@ class _CustomZombossMechActionEditorScreenState
               widget.catalog.actions.firstOrNull?.objclass ??
               '');
     final raw = _obj?.objData;
-    _data = raw is Map<String, dynamic>
-        ? Map<String, dynamic>.from(raw)
-        : raw is Map
-        ? Map<String, dynamic>.from(raw)
-        : {};
+    _data = raw is Map ? _cloneMap(Map<String, dynamic>.from(raw)) : {};
+    // Older parachute actions stored a fixed count. Saving them from the
+    // editor should write the two fields that the spawn handler reads.
+    if (_objclass == 'ZombieDropZombiesOnBoardActionDefinition' &&
+        !_data.containsKey('MinSpawn') &&
+        !_data.containsKey('MaxSpawn')) {
+      final legacyCount = _data['Count'] ?? _data['count'];
+      final count = int.tryParse(legacyCount?.toString().trim() ?? '');
+      if (count != null && count >= 0) {
+        _data.remove('Count');
+        _data.remove('count');
+        _data['MinSpawn'] = count;
+        _data['MaxSpawn'] = count;
+      }
+    }
     _baseActionAlias =
         ZombossMechActionUtils.inferBaseCatalogAction(
           catalog: widget.catalog,

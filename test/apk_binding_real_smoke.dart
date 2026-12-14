@@ -16,7 +16,6 @@ import 'package:c_editor/screens/apk_export/apk_native_binding_patch.dart';
 import 'package:c_editor/screens/apk_export/apk_native_io.dart';
 import 'package:c_editor/screens/apk_export/apk_signing.dart';
 import 'package:c_editor/screens/apk_export/apk_zip.dart';
-import 'package:c_editor/screens/export/export_engine_base.dart';
 import 'package:crypto/crypto.dart';
 
 void _check(bool condition, String message) {
@@ -144,15 +143,11 @@ Future<void> main(List<String> args) async {
         );
         final unknown = Uint8List.fromList(bytes)..last ^= 1;
         final unknownHash = sha256.convert(unknown).toString();
-        var rejected = false;
-        try {
-          patchApkNativeBindingLibrary(unknown, abi: abi);
-        } on ApkExportException catch (error) {
-          rejected = error.code == 'unsupportedApk';
-        }
+        final relocated = patchApkNativeBindingLibrary(unknown, abi: abi);
         _check(
-          rejected && sha256.convert(unknown).toString() == unknownHash,
-          'Unknown hash is rejected without input mutation',
+          relocated.profileName.startsWith('structural/') &&
+              sha256.convert(unknown).toString() == unknownHash,
+          'An unrelated file change preserves the proved target and input',
         );
         results.add({
           'apk': File(path).uri.pathSegments.last,
@@ -164,7 +159,7 @@ Future<void> main(List<String> args) async {
           'changedBytes': differences.length,
           'diffOffsets': differences,
           'repeatedPatchAccepted': true,
-          'unknownHashRejected': true,
+          'changedHashStructurallyVerified': true,
           'inputUnchanged': true,
         });
       }

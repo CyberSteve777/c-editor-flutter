@@ -105,6 +105,10 @@ abstract class ExportEngine {
   /// Name/path of the separately generated APK. The source is never replaced.
   String? get outputPath => null;
 
+  /// Whether the completed APK includes the verified native binding patch.
+  /// False results retain the game's original library-loading/update flow.
+  bool get bindingPatchApplied => true;
+
   /// Public fingerprint of the locally persisted test-signing certificate.
   String? get signingFingerprint => null;
 

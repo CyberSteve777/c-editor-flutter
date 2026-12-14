@@ -49,6 +49,7 @@ class ApkBuildReport {
     required this.certificateSha256,
     required this.replacedSlots,
     required this.bytes,
+    this.bindingPatchApplied = true,
   });
   final String packageName;
   final String versionName;
@@ -56,6 +57,7 @@ class ApkBuildReport {
   final String certificateSha256;
   final List<String> replacedSlots;
   final int bytes;
+  final bool bindingPatchApplied;
 
   Map<String, Object> toJson() => {
     'packageName': packageName,
@@ -64,6 +66,7 @@ class ApkBuildReport {
     'certificateSha256': certificateSha256,
     'replacedSlots': replacedSlots,
     'bytes': bytes,
+    'bindingPatchApplied': bindingPatchApplied,
   };
   factory ApkBuildReport.fromJson(Map<Object?, Object?> value) =>
       ApkBuildReport(
@@ -73,13 +76,15 @@ class ApkBuildReport {
         certificateSha256: value['certificateSha256'] as String,
         replacedSlots: (value['replacedSlots'] as List).cast<String>(),
         bytes: value['bytes'] as int,
+        bindingPatchApplied: value['bindingPatchApplied'] as bool? ?? true,
       );
 }
 
 const _dynamicLimit = 256 * 1024 * 1024;
 
 /// Only small synthetic ZIP/signing regressions inject this seam. All engines
-/// omit it, so real exports always verify and patch the selected game's code.
+/// omit it, so real exports always verify the selected game's code and apply
+/// the optional binding patch only when every native/loader target is proven.
 typedef ApkGameCodePatcherForTesting =
     Future<Map<String, Uint8List>> Function(
       ApkZipArchive archive,
@@ -160,10 +165,12 @@ Future<ApkBuildReport> buildLevelTestApk(
       'Missing lib/armeabi-v7a/libSrc.so and lib/arm64-v8a/libSrc.so',
     );
   }
-  final gameCode = await (gameCodePatcherForTesting ?? _patchSelectedGameCode)(
-    archive,
-    isCancelled,
-  );
+  final gameCode = gameCodePatcherForTesting == null
+      ? await _patchSelectedGameCode(archive, isCancelled)
+      : _GameCodePatch(
+          await gameCodePatcherForTesting(archive, isCancelled),
+          bindingPatchApplied: true,
+        );
   checkApkCancellation(isCancelled);
   progress(0.06, 'unpackingRsb');
   final dynamic = await _patchDynamic(archive, levels, (value, phase) {
@@ -179,7 +186,7 @@ Future<ApkBuildReport> buildLevelTestApk(
     ),
     dexName: payload.dex,
     ...supportedAbis,
-    ...gameCode,
+    ...gameCode.replacements,
   };
   final expected = {
     for (final entry in replacements.entries)
@@ -238,6 +245,7 @@ Future<ApkBuildReport> buildLevelTestApk(
     certificateSha256: identity.certificateSha256,
     replacedSlots: levels.keys.toList(growable: false),
     bytes: await output.length(),
+    bindingPatchApplied: gameCode.bindingPatchApplied,
   );
 }
 
@@ -321,34 +329,57 @@ Future<String> _verifyApplicationEntry(
   return applicationName;
 }
 
-Future<Map<String, Uint8List>> _patchSelectedGameCode(
+class _GameCodePatch {
+  const _GameCodePatch(this.replacements, {required this.bindingPatchApplied});
+
+  final Map<String, Uint8List> replacements;
+  final bool bindingPatchApplied;
+}
+
+Future<_GameCodePatch> _patchSelectedGameCode(
   ApkZipArchive archive,
   ApkCancellationCheck? isCancelled,
 ) async {
   final replacements = <String, Uint8List>{};
   final nativeName = RegExp(r'^lib/([^/]+)/libSrc\.so$');
-  String? version;
+  var nativeCount = 0;
+  var canApply = true;
+  String? knownVersion;
   for (final entry in archive.entries) {
     final match = nativeName.firstMatch(entry.name);
     if (match == null) continue;
     checkApkCancellation(isCancelled);
-    final result = patchApkNativeBindingLibrary(
-      await archive.readEntry(entry.name, maxBytes: _dynamicLimit),
-      abi: match[1]!,
-    );
-    if (version != null && version != result.version) {
-      throw const ApkExportException('unsupportedApk', 'Mixed native versions');
+    nativeCount++;
+    final bytes = await archive.readEntry(entry.name, maxBytes: _dynamicLimit);
+    try {
+      final result = patchApkNativeBindingLibrary(bytes, abi: match[1]!);
+      // Structural matches prove the patch target, not the game's version.
+      // Retain the mixed-version check when exact legacy profiles do know it.
+      if (result.version != 'structural') {
+        if (knownVersion != null && knownVersion != result.version) {
+          throw const ApkExportException(
+            'unsupportedApk',
+            'Mixed native versions',
+          );
+        }
+        knownVersion = result.version;
+      }
+      if (canApply) replacements[entry.name] = result.bytes;
+    } on ApkNativeBindingUnsupportedException {
+      // Keep validating every other ABI. An unrecognized target is optional;
+      // a corrupt ELF, wrong ABI, cancellation or I/O error is still fatal.
+      canApply = false;
+      replacements.clear();
     }
-    version = result.version;
-    replacements[entry.name] = result.bytes;
   }
-  if (version == null) {
+  if (nativeCount == 0) {
     throw const ApkExportException(
       'unsupportedApk',
       'Missing game native library',
     );
   }
   var loaderCount = 0;
+  var loaderAlreadyPinned = false;
   for (final entry in archive.entries) {
     if (!RegExp(r'^classes(\d*)\.dex$').hasMatch(entry.name)) continue;
     checkApkCancellation(isCancelled);
@@ -357,26 +388,36 @@ Future<Map<String, Uint8List>> _patchSelectedGameCode(
       maxBytes: 32 * 1024 * 1024,
     );
     final info = inspectApkLibraryLoaderDex(bytes);
+    loaderAlreadyPinned |= info.selectorAlreadyPinned || info.alreadyPatched;
     if (!info.hasTarget) continue;
     loaderCount += info.targetMethodCount;
     // Channel SDK changes may relocate the DEX without changing the verified
     // loader logic. Native build compatibility is checked independently above.
     if (!info.isSupported || loaderCount != 1) {
-      throw ApkExportException(
-        'unsupportedApk',
-        'Unsupported APK library loader: ${entry.name}',
-      );
+      canApply = false;
+      replacements.clear();
     }
-    replacements[entry.name] = patchApkLibraryLoaderDex(bytes);
+    if (canApply) {
+      replacements[entry.name] = patchApkLibraryLoaderDex(bytes);
+    }
   }
   if (loaderCount != 1) {
+    canApply = false;
+  }
+  if (!canApply && loaderAlreadyPinned) {
     throw const ApkExportException(
       'unsupportedApk',
-      'Missing APK library loader',
+      'Cannot preserve normal game updates: the selected APK already pins '
+          'libSrc.so, but its binding patch cannot be verified',
     );
   }
   checkApkCancellation(isCancelled);
-  return replacements;
+  // Native changes and APK-only loader selection are one optional operation.
+  // Never pin normal hot updates when any ABI or loader could not be patched.
+  return _GameCodePatch(
+    canApply ? replacements : const {},
+    bindingPatchApplied: canApply,
+  );
 }
 
 Future<Uint8List> _patchDynamic(

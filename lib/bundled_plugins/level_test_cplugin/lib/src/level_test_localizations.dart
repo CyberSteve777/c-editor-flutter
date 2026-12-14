@@ -133,8 +133,22 @@ class LevelTestLocalizations {
 
   String get exportSuccessTitle => _message('exportSuccessTitle');
 
-  String exportSuccessMessage(String file) =>
-      _message('exportSuccessMessage', {'file': file});
+  String exportSuccessMessage(String file, {bool bindingPatchApplied = true}) =>
+      _message('exportSuccessMessage', {
+        'file': file,
+        'bindingNotice': bindingPatchApplied
+            ? exportApkBindingAppliedNotice
+            : exportApkBindingNotAppliedNotice,
+      });
+
+  String get exportApkBindingAppliedNotice =>
+      _message('exportApkBindingAppliedNotice');
+
+  String get exportApkBindingNotAppliedNotice =>
+      _message('exportApkBindingNotAppliedNotice');
+
+  String get exportApkBindingNotAppliedWarning =>
+      _message('exportApkBindingNotAppliedWarning');
 
   String get exportCancelled => _message('exportCancelled');
 
@@ -371,6 +385,13 @@ class LevelTestLocalizations {
 
   String get exportApkStorageLocal => _message('exportApkStorageLocal');
 
-  String exportApkLocalSuccessMessage(String file) =>
-      _message('exportApkLocalSuccessMessage', {'file': file});
+  String exportApkLocalSuccessMessage(
+    String file, {
+    bool bindingPatchApplied = true,
+  }) => _message('exportApkLocalSuccessMessage', {
+    'file': file,
+    'bindingNotice': bindingPatchApplied
+        ? exportApkBindingAppliedNotice
+        : exportApkBindingNotAppliedNotice,
+  });
 }

@@ -95,8 +95,13 @@ class _FakeExportEngine extends ExportEngine {
 }
 
 class _SuccessExportEngine extends _FakeExportEngine {
-  _SuccessExportEngine({this.savedLocally = false});
+  _SuccessExportEngine({
+    this.savedLocally = false,
+    this.bindingPatchApplied = true,
+  });
   final bool savedLocally;
+  @override
+  final bool bindingPatchApplied;
   final backupPending = Completer<void>();
   int backups = 0;
   int restores = 0;
@@ -296,6 +301,7 @@ void main() {
     WidgetTester tester,
     _SuccessExportEngine engine, {
     ApkInstallService? installer,
+    Locale locale = const Locale('en'),
   }) async {
     await tester.pumpWidget(const SizedBox.shrink());
     addTearDown(AppMessage.hide);
@@ -306,7 +312,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       MaterialApp(
-        locale: const Locale('en'),
+        locale: locale,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
@@ -415,9 +421,57 @@ void main() {
     );
     expect(find.byKey(const ValueKey('exportSaveApkButton')), findsNothing);
     expect(find.byKey(const ValueKey('exportWebDownloadNotice')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('exportBindingPatchWarning')),
+      findsNothing,
+    );
     expect(engine.saves, 0);
     expect(tester.takeException(), isNull);
   });
+
+  for (final language in ['en', 'zh', 'ru']) {
+    for (final savedLocally in [false, true]) {
+      testWidgets(
+        '$language ${savedLocally ? 'local' : 'workspace'} success reports an unapplied binding patch without claiming a bypass',
+        (tester) async {
+          final engine = _SuccessExportEngine(
+            savedLocally: savedLocally,
+            bindingPatchApplied: false,
+          );
+          await pumpSuccess(tester, engine, locale: Locale(language));
+          final text = levelTestL10n(language);
+          expect(find.text(text.exportSuccessTitle), findsOneWidget);
+          expect(
+            find.byKey(const ValueKey('exportBindingPatchWarning')),
+            findsOneWidget,
+          );
+          expect(
+            find.text(text.exportApkBindingNotAppliedWarning),
+            findsOneWidget,
+          );
+          expect(
+            find.text(
+              savedLocally
+                  ? text.exportApkLocalSuccessMessage(
+                      engine.outputPath,
+                      bindingPatchApplied: false,
+                    )
+                  : text.exportSuccessMessage(
+                      engine.outputPath,
+                      bindingPatchApplied: false,
+                    ),
+            ),
+            findsOneWidget,
+          );
+          expect(
+            find.textContaining(text.exportApkBindingAppliedNotice),
+            findsNothing,
+          );
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
 
   testWidgets(
     'success installs the workspace APK directly and keeps backup and exit busy-safe',
@@ -429,6 +483,14 @@ void main() {
       final appL10n = lookupAppLocalizations(const Locale('en'));
       await pumpSuccess(tester, engine, installer: installer);
       expect(find.text(l10n.exportSuccessTitle), findsOneWidget);
+      expect(
+        find.text(l10n.exportSuccessMessage(engine.outputPath)),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('exportBindingPatchWarning')),
+        findsNothing,
+      );
       expect(find.text(l10n.exportApkInstallResult), findsOneWidget);
       expect(find.text(l10n.exportExitScreen), findsOneWidget);
       expect(find.byKey(const ValueKey('exportSaveApkButton')), findsNothing);

@@ -19505,7 +19505,7 @@
                     {
                         "name": "ColumnStart",
                         "type": "string",
-                        "default": "1"
+                        "default": "4"
                     },
                     {
                         "name": "EffectTypeToShow",
@@ -19519,13 +19519,13 @@
                     },
                     {
                         "name": "MaxSpawn",
-                        "type": "string",
-                        "default": "2"
+                        "type": "int",
+                        "default": 3
                     },
                     {
                         "name": "MinSpawn",
-                        "type": "string",
-                        "default": "1"
+                        "type": "int",
+                        "default": 3
                     },
                     {
                         "name": "RampDownAnimation",
@@ -19550,17 +19550,17 @@
                     {
                         "name": "TimeBeforeSpawn",
                         "type": "float",
-                        "default": 1.5
+                        "default": 3.5
                     },
                     {
                         "name": "Weight",
                         "type": "int",
-                        "default": 10
+                        "default": 12
                     },
                     {
                         "name": "ZombieFallTime",
                         "type": "float",
-                        "default": 0.5
+                        "default": 1.5
                     },
                     {
                         "name": "ZombieNames",
@@ -19573,11 +19573,74 @@
                         "name": "ZombieWeights",
                         "type": "List<int>",
                         "default": [
-                            100
+                            12
                         ]
                     }
                 ],
                 "implementations": {
+                    "ZombossParachuteSpawnTier1": {
+                        "Weight": 12,
+                        "RepeatMin": 0,
+                        "RepeatMax": 0,
+                        "ColumnEnd": "5",
+                        "ColumnStart": "4",
+                        "MinSpawn": 3,
+                        "MaxSpawn": 3,
+                        "ZombieNames": [
+                            "lostcity_lostpilot"
+                        ],
+                        "ZombieWeights": [
+                            12
+                        ],
+                        "TimeBeforeSpawn": 3.5,
+                        "ZombieFallTime": 1.5,
+                        "RampUpAnimation": "air_strike",
+                        "LoopingAnimation": "air_strike_loop",
+                        "RampDownAnimation": "air_strike_end",
+                        "EffectTypeToShow": "effectobject_planeshadow"
+                    },
+                    "ZombossParachuteSpawnTier2": {
+                        "Weight": 12,
+                        "RepeatMin": 0,
+                        "RepeatMax": 0,
+                        "ColumnEnd": "4",
+                        "ColumnStart": "2",
+                        "MinSpawn": 5,
+                        "MaxSpawn": 5,
+                        "ZombieNames": [
+                            "lostcity_lostpilot"
+                        ],
+                        "ZombieWeights": [
+                            12
+                        ],
+                        "TimeBeforeSpawn": 3.5,
+                        "ZombieFallTime": 1.5,
+                        "RampUpAnimation": "air_strike",
+                        "LoopingAnimation": "air_strike_loop",
+                        "RampDownAnimation": "air_strike_end",
+                        "EffectTypeToShow": "effectobject_planeshadow"
+                    },
+                    "ZombossParachuteSpawnTier3": {
+                        "Weight": 14,
+                        "RepeatMin": 0,
+                        "RepeatMax": 0,
+                        "ColumnEnd": "3",
+                        "ColumnStart": "2",
+                        "MinSpawn": 6,
+                        "MaxSpawn": 6,
+                        "ZombieNames": [
+                            "lostcity_lostpilot"
+                        ],
+                        "ZombieWeights": [
+                            14
+                        ],
+                        "TimeBeforeSpawn": 3.5,
+                        "ZombieFallTime": 1.5,
+                        "RampUpAnimation": "air_strike",
+                        "LoopingAnimation": "air_strike_loop",
+                        "RampDownAnimation": "air_strike_end",
+                        "EffectTypeToShow": "effectobject_planeshadow"
+                    },
                     "ZombossRiftParachuteSpawnTier1": {
                         "Weight": 10,
                         "RepeatMin": 0,
@@ -19731,7 +19794,7 @@
                             {
                                 "name": "mX",
                                 "type": "int",
-                                "default": 7
+                                "default": 0
                             },
                             {
                                 "name": "mY",
@@ -19741,7 +19804,7 @@
                             {
                                 "name": "mWidth",
                                 "type": "int",
-                                "default": 2
+                                "default": 9
                             },
                             {
                                 "name": "mHeight",
@@ -19750,9 +19813,9 @@
                             }
                         ],
                         "default": {
-                            "mX": 7,
+                            "mX": 0,
                             "mY": 0,
-                            "mWidth": 2,
+                            "mWidth": 9,
                             "mHeight": 5
                         }
                     },
@@ -19776,9 +19839,9 @@
                         "MovementCurveType": "ease_in_out",
                         "MovementSpeed": 120,
                         "ValidDroppingRegion": {
-                            "mX": 7,
+                            "mX": 0,
                             "mY": 0,
-                            "mWidth": 2,
+                            "mWidth": 9,
                             "mHeight": 5
                         },
                         "DroppingOffset": {
@@ -19800,9 +19863,9 @@
                         "MovementCurveType": "ease_in_out",
                         "MovementSpeed": 120,
                         "ValidDroppingRegion": {
-                            "mX": 7,
+                            "mX": 0,
                             "mY": 0,
-                            "mWidth": 2,
+                            "mWidth": 9,
                             "mHeight": 5
                         },
                         "DroppingOffset": {
@@ -19824,9 +19887,9 @@
                         "MovementCurveType": "ease_in_out",
                         "MovementSpeed": 120,
                         "ValidDroppingRegion": {
-                            "mX": 7,
+                            "mX": 0,
                             "mY": 0,
-                            "mWidth": 2,
+                            "mWidth": 9,
                             "mHeight": 5
                         },
                         "DroppingOffset": {
@@ -19848,9 +19911,9 @@
                         "MovementCurveType": "ease_in_out",
                         "MovementSpeed": 120,
                         "ValidDroppingRegion": {
-                            "mX": 7,
+                            "mX": 0,
                             "mY": 0,
-                            "mWidth": 2,
+                            "mWidth": 9,
                             "mHeight": 5
                         },
                         "DroppingOffset": {
@@ -19865,12 +19928,12 @@
                         "RepeatMax": 0,
                         "ProjectileTypeToSpawn": "RTID(LostCitySandbagProjectile@ProjectileTypes)",
                         "ProjectileOffset": {
-                            "x": 20.0,
-                            "y": 0.0,
-                            "z": 100.0
+                            "x": 20,
+                            "y": 0,
+                            "z": 100
                         },
                         "MovementCurveType": "ease_in_out",
-                        "MovementSpeed": 120.0,
+                        "MovementSpeed": 120,
                         "ValidDroppingRegion": {
                             "mX": 8,
                             "mY": 0,
@@ -19878,9 +19941,9 @@
                             "mHeight": 5
                         },
                         "DroppingOffset": {
-                            "x": -20.0,
-                            "y": 0.0,
-                            "z": 0.0
+                            "x": -20,
+                            "y": 0,
+                            "z": 0
                         }
                     },
                     "ZombossRiftLostCityTriggerTrapTier2": {
@@ -19889,12 +19952,12 @@
                         "RepeatMax": 1,
                         "ProjectileTypeToSpawn": "RTID(LostCitySandbagProjectile@ProjectileTypes)",
                         "ProjectileOffset": {
-                            "x": 20.0,
-                            "y": 0.0,
-                            "z": 100.0
+                            "x": 20,
+                            "y": 0,
+                            "z": 100
                         },
                         "MovementCurveType": "ease_in_out",
-                        "MovementSpeed": 120.0,
+                        "MovementSpeed": 120,
                         "ValidDroppingRegion": {
                             "mX": 8,
                             "mY": 0,
@@ -19902,9 +19965,9 @@
                             "mHeight": 5
                         },
                         "DroppingOffset": {
-                            "x": -20.0,
-                            "y": 0.0,
-                            "z": 0.0
+                            "x": -20,
+                            "y": 0,
+                            "z": 0
                         }
                     },
                     "ZombossRiftLostCityTriggerTrapTier3": {
@@ -19913,12 +19976,12 @@
                         "RepeatMax": 1,
                         "ProjectileTypeToSpawn": "RTID(LostCitySandbagProjectile@ProjectileTypes)",
                         "ProjectileOffset": {
-                            "x": 20.0,
-                            "y": 0.0,
-                            "z": 100.0
+                            "x": 20,
+                            "y": 0,
+                            "z": 100
                         },
                         "MovementCurveType": "ease_in_out",
-                        "MovementSpeed": 120.0,
+                        "MovementSpeed": 120,
                         "ValidDroppingRegion": {
                             "mX": 8,
                             "mY": 0,
@@ -19926,9 +19989,9 @@
                             "mHeight": 5
                         },
                         "DroppingOffset": {
-                            "x": -20.0,
-                            "y": 0.0,
-                            "z": 0.0
+                            "x": -20,
+                            "y": 0,
+                            "z": 0
                         }
                     }
                 },
