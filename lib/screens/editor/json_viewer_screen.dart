@@ -1,9 +1,8 @@
 import 'dart:convert';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:re_editor/re_editor.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:c_editor/data/repository/level_repository.dart';
 import 'package:c_editor/data/interface_menu_config.dart';
@@ -12,11 +11,13 @@ import 'package:c_editor/data/unused_level_object_utils.dart';
 import 'package:c_editor/l10n/app_localizations.dart';
 import 'package:c_editor/escape_override.dart';
 import 'package:c_editor/services/app_update_work_state.dart';
+import 'package:c_editor/utils/json_syntax_highlight.dart';
 import 'package:c_editor/utils/json_viewer_search.dart';
 import 'package:c_editor/widgets/app_message.dart';
 import 'package:c_editor/widgets/autosave.dart';
 import 'package:c_editor/widgets/editor_components.dart'
     show EditorPopupMenuTile;
+import 'package:c_editor/widgets/json_code_document_view.dart';
 import 'package:c_editor/widgets/json_viewer_search_bar.dart';
 
 const _fontSizeKey = 'json_viewer_font_size';
@@ -27,6 +28,30 @@ const _maxSearchHistory = 10;
 /// Indent for on-screen JSON (view, edit, copy). Files still save with `\t`.
 const _jsonIndent = '    ';
 final _jsonEncoder = const JsonEncoder.withIndent(_jsonIndent);
+
+/// Line metrics for structured object cards (raw/edit use [JsonCodeDocumentView]).
+const _codeLineHeightFactor = 1.5;
+const _codeFontFamily = 'monospace';
+const _textHeightBehavior = TextHeightBehavior(
+  applyHeightToFirstAscent: false,
+  applyHeightToLastDescent: false,
+);
+
+TextStyle _codeTextStyle({required double fontSize, Color? color}) => TextStyle(
+  fontFamily: _codeFontFamily,
+  fontSize: fontSize,
+  height: _codeLineHeightFactor,
+  color: color,
+  leadingDistribution: TextLeadingDistribution.even,
+);
+
+StrutStyle _codeStrutStyle(double fontSize) => StrutStyle(
+  fontFamily: _codeFontFamily,
+  fontSize: fontSize,
+  height: _codeLineHeightFactor,
+  forceStrutHeight: true,
+  leadingDistribution: TextLeadingDistribution.even,
+);
 
 class _EscapeIntent extends Intent {
   const _EscapeIntent();
@@ -45,70 +70,6 @@ TextStyle _matchStyle(
   backgroundColor: active ? colors.primary : colors.primaryContainer,
   color: active ? colors.onPrimary : colors.onPrimaryContainer,
 );
-
-class _JsonEditController extends TextEditingController {
-  List<JsonViewerTextMatch> _searchMatches = const [];
-  int _activeMatchIndex = 0;
-  String? _matchedText;
-
-  void showSearchMatches(
-    List<JsonViewerTextMatch> matches,
-    int activeMatchIndex,
-  ) {
-    _searchMatches = List.unmodifiable(matches);
-    _activeMatchIndex = activeMatchIndex;
-    _matchedText = text;
-    notifyListeners();
-  }
-
-  void clearSearchMatches() {
-    if (_searchMatches.isEmpty) return;
-    _searchMatches = const [];
-    _activeMatchIndex = 0;
-    _matchedText = null;
-    notifyListeners();
-  }
-
-  @override
-  TextSpan buildTextSpan({
-    required BuildContext context,
-    TextStyle? style,
-    required bool withComposing,
-  }) {
-    if (_searchMatches.isEmpty ||
-        _matchedText != text ||
-        (withComposing &&
-            value.composing.isValid &&
-            !value.composing.isCollapsed)) {
-      return super.buildTextSpan(
-        context: context,
-        style: style,
-        withComposing: withComposing,
-      );
-    }
-
-    final baseStyle = style ?? const TextStyle();
-    final colors = Theme.of(context).colorScheme;
-    final activeMatch =
-        _activeMatchIndex >= 0 && _activeMatchIndex < _searchMatches.length
-        ? _searchMatches[_activeMatchIndex]
-        : null;
-    return TextSpan(
-      style: baseStyle,
-      children: buildHighlightedTextSpans(
-        text: text,
-        segmentStartInLine: 0,
-        segmentEndInLine: text.length,
-        baseStyle: baseStyle,
-        highlightStyle: _matchStyle(baseStyle, colors),
-        activeHighlightStyle: _matchStyle(baseStyle, colors, active: true),
-        lineMatches: _searchMatches,
-        activeMatch: activeMatch,
-        lineStartOffset: 0,
-      ),
-    );
-  }
-}
 
 /// JSON code viewer. Ported from Z-Editor-master JsonCodeViewerScreen.kt
 /// Includes font size slider, edit/save, and scrollbar.
@@ -139,12 +100,14 @@ class JsonViewerScreen extends StatefulWidget {
 
 class _JsonViewerScreenState extends State<JsonViewerScreen> {
   double _fontSize = _cachedFontSize ?? 12;
-  final _verticalController = ScrollController();
+  final _objectScrollController = ScrollController();
+  final _codeScrollController = CodeScrollController();
+  late final CodeLineEditingController _codeController;
+  late final CodeFindController _findController;
   bool _isEditing = false;
   String _editInitialText = '';
   bool _confirmingCancelEdit = false;
   bool _savingEdit = false;
-  final _editController = _JsonEditController();
   final _searchController = TextEditingController();
   final _replaceController = TextEditingController();
   String? _syntaxError;
@@ -164,21 +127,19 @@ class _JsonViewerScreenState extends State<JsonViewerScreen> {
   final Map<int, List<JsonViewerTextMatch>> _objectMatches = {};
   double? _pinchBaseFontSize;
 
-  // Cache for gutter rows derived from the rendered document layout.
-  double _lastWidth = 0;
-  double _lastFontSize = 0;
-  int? _lastContentSignature;
-  _GutterLayout? _cachedGutterLayout;
-  int? _selectionPointer;
-  double? _selectionPointerScrollOffset;
-
   @override
   void initState() {
     super.initState();
+    _codeController = CodeLineEditingController.fromText(
+      _rawPrettyText(),
+      const CodeLineOptions(indentSize: 4),
+    );
+    _findController = CodeFindController(_codeController)
+      ..addListener(_onCodeFindChanged);
     AppUpdateWorkTracker.instance.register(
       this,
       () => AppUpdateWorkState(
-        hasUnsavedJson: _isEditing && _editController.text != _editInitialText,
+        hasUnsavedJson: _isEditing && _codeController.text != _editInitialText,
       ),
     );
     _loadFontSize();
@@ -281,20 +242,16 @@ class _JsonViewerScreenState extends State<JsonViewerScreen> {
 
   String _rawPrettyText() => _jsonEncoder.convert(widget.levelFile.toJson());
 
-  void _invalidateRenderedJson() {
-    _cachedGutterLayout = null;
-    _lastWidth = 0;
-    _lastFontSize = 0;
-    _lastContentSignature = null;
-    _jsonStringCache.clear();
+  /// Reloads the code editor from the level (after save, discard, or when the
+  /// level changed from structured mode).
+  void _refreshCodeText() {
+    final pretty = _rawPrettyText();
+    if (_codeController.text != pretty) _codeController.text = pretty;
   }
 
-  double _jsonContentWidth({
-    required double rowWidth,
-    required double gutterW,
-    required double gutterTextGap,
-  }) {
-    return (rowWidth - gutterW - gutterTextGap).clamp(32.0, double.maxFinite);
+  void _invalidateRenderedJson() {
+    _jsonStringCache.clear();
+    _refreshCodeText();
   }
 
   Future<void> _copyTextToClipboard(
@@ -322,7 +279,71 @@ class _JsonViewerScreenState extends State<JsonViewerScreen> {
     );
   }
 
+  /// Raw reading and edit modes search through [CodeFindController]; the
+  /// structured object list keeps its own match list.
+  bool get _usesCodeFind => _isEditing || _viewMode == _JsonViewMode.rawText;
+
+  int get _searchMatchCount => _usesCodeFind
+      ? (_findController.value?.result?.matches.length ?? 0)
+      : _matches.length;
+
+  int get _searchMatchIndex => _usesCodeFind
+      ? (_findController.value?.result?.index ?? 0)
+      : _currentMatchIndex;
+
+  void _onCodeFindChanged() {
+    if (mounted) setState(() {});
+  }
+
+  void _closeCodeFind() {
+    if (_findController.value == null) return;
+    // Closing hands focus to the editor; keep it in the search field.
+    final focused = FocusManager.instance.primaryFocus;
+    _findController.close();
+    focused?.requestFocus();
+  }
+
+  void _syncCodeFind() {
+    final query = _searchController.text;
+    final regexInvalid =
+        query.isNotEmpty &&
+        _useRegex &&
+        buildJsonViewerSearchPattern(query, _searchOptions) == null;
+    setState(() {
+      _matches = const [];
+      _matchObjectIndices.clear();
+      _objectMatches.clear();
+      _currentMatchIndex = 0;
+      _regexError = regexInvalid;
+    });
+    if (query.isEmpty || regexInvalid) {
+      _closeCodeFind();
+      return;
+    }
+
+    final find = _findController;
+    if (find.value == null) find.findMode();
+    // Whole words has no find-controller option, so it becomes a regex.
+    final regex = _useRegex || _wholeWords;
+    if (find.value!.option.caseSensitive != _matchCase) {
+      find.toggleCaseSensitive();
+    }
+    if (find.value!.option.regex != regex) find.toggleRegex();
+    final pattern = _wholeWords && !_useRegex
+        ? '\\b${RegExp.escape(query)}\\b'
+        : query;
+    if (find.findInputController.text != pattern) {
+      find.findInputController.text = pattern;
+    }
+  }
+
   void _runSearch({bool reveal = true, int matchIndex = 0}) {
+    if (_usesCodeFind) {
+      _syncCodeFind();
+      return;
+    }
+    _closeCodeFind();
+
     final query = _searchController.text;
     if (query.isEmpty) {
       setState(() {
@@ -332,7 +353,6 @@ class _JsonViewerScreenState extends State<JsonViewerScreen> {
         _currentMatchIndex = 0;
         _regexError = false;
       });
-      _editController.clearSearchMatches();
       return;
     }
 
@@ -345,30 +365,21 @@ class _JsonViewerScreenState extends State<JsonViewerScreen> {
         _currentMatchIndex = 0;
         _regexError = true;
       });
-      _editController.clearSearchMatches();
       return;
     }
 
     final matches = <JsonViewerTextMatch>[];
     final objectIndices = <int?>[];
     _objectMatches.clear();
-    if (_isEditing) {
-      matches.addAll(findJsonViewerMatches(_editController.text, query, opts));
-      objectIndices.addAll(List.filled(matches.length, null));
-    } else if (_viewMode == _JsonViewMode.structured) {
-      final objects = widget.levelFile.objects;
-      for (var i = 0; i < objects.length; i++) {
-        final json = _jsonEncoder.convert(objects[i].objData);
-        final objectMatches = findJsonViewerMatches(json, query, opts);
-        if (objectMatches.isNotEmpty) {
-          _objectMatches[i] = objectMatches;
-          matches.addAll(objectMatches);
-          objectIndices.addAll(List.filled(objectMatches.length, i));
-        }
+    final objects = widget.levelFile.objects;
+    for (var i = 0; i < objects.length; i++) {
+      final json = _jsonEncoder.convert(objects[i].objData);
+      final objectMatches = findJsonViewerMatches(json, query, opts);
+      if (objectMatches.isNotEmpty) {
+        _objectMatches[i] = objectMatches;
+        matches.addAll(objectMatches);
+        objectIndices.addAll(List.filled(objectMatches.length, i));
       }
-    } else {
-      matches.addAll(findJsonViewerMatches(_rawPrettyText(), query, opts));
-      objectIndices.addAll(List.filled(matches.length, null));
     }
 
     final activeIndex = matches.isEmpty
@@ -382,252 +393,69 @@ class _JsonViewerScreenState extends State<JsonViewerScreen> {
       _currentMatchIndex = activeIndex;
       _regexError = false;
     });
-    if (!_isEditing || matches.isEmpty) {
-      _editController.clearSearchMatches();
-    }
     if (matches.isEmpty) return;
-    if (reveal) {
-      _goToMatch(activeIndex);
-    } else if (_isEditing) {
-      _editController.showSearchMatches(matches, activeIndex);
-    }
+    if (reveal) _goToMatch(activeIndex);
   }
 
   void _goToMatch(int index) {
     if (_matches.isEmpty) return;
     final safeIndex = index.clamp(0, _matches.length - 1);
     setState(() => _currentMatchIndex = safeIndex);
-    final match = _matches[safeIndex];
-
-    if (_isEditing) {
-      _editController.showSearchMatches(_matches, safeIndex);
-      _revealTextMatch(match, editing: true);
-      return;
+    final objectIndex = _matchObjectIndices[safeIndex];
+    if (objectIndex != null) {
+      setState(() => _expandedStates[objectIndex] = true);
+      _scrollToLine(objectIndex);
     }
-
-    if (_viewMode == _JsonViewMode.structured) {
-      final objectIndex = _matchObjectIndices[safeIndex];
-      if (objectIndex != null) {
-        setState(() => _expandedStates[objectIndex] = true);
-        _scrollToLine(objectIndex);
-      }
-      return;
-    }
-
-    _revealTextMatch(match, editing: false);
-  }
-
-  final _readTextKey = GlobalKey();
-  final _editTextKey = GlobalKey();
-
-  T? _findRenderDescendant<T extends RenderObject>(RenderObject? object) {
-    if (object is T) return object;
-    T? result;
-    object?.visitChildren((child) {
-      result ??= _findRenderDescendant<T>(child);
-    });
-    return result;
-  }
-
-  void _revealTextMatch(JsonViewerTextMatch match, {required bool editing}) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted ||
-          !_verticalController.hasClients ||
-          _isEditing != editing ||
-          _matches.isEmpty ||
-          !identical(_matches[_currentMatchIndex], match)) {
-        return;
-      }
-      final selection = TextSelection(
-        baseOffset: match.start,
-        extentOffset: match.end,
-      );
-      final RenderObject renderText;
-      final Rect matchRect;
-      if (editing) {
-        final editable = _findRenderDescendant<RenderEditable>(
-          _editTextKey.currentContext?.findRenderObject(),
-        );
-        if (editable == null) return;
-        renderText = editable;
-        final boxes = editable.getBoxesForSelection(selection);
-        matchRect = boxes.isEmpty
-            ? editable.getLocalRectForCaret(selection.base)
-            : boxes.first.toRect();
-      } else {
-        final paragraph = _findRenderDescendant<RenderParagraph>(
-          _readTextKey.currentContext?.findRenderObject(),
-        );
-        if (paragraph == null) return;
-        final boxes = paragraph.getBoxesForSelection(selection);
-        if (boxes.isEmpty) return;
-        renderText = paragraph;
-        matchRect = boxes.first.toRect();
-      }
-      final position = _verticalController.position;
-      final viewport = RenderAbstractViewport.of(renderText);
-      double offsetAt(double alignment) => viewport
-          .getOffsetToReveal(renderText, alignment, rect: matchRect)
-          .offset;
-      if (editing &&
-          position.pixels >= offsetAt(1) &&
-          position.pixels <= offsetAt(0)) {
-        return;
-      }
-      final target = offsetAt(
-        0.5,
-      ).clamp(position.minScrollExtent, position.maxScrollExtent);
-      _verticalController.animateTo(
-        target.toDouble(),
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-      );
-    });
   }
 
   void _scrollToLine(int lineIndex) {
-    if (!_verticalController.hasClients) return;
-    final lineHeight = _fontSize * 1.3;
+    if (!_objectScrollController.hasClients) return;
+    final lineHeight = _fontSize * _codeLineHeightFactor;
     final target = (lineIndex * lineHeight).clamp(
       0.0,
-      _verticalController.position.maxScrollExtent,
+      _objectScrollController.position.maxScrollExtent,
     );
-    _verticalController.animateTo(
+    _objectScrollController.animateTo(
       target,
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeOut,
     );
   }
 
-  double? _currentScrollOffset() {
-    if (!_verticalController.hasClients) return null;
-    return _verticalController.offset;
-  }
-
-  void _restoreScrollOffsetAfterFrame(
-    double offset, {
-    bool repeatNextFrame = false,
-  }) {
-    void restore() {
-      if (!mounted || !_verticalController.hasClients) return;
-      final position = _verticalController.position;
-      final target = offset
-          .clamp(position.minScrollExtent, position.maxScrollExtent)
-          .toDouble();
-      if ((position.pixels - target).abs() > 0.5) {
-        position.jumpTo(target);
-      }
-    }
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      restore();
-      if (repeatNextFrame) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => restore());
-      }
-    });
-  }
-
-  void _handleReadViewPointerDown(PointerDownEvent event) {
-    if ((event.buttons & (kPrimaryButton | kSecondaryButton)) == 0) return;
-    final offset = _currentScrollOffset();
-    if (offset == null) return;
-    _selectionPointer = event.pointer;
-    _selectionPointerScrollOffset = offset;
-  }
-
-  void _finishReadViewSelectionPointer(PointerEvent event) {
-    if (_selectionPointer != event.pointer) return;
-    final offset = _selectionPointerScrollOffset;
-    _selectionPointer = null;
-    _selectionPointerScrollOffset = null;
-    if (offset != null) {
-      _restoreScrollOffsetAfterFrame(offset, repeatNextFrame: true);
-    }
-  }
-
-  Widget _buildReadSelectionContextMenu(
-    BuildContext context,
-    SelectableRegionState regionState,
-  ) {
-    final items = regionState.contextMenuButtonItems
-        .map((item) {
-          if (item.type != ContextMenuButtonType.selectAll ||
-              item.onPressed == null) {
-            return item;
-          }
-          return item.copyWith(
-            onPressed: () {
-              final offset = _currentScrollOffset();
-              item.onPressed!();
-              if (offset != null) {
-                _restoreScrollOffsetAfterFrame(offset, repeatNextFrame: true);
-              }
-            },
-          );
-        })
-        .toList(growable: false);
-    if (items.isEmpty) return const SizedBox.shrink();
-    return AdaptiveTextSelectionToolbar.buttonItems(
-      anchors: regionState.contextMenuAnchors,
-      buttonItems: items,
-    );
-  }
-
   void _onPreviousMatch() {
+    if (_usesCodeFind) {
+      _findController.previousMatch();
+      return;
+    }
     if (_matches.isEmpty) return;
     final next = (_currentMatchIndex - 1 + _matches.length) % _matches.length;
     _goToMatch(next);
   }
 
   void _onNextMatch() {
+    if (_usesCodeFind) {
+      _findController.nextMatch();
+      return;
+    }
     if (_matches.isEmpty) return;
     final next = (_currentMatchIndex + 1) % _matches.length;
     _goToMatch(next);
   }
 
   void _replaceCurrentMatch() {
-    if (_savingEdit || !_isEditing || _matches.isEmpty) return;
-    final match = _matches[_currentMatchIndex];
+    if (_savingEdit || !_isEditing || _searchMatchCount == 0) return;
     final replacement = _replaceController.text;
-    final next = replaceJsonViewerMatch(
-      _editController.text,
-      match,
-      replacement,
-    );
-    _applyReplacementText(
-      next,
-      preferredCaretOffset: match.start + replacement.length,
-    );
+    _findController.replaceInputController.text = replacement;
+    _findController.replaceMatch();
     _pushHistory(_replaceHistoryKey, replacement, _replaceHistory);
-    _runSearch(matchIndex: _currentMatchIndex);
   }
 
   void _replaceAllMatches() {
-    if (_savingEdit || !_isEditing || _searchController.text.isEmpty) return;
+    if (_savingEdit || !_isEditing || _searchMatchCount == 0) return;
     final replacement = _replaceController.text;
-    final next = replaceAllJsonViewerMatches(
-      _editController.text,
-      _searchController.text,
-      replacement,
-      _searchOptions,
-    );
-    final previousSelection = _editController.selection;
-    _applyReplacementText(
-      next,
-      preferredCaretOffset: previousSelection.isValid
-          ? previousSelection.extentOffset
-          : 0,
-    );
+    _findController.replaceInputController.text = replacement;
+    _findController.replaceAllMatches();
     _pushHistory(_replaceHistoryKey, replacement, _replaceHistory);
-    _runSearch(reveal: false, matchIndex: _currentMatchIndex);
-  }
-
-  void _applyReplacementText(String text, {required int preferredCaretOffset}) {
-    final caretOffset = preferredCaretOffset.clamp(0, text.length);
-    _editController.value = TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: caretOffset),
-    );
   }
 
   void _onSearchChanged(String value) {
@@ -682,31 +510,31 @@ class _JsonViewerScreenState extends State<JsonViewerScreen> {
   void dispose() {
     AppUpdateWorkTracker.instance.unregister(this);
     _popEscapeHandler();
-    _verticalController.dispose();
-    _editController.dispose();
+    _findController
+      ..removeListener(_onCodeFindChanged)
+      ..dispose();
+    _codeController.dispose();
+    _codeScrollController.dispose();
+    _objectScrollController.dispose();
     _searchController.dispose();
     _replaceController.dispose();
     super.dispose();
   }
 
   void _startEdit() {
-    final previousScrollOffset = _currentScrollOffset();
-    _editController.text = _rawPrettyText();
-    _editInitialText = _editController.text;
+    _refreshCodeText();
+    _editInitialText = _codeController.text;
     setState(() {
       _isEditing = true;
       _syntaxError = null;
     });
     _runSearch(reveal: false, matchIndex: _currentMatchIndex);
-    if (previousScrollOffset != null) {
-      _restoreScrollOffsetAfterFrame(previousScrollOffset);
-    }
     _pushEscapeHandler();
   }
 
   Future<void> _cancelEdit() async {
     if (_confirmingCancelEdit || _savingEdit) return;
-    if (_editController.text != _editInitialText) {
+    if (_codeController.text != _editInitialText) {
       if (autosaveEnabled(context, AutosaveTarget.level)) {
         await _saveEdit();
         // Invalid JSON or a failed write leaves edit mode and its text intact.
@@ -747,6 +575,8 @@ class _JsonViewerScreenState extends State<JsonViewerScreen> {
       _isEditing = false;
       _syntaxError = null;
     });
+    // Discarded edits must not linger in the read-only view.
+    _refreshCodeText();
     _runSearch(reveal: false, matchIndex: _currentMatchIndex);
   }
 
@@ -764,14 +594,12 @@ class _JsonViewerScreenState extends State<JsonViewerScreen> {
     final l10n = AppLocalizations.of(context);
     dynamic json;
     try {
-      json = jsonDecode(_editController.text);
+      json = jsonDecode(_codeController.text);
     } on FormatException catch (error) {
       final offset = error.offset;
       if (offset != null) {
-        final preceding = _editController.text.substring(
-          0,
-          offset.clamp(0, _editController.text.length),
-        );
+        final text = _codeController.text;
+        final preceding = text.substring(0, offset.clamp(0, text.length));
         final line = 1 + '\n'.allMatches(preceding).length;
         final column = preceding.length - preceding.lastIndexOf('\n');
         _showEditError(
@@ -818,8 +646,8 @@ class _JsonViewerScreenState extends State<JsonViewerScreen> {
         setState(() {
           _isEditing = false;
           _syntaxError = null;
-          _invalidateRenderedJson();
         });
+        _invalidateRenderedJson();
         _runSearch(reveal: false, matchIndex: _currentMatchIndex);
         widget.onSaved?.call();
         final l10n = AppLocalizations.of(context);
@@ -929,7 +757,6 @@ class _JsonViewerScreenState extends State<JsonViewerScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isNarrow = constraints.maxWidth < 600;
-        final pretty = _isEditing ? '' : _rawPrettyText();
         final configuredActions =
             widget.menuActions ??
             defaultInterfaceMenuActions(InterfaceMenuSurface.jsonViewer);
@@ -1026,8 +853,8 @@ class _JsonViewerScreenState extends State<JsonViewerScreen> {
                       useRegex: _useRegex,
                       searchHistory: _searchHistory,
                       replaceHistory: _replaceHistory,
-                      matchCount: _matches.length,
-                      currentMatchIndex: _currentMatchIndex,
+                      matchCount: _searchMatchCount,
+                      currentMatchIndex: _searchMatchIndex,
                       regexError: _regexError,
                       onSearchChanged: _onSearchChanged,
                       onReplaceChanged: (_) => setState(() {}),
@@ -1069,11 +896,9 @@ class _JsonViewerScreenState extends State<JsonViewerScreen> {
                     Expanded(
                       child: _wrapWithFontSizeGestures(
                         isDesktop: isDesktop,
-                        child: _isEditing
-                            ? _buildEditView()
-                            : _viewMode == _JsonViewMode.structured
-                            ? _buildObjectMode(isDesktop, l10n)
-                            : _buildViewMode(pretty, isDesktop, l10n),
+                        child: _usesCodeFind
+                            ? _buildCodeView()
+                            : _buildObjectMode(isDesktop, l10n),
                       ),
                     ),
                   ],
@@ -1110,92 +935,15 @@ class _JsonViewerScreenState extends State<JsonViewerScreen> {
     );
   }
 
-  static const _codeFontFamily = 'monospace';
-
-  Widget _buildEditView() {
-    final colorScheme = Theme.of(context).colorScheme;
-    final baseStyle = TextStyle(
-      fontFamily: _codeFontFamily,
+  Widget _buildCodeView() {
+    return JsonCodeDocumentView(
+      key: const Key('jsonCodeDocument'),
+      controller: _codeController,
+      scrollController: _codeScrollController,
+      findController: _findController,
       fontSize: _fontSize,
-      height: 1.3,
+      readOnly: !_isEditing || _savingEdit,
     );
-    final editor = Scrollbar(
-      controller: _verticalController,
-      thumbVisibility: true,
-      trackVisibility: true,
-      child: SingleChildScrollView(
-        controller: _verticalController,
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildLineNumbersColumn(_editController.text, baseStyle),
-            const SizedBox(width: 16),
-            Expanded(
-              child: TextField(
-                key: _editTextKey,
-                readOnly: _savingEdit,
-                controller: _editController,
-                keyboardType: TextInputType.multiline,
-                textInputAction: TextInputAction.newline,
-                maxLines: null,
-                // Avoid browser scroll-into-view padding that can leave a
-                // blank strip under the caret after large pastes on web.
-                scrollPadding: kIsWeb
-                    ? EdgeInsets.zero
-                    : const EdgeInsets.all(20),
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontFamily: _codeFontFamily,
-                  fontSize: _fontSize,
-                  height: 1.3,
-                ),
-                decoration: const InputDecoration(
-                  border: InputBorder.none,
-                  isDense: true,
-                  contentPadding: EdgeInsets.zero,
-                ),
-                onChanged: (_) =>
-                    _runSearch(reveal: false, matchIndex: _currentMatchIndex),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-    // Paint the editor surface under the scroll view so any web text-editing
-    // overlay / layout gap cannot show through as a white band.
-    if (!kIsWeb) return editor;
-    return ColoredBox(color: colorScheme.surface, child: editor);
-  }
-
-  Widget _buildLineNumbersColumn(String text, TextStyle baseStyle) {
-    final lines = text.split('\n');
-    final lineCount = lines.isEmpty ? 1 : lines.length;
-    final digitCount = '$lineCount'.length;
-    final width = _fontSize * (digitCount * 0.6 + 1.5);
-    return SizedBox(
-      width: width,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        mainAxisSize: MainAxisSize.min,
-        children: List.generate(
-          lineCount,
-          (i) => Text(
-            '${i + 1}',
-            style: baseStyle.copyWith(
-              fontFamily: _codeFontFamily,
-              color: Theme.of(
-                context,
-              ).colorScheme.onSurface.withValues(alpha: 0.5),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildViewMode(String pretty, bool isDesktop, AppLocalizations? l10n) {
-    return _buildScrollLayout(pretty, isDesktop, l10n);
   }
 
   final Map<int, String> _jsonStringCache = {};
@@ -1203,11 +951,11 @@ class _JsonViewerScreenState extends State<JsonViewerScreen> {
   Widget _buildObjectMode(bool isDesktop, AppLocalizations? l10n) {
     final objects = widget.levelFile.objects;
     return Scrollbar(
-      controller: _verticalController,
+      controller: _objectScrollController,
       thumbVisibility: true,
       trackVisibility: isDesktop,
       child: ListView.builder(
-        controller: _verticalController,
+        controller: _objectScrollController,
         padding: const EdgeInsets.all(16),
         itemCount: objects.length,
         itemBuilder: (context, index) {
@@ -1345,290 +1093,9 @@ class _JsonViewerScreenState extends State<JsonViewerScreen> {
     if (objectMatches == null) return null;
     return objectMatches.indexOf(_matches[_currentMatchIndex]);
   }
-
-  Widget _buildScrollLayout(
-    String pretty,
-    bool isDesktop,
-    AppLocalizations? l10n,
-  ) {
-    final theme = Theme.of(context);
-    final baseStyle = TextStyle(
-      fontFamily: _codeFontFamily,
-      fontSize: _fontSize,
-      height: 1.5, // Predictable height for stability
-      color: theme.colorScheme.onSurface,
-    );
-    final muted = theme.colorScheme.onSurface.withValues(alpha: 0.5);
-    final logicalLines = pretty.split('\n');
-    final logicalLineCount = logicalLines.isEmpty ? 1 : logicalLines.length;
-    final digitCount = '$logicalLineCount'.length;
-    final gutterW = _fontSize * (digitCount * 0.65 + 0.8).clamp(2.5, 8.0);
-    final contSymbol = l10n?.jsonViewerLineContinuation ?? '↳';
-    final highlightStyle = _matchStyle(baseStyle, theme.colorScheme);
-    final activeHighlightStyle = _matchStyle(
-      baseStyle,
-      theme.colorScheme,
-      active: true,
-    );
-    final lineStarts = <int>[];
-    var runningOffset = 0;
-    for (final line in logicalLines) {
-      lineStarts.add(runningOffset);
-      runningOffset += line.length + 1;
-    }
-    final activeMatch = _matches.isEmpty
-        ? null
-        : _matches[_currentMatchIndex.clamp(0, _matches.length - 1)];
-    const textHeightBehavior = TextHeightBehavior(
-      applyHeightToFirstAscent: false,
-      applyHeightToLastDescent: false,
-    );
-
-    return Scrollbar(
-      controller: _verticalController,
-      thumbVisibility: true,
-      trackVisibility: isDesktop,
-      interactive: isDesktop,
-      child: SingleChildScrollView(
-        controller: _verticalController,
-        padding: const EdgeInsets.all(16),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            const gutterTextGap = 12.0;
-            final rowWidth = constraints.maxWidth;
-            final contentWidth = _jsonContentWidth(
-              rowWidth: rowWidth,
-              gutterW: gutterW,
-              gutterTextGap: gutterTextGap,
-            );
-            final strutStyle = StrutStyle(
-              fontFamily: _codeFontFamily,
-              fontSize: _fontSize,
-              height: 1.5,
-              forceStrutHeight: true,
-            );
-
-            // Keep the JSON as one selectable paragraph. The paragraph performs
-            // visual wrapping while its underlying text retains only the original
-            // logical newlines. Gutter rows are derived from the same layout pass
-            // so line numbers stay aligned with the rendered source.
-            final documentSpans = <InlineSpan>[];
-            for (var i = 0; i < logicalLines.length; i++) {
-              final line = logicalLines[i];
-              if (_matches.isEmpty) {
-                documentSpans.add(TextSpan(text: line));
-              } else {
-                documentSpans.addAll(
-                  buildHighlightedTextSpans(
-                    text: line,
-                    segmentStartInLine: 0,
-                    segmentEndInLine: line.length,
-                    baseStyle: baseStyle,
-                    highlightStyle: highlightStyle,
-                    activeHighlightStyle: activeHighlightStyle,
-                    lineMatches: _matches
-                        .where((match) => match.lineIndex == i)
-                        .toList(),
-                    activeMatch: activeMatch,
-                    lineStartOffset: lineStarts[i],
-                  ),
-                );
-              }
-              if (i != logicalLines.length - 1) {
-                documentSpans.add(const TextSpan(text: '\n'));
-              }
-            }
-
-            final contentSignature = Object.hash(
-              pretty.hashCode,
-              _matches.length,
-              _currentMatchIndex,
-            );
-            final sizeDelta = (_fontSize - _lastFontSize).abs();
-            final widthDelta = (contentWidth - _lastWidth).abs();
-
-            if (_cachedGutterLayout == null ||
-                widthDelta > 1.0 ||
-                sizeDelta > 0.1 ||
-                _lastContentSignature != contentSignature) {
-              _cachedGutterLayout = _layoutGutter(
-                documentSpans: documentSpans,
-                baseStyle: baseStyle,
-                strutStyle: strutStyle,
-                maxWidth: contentWidth,
-                lineStarts: lineStarts,
-                textScaler: MediaQuery.textScalerOf(context),
-                textHeightBehavior: textHeightBehavior,
-              );
-              _lastWidth = contentWidth;
-              _lastFontSize = _fontSize;
-              _lastContentSignature = contentSignature;
-            }
-
-            final visualRows = _cachedGutterLayout!.rows;
-            final lineHeights = _cachedGutterLayout!.lineHeights;
-
-            final selectableJson = SelectionArea(
-              contextMenuBuilder: _buildReadSelectionContextMenu,
-              child: Text.rich(
-                TextSpan(children: documentSpans),
-                key: _readTextKey,
-                style: baseStyle,
-                strutStyle: strutStyle,
-                textHeightBehavior: textHeightBehavior,
-                softWrap: true,
-              ),
-            );
-
-            final jsonContent = isDesktop
-                ? Listener(
-                    behavior: HitTestBehavior.translucent,
-                    onPointerDown: _handleReadViewPointerDown,
-                    onPointerUp: _finishReadViewSelectionPointer,
-                    onPointerCancel: _finishReadViewSelectionPointer,
-                    child: selectableJson,
-                  )
-                : selectableJson;
-
-            return Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(
-                  width: gutterW,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (var i = 0; i < visualRows.length; i++)
-                        SizedBox(
-                          height: lineHeights[i],
-                          child: Align(
-                            alignment: Alignment.centerRight,
-                            child: Text(
-                              visualRows[i].isContinuation
-                                  ? contSymbol
-                                  : '${visualRows[i].logicalLineOneBased}',
-                              style: baseStyle.copyWith(
-                                fontFamily: _codeFontFamily,
-                                color: muted,
-                                fontSize: visualRows[i].isContinuation
-                                    ? _fontSize * 0.92
-                                    : _fontSize,
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: gutterTextGap),
-                SizedBox(width: contentWidth, child: jsonContent),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _GutterLayout {
-  const _GutterLayout({required this.rows, required this.lineHeights});
-
-  final List<_WrappedJsonRow> rows;
-  final List<double> lineHeights;
-}
-
-class _WrappedJsonRow {
-  const _WrappedJsonRow({
-    required this.logicalLineOneBased,
-    required this.isContinuation,
-    required this.text,
-    required this.segmentStartInLine,
-  });
-
-  final int logicalLineOneBased;
-  final bool isContinuation;
-  final String text;
-  final int segmentStartInLine;
-}
-
-_GutterLayout _layoutGutter({
-  required List<InlineSpan> documentSpans,
-  required TextStyle baseStyle,
-  required StrutStyle strutStyle,
-  required double maxWidth,
-  required List<int> lineStarts,
-  required TextScaler textScaler,
-  required TextHeightBehavior textHeightBehavior,
-}) {
-  final width = maxWidth <= 8 ? 8.0 : maxWidth;
-  final painter = TextPainter(
-    text: TextSpan(style: baseStyle, children: documentSpans),
-    textDirection: TextDirection.ltr,
-    strutStyle: strutStyle,
-    textScaler: textScaler,
-    textHeightBehavior: textHeightBehavior,
-  )..layout(maxWidth: width);
-
-  final metrics = painter.computeLineMetrics();
-  if (metrics.isEmpty) {
-    return const _GutterLayout(
-      rows: [
-        _WrappedJsonRow(
-          logicalLineOneBased: 1,
-          isContinuation: false,
-          text: '',
-          segmentStartInLine: 0,
-        ),
-      ],
-      lineHeights: [18],
-    );
-  }
-
-  final plainTextLength = painter.text?.toPlainText().length ?? 0;
-  final rows = <_WrappedJsonRow>[];
-  final lineHeights = <double>[];
-  var previousLogicalLine = -1;
-  for (final metric in metrics) {
-    final yMid = metric.baseline - metric.ascent + metric.height / 2;
-    final offset = painter
-        .getPositionForOffset(Offset(0, yMid))
-        .offset
-        .clamp(0, plainTextLength);
-    final logicalIndex = _logicalLineIndexForOffset(offset, lineStarts);
-    final logicalLineOneBased = logicalIndex + 1;
-    rows.add(
-      _WrappedJsonRow(
-        logicalLineOneBased: logicalLineOneBased,
-        isContinuation: logicalLineOneBased == previousLogicalLine,
-        text: '',
-        segmentStartInLine: 0,
-      ),
-    );
-    lineHeights.add(metric.height);
-    previousLogicalLine = logicalLineOneBased;
-  }
-  return _GutterLayout(rows: rows, lineHeights: lineHeights);
-}
-
-int _logicalLineIndexForOffset(int offset, List<int> lineStarts) {
-  if (lineStarts.isEmpty) return 0;
-  var low = 0;
-  var high = lineStarts.length - 1;
-  while (low < high) {
-    final mid = (low + high + 1) >> 1;
-    if (lineStarts[mid] <= offset) {
-      low = mid;
-    } else {
-      high = mid - 1;
-    }
-  }
-  return low;
 }
 
 class _ObjectCodeCard extends StatelessWidget {
-  static const codeFontFamily = 'monospace';
-
   const _ObjectCodeCard({
     required this.index,
     required this.obj,
@@ -1807,63 +1274,32 @@ class _HighlightedJsonText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final baseStyle =
-        theme.textTheme.bodyMedium?.copyWith(
-          fontFamily: _ObjectCodeCard.codeFontFamily,
-          fontSize: fontSize,
-          height: 1.3,
-          color: theme.colorScheme.onSurface,
-        ) ??
-        TextStyle(
-          fontFamily: _ObjectCodeCard.codeFontFamily,
-          fontSize: fontSize,
-          height: 1.3,
-          color: theme.colorScheme.onSurface,
-        );
-    if (objectMatches.isEmpty) {
-      return Text(jsonContent, style: baseStyle);
-    }
-
-    final highlightStyle = _matchStyle(baseStyle, theme.colorScheme);
-    final activeHighlightStyle = _matchStyle(
-      baseStyle,
-      theme.colorScheme,
-      active: true,
+    final baseStyle = _codeTextStyle(
+      fontSize: fontSize,
+      color: theme.colorScheme.onSurface,
     );
-    final lines = jsonContent.split('\n');
-    final lineStarts = <int>[];
-    var offset = 0;
-    for (final line in lines) {
-      lineStarts.add(offset);
-      offset += line.length + 1;
-    }
+    final highlightStyle = objectMatches.isEmpty
+        ? null
+        : _matchStyle(baseStyle, theme.colorScheme);
+    final activeHighlightStyle = objectMatches.isEmpty
+        ? null
+        : _matchStyle(baseStyle, theme.colorScheme, active: true);
+    final activeIndex = activeMatch == null
+        ? 0
+        : objectMatches.indexOf(activeMatch!);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < lines.length; i++)
-          RichText(
-            text: TextSpan(
-              style: baseStyle,
-              children: [
-                ...buildHighlightedTextSpans(
-                  text: lines[i],
-                  segmentStartInLine: 0,
-                  segmentEndInLine: lines[i].length,
-                  baseStyle: baseStyle,
-                  highlightStyle: highlightStyle,
-                  activeHighlightStyle: activeHighlightStyle,
-                  lineMatches: objectMatches
-                      .where((m) => m.lineIndex == i)
-                      .toList(),
-                  activeMatch: activeMatch,
-                  lineStartOffset: lineStarts[i],
-                ),
-                if (i < lines.length - 1) const TextSpan(text: '\n'),
-              ],
-            ),
-          ),
-      ],
+    return Text.rich(
+      buildJsonViewerCodeSpan(
+        text: jsonContent,
+        baseStyle: baseStyle,
+        brightness: theme.brightness,
+        searchMatches: objectMatches,
+        activeMatchIndex: activeIndex < 0 ? 0 : activeIndex,
+        highlightStyle: highlightStyle,
+        activeHighlightStyle: activeHighlightStyle,
+      ),
+      strutStyle: _codeStrutStyle(fontSize),
+      textHeightBehavior: _textHeightBehavior,
     );
   }
 }

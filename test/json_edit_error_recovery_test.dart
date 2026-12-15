@@ -4,6 +4,7 @@ import 'package:c_editor/data/pvz_models.dart';
 import 'package:c_editor/l10n/app_localizations.dart';
 import 'package:c_editor/screens/editor/json_viewer_screen.dart';
 import 'package:c_editor/widgets/app_message.dart';
+import 'package:c_editor/widgets/json_code_document_view.dart';
 import 'package:c_editor/bloc/settings/settings_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
@@ -52,9 +53,19 @@ void main() {
     return l10n;
   }
 
-  Finder editorText() => find.byWidgetPredicate(
-    (widget) => widget is TextField && widget.maxLines == null,
-  );
+  Finder editor() => find.byKey(const Key('jsonCodeDocument'));
+
+  JsonCodeDocumentView document(WidgetTester tester) =>
+      tester.widget<JsonCodeDocumentView>(editor());
+
+  String editorText(WidgetTester tester) => document(tester).controller.text;
+
+  Future<void> enterEditorText(WidgetTester tester, String text) async {
+    document(tester).controller.text = text;
+    await tester.pump();
+  }
+
+  bool isEditing(WidgetTester tester) => !document(tester).readOnly;
 
   testWidgets('JSON exit respects level autosave and keeps failed edits', (
     tester,
@@ -71,26 +82,23 @@ void main() {
       },
     );
     const invalidText = '{ unfinished';
-    await tester.enterText(editorText(), invalidText);
+    await enterEditorText(tester, invalidText);
     await tester.tap(find.byIcon(Icons.close).first);
     await tester.pumpAndSettle();
     expect(saves, 0);
-    expect(
-      tester.widget<TextField>(editorText()).controller!.text,
-      invalidText,
-    );
+    expect(editorText(tester), invalidText);
     const validText = '{"version":2,"objects":[]}';
-    await tester.enterText(editorText(), validText);
+    await enterEditorText(tester, validText);
     await tester.tap(find.byIcon(Icons.close).first);
     await tester.pumpAndSettle();
     expect(saves, 1);
-    expect(tester.widget<TextField>(editorText()).controller!.text, validText);
+    expect(editorText(tester), validText);
     expect(find.byKey(const ValueKey('jsonDiscardEditsDialog')), findsNothing);
     fail = false;
     await tester.tap(find.byIcon(Icons.close).first);
     await tester.pumpAndSettle();
     expect(saves, 2);
-    expect(editorText(), findsNothing);
+    expect(isEditing(tester), isFalse);
   });
 
   testWidgets(
@@ -102,7 +110,7 @@ void main() {
         save: (_, _) async {},
       );
       const text = '{ invalid unfinished JSON';
-      await tester.enterText(editorText(), text);
+      await enterEditorText(tester, text);
       await tester.tap(find.byIcon(Icons.close).first);
       await tester.pumpAndSettle();
       expect(
@@ -111,12 +119,12 @@ void main() {
       );
       await tester.tap(find.text(l10n.stayInEditor));
       await tester.pumpAndSettle();
-      expect(tester.widget<TextField>(editorText()).controller!.text, text);
+      expect(editorText(tester), text);
       await tester.tap(find.byIcon(Icons.close).first);
       await tester.pumpAndSettle();
       await tester.tap(find.text(l10n.discard));
       await tester.pumpAndSettle();
-      expect(editorText(), findsNothing);
+      expect(isEditing(tester), isFalse);
     },
   );
 
@@ -127,13 +135,13 @@ void main() {
     final level = PvzLevelFile(objects: []);
     final l10n = await openEditor(tester, level, save: (_, _) async => saves++);
     const text = '{\n "objects": [}\n}';
-    await tester.enterText(editorText(), text);
+    await enterEditorText(tester, text);
     await tester.tap(find.byIcon(Icons.save));
     await tester.pumpAndSettle();
 
     expect(saves, 0);
     expect(find.text(l10n.jsonEditSyntaxErrorAt('2', '14')), findsOneWidget);
-    expect(tester.widget<TextField>(editorText()).controller!.text, text);
+    expect(editorText(tester), text);
     expect(tester.takeException(), isNull);
   });
 
@@ -144,7 +152,7 @@ void main() {
     final original = PvzObject(objClass: 'TestClass', objData: {});
     final level = PvzLevelFile(objects: [original]);
     final l10n = await openEditor(tester, level, save: (_, _) async => saves++);
-    await tester.enterText(editorText(), '{}');
+    await enterEditorText(tester, '{}');
     await tester.tap(find.byIcon(Icons.save));
     await tester.pumpAndSettle();
 
@@ -185,14 +193,14 @@ void main() {
         },
       ],
     });
-    await tester.enterText(editorText(), text);
+    await enterEditorText(tester, text);
     await tester.tap(find.byIcon(Icons.save));
     await tester.pumpAndSettle();
 
     expect(saved, isFalse);
     expect(level.version, 1);
     expect(level.objects.single, same(original));
-    expect(tester.widget<TextField>(editorText()).controller!.text, text);
+    expect(editorText(tester), text);
     expect(find.text(l10n.jsonEditSaveError), findsOneWidget);
     expect(find.textContaining('private diagnostics'), findsNothing);
 

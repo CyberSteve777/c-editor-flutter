@@ -7,8 +7,8 @@ import 'package:c_editor/l10n/app_localizations.dart';
 import 'package:c_editor/screens/editor/json_viewer_screen.dart';
 import 'package:c_editor/screens/editor/others/custom_zombie_properties_screen.dart';
 import 'package:c_editor/widgets/editor_object_alias.dart';
+import 'package:c_editor/widgets/json_code_document_view.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -251,41 +251,45 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).first, 'find_this_marker');
-    await tester.pumpAndSettle();
-    final paragraphFinder = find.byWidgetPredicate(
-      (w) =>
-          w is RichText &&
-          w.text.toPlainText().contains('Long wrapped source line 99'),
+    final document = tester.widget<JsonCodeDocumentView>(
+      find.byKey(const Key('jsonCodeDocument')),
     );
-    final paragraph = tester.renderObject<RenderParagraph>(paragraphFinder);
-    final text = paragraph.text.toPlainText();
-    final scrollableFinder = find
-        .ancestor(of: paragraphFinder, matching: find.byType(Scrollable))
-        .first;
-    final scrollable = tester.state<ScrollableState>(scrollableFinder);
-    void expectCentered(int offset) {
-      final box = paragraph
-          .getBoxesForSelection(
-            TextSelection(baseOffset: offset, extentOffset: offset + 16),
-          )
-          .first
-          .toRect();
-      final center = paragraph.localToGlobal(box.center).dy;
-      final viewport = tester.getRect(scrollableFinder);
-      expect(center, closeTo(viewport.center.dy, 3));
+    final scroller = document.scrollController.verticalScroller;
+    final findController = document.findController;
+    Future<void> settleFind() async {
+      for (var i = 0; i < 100; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump();
+        final value = findController.value;
+        final result = value?.result;
+        if (result != null &&
+            result.option == value!.option &&
+            result.codeLines.equals(document.controller.codeLines)) {
+          return;
+        }
+      }
+      fail('CodeFindController did not finish searching');
     }
 
-    final firstOffset = scrollable.position.pixels;
+    expect(scroller.offset, 0);
+    await tester.enterText(find.byType(TextField).first, 'find_this_marker');
+    await tester.pump();
+    await settleFind();
+    await tester.pumpAndSettle();
+    expect(findController.value?.result?.matches, hasLength(2));
+    expect(findController.value?.result?.index, 0);
+    final firstOffset = scroller.offset;
     expect(firstOffset, greaterThan(0));
-    expectCentered(text.indexOf('find_this_marker'));
     await tester.tap(find.byTooltip('Next match'));
     await tester.pumpAndSettle();
-    expect(scrollable.position.pixels, greaterThan(firstOffset));
-    expectCentered(text.lastIndexOf('find_this_marker'));
+    expect(findController.value?.result?.index, 1);
+    expect(scroller.offset, greaterThan(firstOffset));
     await tester.tap(find.byTooltip('Previous match'));
     await tester.pumpAndSettle();
-    expectCentered(text.indexOf('find_this_marker'));
+    expect(findController.value?.result?.index, 0);
+    expect(scroller.offset, closeTo(firstOffset, 1));
     expect(tester.takeException(), isNull);
   });
 }

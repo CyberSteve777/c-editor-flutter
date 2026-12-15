@@ -5,6 +5,7 @@ import 'package:c_editor/l10n/app_localizations.dart';
 import 'package:c_editor/plugins/active_editor_session.dart';
 import 'package:c_editor/screens/editor/json_viewer_screen.dart';
 import 'package:c_editor/services/app_update_work_state.dart';
+import 'package:c_editor/widgets/json_code_document_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -145,22 +146,22 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('jsonToolbarAction_edit')));
     await tester.pumpAndSettle();
     expect(tracker.current.hasUnsavedJson, isFalse);
-    final field = find.byWidgetPredicate(
-      (widget) =>
-          widget is TextField &&
-          widget.controller?.text.contains('update draft') == true,
-    );
-    final initial = tester.widget<TextField>(field).controller!.text;
-    await tester.enterText(field, '{ incomplete JSON');
+    final codeController = tester
+        .widget<JsonCodeDocumentView>(
+          find.byKey(const Key('jsonCodeDocument')),
+        )
+        .controller;
+    expect(codeController.text, contains('update draft'));
+    final initial = codeController.text;
+    codeController.text = '{ incomplete JSON';
+    await tester.pump();
     expect(tracker.current.hasUnsavedJson, isTrue);
     await tester.pumpAndSettle();
-    final editor = find.byWidgetPredicate(
-      (widget) =>
-          widget is TextField && widget.controller?.text == '{ incomplete JSON',
-    );
-    await tester.enterText(editor, initial);
+    codeController.text = initial;
+    await tester.pump();
     expect(tracker.current.hasUnsavedJson, isFalse);
-    await tester.enterText(field, '{ another incomplete draft');
+    codeController.text = '{ another incomplete draft';
+    await tester.pump();
     expect(tracker.current.hasUnsavedJson, isTrue);
     await tester.pumpWidget(const SizedBox());
     expect(tracker.current.hasUnsavedJson, isFalse);

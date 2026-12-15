@@ -16,6 +16,7 @@ import 'package:c_editor/screens/editor/modules/seed_bank_properties_screen.dart
 import 'package:c_editor/screens/editor/modules/tunnel_defend_module_screen.dart';
 import 'package:c_editor/widgets/editor_components.dart';
 import 'package:c_editor/widgets/app_message.dart';
+import 'package:c_editor/widgets/json_code_document_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -1036,28 +1037,27 @@ void main() {
       ),
     );
     await tester.pump();
-    expect(find.textContaining('before'), findsOneWidget);
+    final codeFinder = find.byKey(const Key('jsonCodeDocument'));
+    final codeController = tester
+        .widget<JsonCodeDocumentView>(codeFinder)
+        .controller;
+    expect(codeController.text, contains('before'));
 
     await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
 
-    final editor = find.byWidgetPredicate(
-      (widget) =>
-          widget is TextField &&
-          widget.controller?.text.contains('"objects"') == true,
-    );
-    expect(editor, findsOneWidget);
-    await tester.enterText(
-      editor,
-      '{"objects":[{"aliases":["TestObject"],"objclass":"TestClass","objdata":{"Value":"after"}}],"version":1}',
-    );
+    expect(codeFinder, findsOneWidget);
+    codeController.text =
+        '{"objects":[{"aliases":["TestObject"],"objclass":"TestClass","objdata":{"Value":"after"}}],"version":1}';
+    await tester.pump();
     await tester.tap(find.byIcon(Icons.save));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('after'), findsOneWidget);
-    expect(find.textContaining('before'), findsNothing);
+    expect(tester.widget<JsonCodeDocumentView>(codeFinder).readOnly, isTrue);
+    expect(codeController.text, contains('after'));
+    expect(codeController.text, isNot(contains('before')));
     AppMessage.hide();
     expect(tester.takeException(), isNull);
   });

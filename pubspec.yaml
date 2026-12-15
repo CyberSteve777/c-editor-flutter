@@ -56,6 +56,8 @@ dependencies:
   google_fonts: ^8.2.1
   flutter_colorpicker: ^1.1.0
   audioplayers: 6.8.1
+  re_highlight: ^0.0.3
+  re_editor: ^0.10.0
 dev_dependencies:
   image: ^4.8.0
   flutter_test:

@@ -3,6 +3,7 @@ import 'package:c_editor/data/pvz_models.dart';
 import 'package:c_editor/l10n/app_localizations.dart';
 import 'package:c_editor/screens/editor/json_viewer_screen.dart';
 import 'package:c_editor/widgets/editor_components.dart';
+import 'package:c_editor/widgets/json_code_document_view.dart';
 import 'package:c_editor/widgets/persistent_scrollbar_scroll_behavior.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -101,8 +102,9 @@ void main() {
     expect(
       find.byWidgetPredicate(
         (widget) =>
-            widget is TextField &&
-            widget.controller?.text.contains('menu edit fixture') == true,
+            widget is JsonCodeDocumentView &&
+            !widget.readOnly &&
+            widget.controller.text.contains('menu edit fixture'),
       ),
       findsOneWidget,
     );
